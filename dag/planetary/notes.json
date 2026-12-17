@@ -1,0 +1,39 @@
+{
+  "title": "Planetary Drive — Meridian Instruments PD 04",
+  "received_instructions": {
+    "task": "planetary",
+    "brief": "An exploded CAD study of a compact planetary gearbox for a desktop observatory. Separate the coaxial housing, ring gear, sun, three planet gears, pinned carrier, shafts, bearing races, fasteners and covers along a diagonal assembly axis. Distinguish machined metal from anodized parts.",
+    "target": "Orbit and zoom a true 3D assembly of at least 20 individually named solid parts. Explode and reassemble continuously, isolate a selected part, change a dimension, export a grouped OBJ and editable parametric OpenSCAD source. Illustrative, not production tooling.",
+    "realizer_brief": "Use the selected image as inspiration, not a reconstruction target. Borrow its strongest visual idea and invent a better design in code for the brief. Change composition, lighting, forms and details freely. No tracing, embedded imagery, pixel sampling or screenshot backdrops. Explain what you borrowed and what you redesigned. Deliver, test, inspect and refine under the same contract as the text-only arm.",
+    "delivery": "Use only this task and realizer brief from extension.json and h3/planetary/02.png. Work offline only inside dag/planetary. Standalone English index.html with responsive controls in a 1000×600 iframe or mobile. Start exploded, use solid meshes with correct tooth relationships, provide real exports, inspect and refine, save a 1280×736 clean scene preview and quality-89 WebP from it. Run python3 -B checks.py locally with Playwright; preserve preview on reruns."
+  },
+  "borrowed_idea": "The single diagonal unbroken sightline through successive open circular parts, with warm metal separating the central mechanism from the cooler structure.",
+  "redesign": "A sapphire-anodized observatory instrument with a graduated barrel and dial, milled silver chamfers, recessed bearing seals, brass internal teeth and thrust rings, three silver satellites and a scalloped blue output carrier. The mounting screws have modeled grooves and hex recesses. Angular markings are drawn from scratch in code. An orthographic WebGL2 renderer computes studio reflections, radial brushing, rim highlights and depth-based contact shading; a second canvas projects soft shadows. Six linked leaders mark the exploded home view. Portrait screens rotate the view toward the long dimension.",
+  "mechanism": {
+    "named_parts": 42,
+    "teeth": {"sun": 18, "each_planet": 18, "planets": 3, "internal_ring": 54},
+    "relationships": "54 = 18 + 2×18. Equal-spacing condition (54+18)/3 = 24. Fixed ring, sun input and carrier output give 1+54/18 = 4:1. Pitch center distance 18 modules. Planet tooth phase is offset by half a pitch. Radial fan-out begins after axial separation.",
+    "dimensions_mm": "Module 0.8–1.25 scales the radial fits. Face width 5–11 changes gears, case and stack. Input extension 9–27 changes the stepped shaft. Default: 1, 8, 16.",
+    "exports": "Grouped OBJ uses indexed triangles with shared topology. OpenSCAD reconstructs sections using radial samples, revolutions, pin and bolt circle subtraction, named modules and parametric placement. Both include all parts at the current explosion, independent of temporary isolation."
+  },
+  "iterations": [
+    "Inspected full-size, assembled, small iframe and portrait renders. Softened clipped specular bands, deepened blue, clarified brass, added pin washers and screw grooves, and adjusted spacing and gear clocking to expose the pin ends.",
+    "Restricted the drilled carrier fan to visible sectors and triangulated the remaining arcs to correct inverted planar triangles. Verified positive volume and matching oppositely oriented edges of every exported group.",
+    "A real pointer test exposed a color-channel versus part-ID mismatch. Corrected picking to read the offscreen alpha ID, then verified all six leader anchors against their visible surfaces.",
+    "Captured the clean initial page once, inspected the resulting preview, then reran checks with preview hash verification."
+  ],
+  "tests": {
+    "command": "python3 -B checks.py",
+    "result": "Passed in offline Playwright Chromium: 1280×736 default scene, actual 1000×600 iframe, 390×844 mobile layout, orbit, zoom/reset, selection by geometry and parts list, isolation, animation both directions, partial explosion, all three dimensions and both downloads.",
+    "gear_geometry": "Crossings of the sampled pitch circles counted 18, 18 and 54 teeth. Vertex-to-opposing-polygon radial sampling on both sides of all three default assembled meshes found a minimum positive gap of 0.02545 mm.",
+    "obj_download": "42 named closed oriented groups, 112442 vertices and 224908 non-degenerate triangles. Verified indices, edge pairing and positive signed volumes after changing dimensions and spacing.",
+    "scad_download": "Verified parameter values, 42 module names and placements, section generators, bore subtraction and delimiter balance. OpenSCAD executable unavailable; source not compiled or rendered.",
+    "capture": "One-time python3 -B checks.py --capture with no panels open or selection; Pillow WebP quality 89 from the PNG. Ordinary runs do not rewrite the preview and verify SHA-256 equality.",
+    "lint": "No reported diagnostics for index.html or checks.py."
+  },
+  "limitations": [
+    "Illustrative only. Approximate sampled involutes, plain bearing seals, schematic screw grooves rather than mating helical threads, and nominal fits; no full-cycle interference, loading, tolerance or manufacturing validation.",
+    "Requires a browser with WebGL2. Labels are composed for the exploded home view and hide on orbit or assembly. The label control restores that view.",
+    "The exported geometry does not carry rendered studio lighting or printed dial graphics. OpenSCAD uses component colors; OBJ is geometry grouped by part without an external material library."
+  ]
+}

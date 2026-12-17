@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Albert Einstein · Princeton Portrait</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Albert Einstein sculpture. Use arrow keys to orbit, plus and minus to zoom."></canvas>
+<header><small>Portrait study &nbsp;/&nbsp; 01</small><h1>Albert Einstein</h1><p>The Princeton years</p></header>
+<section aria-label="Sculpture controls">
+<select id="part" aria-label="Inspect sculpted part"><option value="all">Complete bust</option><option value="portrait">Head &amp; neck</option><option value="face">Facial anatomy</option><option value="hair">Hair &amp; whiskers</option><option value="tailoring">Jacket &amp; knit</option><option value="stone">Plinth</option></select>
+<button id="clay" aria-pressed="false">Wireframe</button><button id="export">Export OBJ ↗</button>
+</section>
+<nav aria-label="View presets"><button data-angle="0">Front</button><button data-angle="45">¾</button><button data-angle="90">Side</button><button data-angle="180">Back</button><button id="reset">Reset</button></nav>
+<footer>Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom</footer>
+<script src="../../vendor/three.min.js"></script>
+<script src="portrait.js"></script>
+</body></html>

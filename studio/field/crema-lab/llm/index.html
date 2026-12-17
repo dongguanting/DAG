@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crema Lab | Porto</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<main id="viewport" aria-label="Drag machine to orbit, pinch to zoom">
+ <header><b>PORTO</b><span>01 &nbsp; / &nbsp; MANUAL ESPRESSO</span></header>
+ <footer><div class="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button></div>Drag to orbit · Scroll to zoom</footer>
+</main>
+<aside>
+ <div class="kicker">Serie 01 &nbsp; / &nbsp; Single group</div>
+ <h1>Crema Lab</h1>
+ <section>
+  <div id="numbers"><div><label>Pressure</label><output id="pressure"></output></div><div><label>In cup</label><output id="cup"></output></div></div>
+  <div class="row"><button id="brew" class="primary">Brew</button><button id="steam">Steam</button></div>
+  <p id="message" role="status">Ready to brew.</p>
+  <label>Portafilter <span id="state"></span></label>
+  <div class="row"><button id="twist">Unlock</button><button id="move">Remove</button></div>
+  <button id="empty">Empty cup</button>
+ </section>
+ <section>
+  <div class="row"><button id="cutaway" aria-pressed="true">Cutaway</button><select id="isolate" aria-label="Inspect part"><option value="">All parts</option><option>Body</option><option>Boiler</option><option>Plumbing</option><option>Gauge</option><option>Group head</option><option>Portafilter</option><option>Steam wand</option><option>Cup</option><option>Drip tray</option></select></div>
+  <label for="explode">Explode <span id="amount">0%</span></label>
+  <input type="range" id="explode" min="0" max="100" value="0">
+ </section>
+ <div class="row bottom"><button id="reset">↺ &nbsp; Reset</button><button id="export">↓ &nbsp; Export OBJ</button></div>
+</aside>
+<script src="../../vendor/three.min.js"></script><script src="studio.js"></script><script src="machine.js"></script>
+</body></html>

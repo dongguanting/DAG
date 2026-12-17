@@ -1,0 +1,21 @@
+{
+  "checks": [
+    {
+      "slide": 1,
+      "texts": 19,
+      "vectors": 64
+    },
+    {
+      "slide": 2,
+      "texts": 19,
+      "vectors": 64
+    },
+    {
+      "slide": 3,
+      "texts": 19,
+      "vectors": 64
+    }
+  ],
+  "decomposition": "Eight eighth-note slots per bar. A constant foot pulse sits above the changing clap pattern. The counts, cut-paper tiles, marks, hatching and type are independently editable.",
+  "limitations": "The grain is two compound vector layers. Type is live, not embedded: Impact, Arial and Courier New may be substituted by the viewing system."
+}

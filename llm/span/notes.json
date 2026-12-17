@@ -1,0 +1,41 @@
+{
+  "generator": "GPT-6.3 Astra",
+  "condition": "text only",
+  "prompt": "From the task text alone, implement an original polished, functional artifact in English, with no generated reference or remote dependency. Execute, inspect and refine it. Meet the delivery contract. Save the source.",
+  "task": {
+    "id": "span",
+    "domain": "Slides",
+    "title": "A Room in Light",
+    "brief": "A minimalist architecture talk with three spatial studies: a narrow opening, a roof light and a shaded courtyard. Warm neutral walls, architectural sections, strong shadows and quiet typography.",
+    "target": "Three-slide editable PPTX, native text and independent vector objects.",
+    "size": "1280x736"
+  },
+  "checks": [
+    {
+      "texts": 4,
+      "vectors": 6,
+      "edited": [
+        2,
+        6
+      ]
+    },
+    {
+      "texts": 4,
+      "vectors": 7,
+      "edited": [
+        2,
+        6
+      ]
+    },
+    {
+      "texts": 4,
+      "vectors": 9,
+      "edited": [
+        2,
+        6
+      ]
+    }
+  ],
+  "verification": "Reopened native deck. Changed one text box and moved a vector per slide, saved a separate in-memory copy and checked both on reload. No raster slide backgrounds. All shape boxes on canvas.",
+  "limitations": "SVG previews share the source geometry. PowerPoint font substitutions and layout have not been checked in desktop Office."
+}

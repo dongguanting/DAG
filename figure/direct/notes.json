@@ -1,0 +1,49 @@
+{
+  "brief": "Draw a publication-quality panoramic framework for Diffusion-Augmented Generation. Show the left-to-right sequence: Text prompt → Dream (5 static images) → Select (1 image) → Realize (code) → Execute. Add an execution feedback arrow back to code. Show six possible outputs: Image, Video, Game, 3D, Slides, Web. Use the recurring motif of a filament flower. English labels, warm white canvas, dark ink and a vermilion accent, refined editorial scientific illustration. 16:9.",
+  "source": "draw.py",
+  "render": "Offline Python Playwright Chromium, direct SVG, 1600x900 viewport, device scale 1.",
+  "checks": {
+    "png_sampling": {
+      "size": [
+        1600,
+        900
+      ],
+      "quote_clearance_px": 27,
+      "label_ink_rows": [
+        22,
+        17,
+        18,
+        17,
+        18,
+        17
+      ]
+    },
+    "readability": "Checked text bounds and raster ink spacing. Adjusted quote spacing, thumbnail crops and code padding.",
+    "native_text_nodes": 36,
+    "output_labels_in_order": [
+      "Image",
+      "Video",
+      "Game",
+      "3D",
+      "Slides",
+      "Web"
+    ],
+    "web_text_id": "label-web",
+    "all_text_within_canvas": true,
+    "no_external_requests": true,
+    "local_vector_art": true,
+    "five_static_images": [
+      "candidate-1",
+      "candidate-2",
+      "candidate-3",
+      "candidate-4",
+      "candidate-5"
+    ],
+    "selected": "candidate-4, repeated as specimen in Select and Execute",
+    "feedback": "Vermilion return from Execute to the Code panel under Realize."
+  },
+  "limitations": [
+    "Live text uses local system fonts with fallbacks; metrics can vary in other viewers.",
+    "The code excerpt and rendered preview illustrate the workflow, not a running application."
+  ]
+}

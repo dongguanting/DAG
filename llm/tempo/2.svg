@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+<rect width="1280" height="720" fill="#17141E"/>
+<text x="65" y="72.16" font-family="Arial" font-size="21" font-weight="700" fill="#DEF74F">OFF BEAT   /   LISTENING LAB</text>
+<text x="1113" y="72.16" font-family="Arial" font-size="21" font-weight="700" fill="#BEA7FF">02 : 03</text>
+<text x="57" y="253.32" font-family="Arial" font-size="142" font-weight="700" fill="#DEF74F">OFFBEATS</text>
+<text x="114" y="352.68" font-family="Arial" font-size="33" font-weight="700" fill="#EEEEDA">1</text>
+<circle cx="126" cy="455" r="23" fill="none" stroke="#BEA7FF" stroke-width="2"/>
+<text x="260" y="352.68" font-family="Arial" font-size="33" font-weight="700" fill="#BEA7FF">+</text>
+<circle cx="272" cy="455" r="59" fill="#BEA7FF" stroke="none" stroke-width="1"/>
+<circle cx="272" cy="455" r="13" fill="#EEEEDA" stroke="none" stroke-width="1"/>
+<text x="406" y="352.68" font-family="Arial" font-size="33" font-weight="700" fill="#EEEEDA">2</text>
+<circle cx="418" cy="455" r="23" fill="none" stroke="#BEA7FF" stroke-width="2"/>
+<text x="552" y="352.68" font-family="Arial" font-size="33" font-weight="700" fill="#BEA7FF">+</text>
+<circle cx="564" cy="455" r="59" fill="#BEA7FF" stroke="none" stroke-width="1"/>
+<circle cx="564" cy="455" r="13" fill="#EEEEDA" stroke="none" stroke-width="1"/>
+<text x="698" y="352.68" font-family="Arial" font-size="33" font-weight="700" fill="#EEEEDA">3</text>
+<circle cx="710" cy="455" r="23" fill="none" stroke="#BEA7FF" stroke-width="2"/>
+<text x="844" y="352.68" font-family="Arial" font-size="33" font-weight="700" fill="#BEA7FF">+</text>
+<circle cx="856" cy="455" r="59" fill="#BEA7FF" stroke="none" stroke-width="1"/>
+<circle cx="856" cy="455" r="13" fill="#EEEEDA" stroke="none" stroke-width="1"/>
+<text x="990" y="352.68" font-family="Arial" font-size="33" font-weight="700" fill="#EEEEDA">4</text>
+<circle cx="1002" cy="455" r="23" fill="none" stroke="#BEA7FF" stroke-width="2"/>
+<text x="1136" y="352.68" font-family="Arial" font-size="33" font-weight="700" fill="#BEA7FF">+</text>
+<circle cx="1148" cy="455" r="59" fill="#BEA7FF" stroke="none" stroke-width="1"/>
+<circle cx="1148" cy="455" r="13" fill="#EEEEDA" stroke="none" stroke-width="1"/>
+<rect x="64" y="565" width="1146" height="1" fill="#BEA7FF"/>
+<text x="64" y="632.8" font-family="Arial" font-size="30" font-weight="400" fill="#EEEEDA">Keep counting. Move each clap to the “+”.</text>
+</svg>

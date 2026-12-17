@@ -1,0 +1,41 @@
+{
+  "generator": "GPT-6.3 Astra",
+  "condition": "text only",
+  "prompt": "From the task text alone, implement an original polished, functional artifact in English, with no generated reference or remote dependency. Execute, inspect and refine it. Meet the delivery contract. Save the source.",
+  "task": {
+    "id": "tempo",
+    "domain": "Slides",
+    "title": "Off Beat",
+    "brief": "A jazz rhythm lesson in black, acid yellow and lavender. Three slides: pulse, offbeats and syncopation. Show countable beat grids and accents in an expressive gig-poster style.",
+    "target": "Three-slide editable PPTX, native text and independent vector objects.",
+    "size": "1280x736"
+  },
+  "checks": [
+    {
+      "texts": 12,
+      "vectors": 13,
+      "edited": [
+        2,
+        6
+      ]
+    },
+    {
+      "texts": 12,
+      "vectors": 13,
+      "edited": [
+        2,
+        6
+      ]
+    },
+    {
+      "texts": 12,
+      "vectors": 12,
+      "edited": [
+        2,
+        6
+      ]
+    }
+  ],
+  "verification": "Reopened native deck. Changed one text box and moved a vector per slide, saved a separate in-memory copy and checked both on reload. No raster slide backgrounds. All shape boxes on canvas.",
+  "limitations": "SVG previews share the source geometry. PowerPoint font substitutions and layout have not been checked in desktop Office."
+}

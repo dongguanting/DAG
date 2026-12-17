@@ -1,0 +1,107 @@
+{
+  "brief": "Draw a publication-quality panoramic framework for Diffusion-Augmented Generation. Show the left-to-right sequence: Text prompt → Dream (5 static images) → Select (1 image) → Realize (code) → Execute. Add an execution feedback arrow back to code. Show six possible outputs: Image, Video, Game, 3D, Slides, Web. Use the recurring motif of a filament flower. English labels, warm white canvas, dark ink and a vermilion accent, refined editorial scientific illustration. 16:9.",
+  "tool": "Built-in image generator; model and architecture not reported.",
+  "llm": "GPT-6.3 Astra",
+  "scope": "Editorial supplement, not part of the MiniMax pilot.",
+  "directions_prompt": "Create a concept art contact sheet of FIVE distinct super-wide panoramic editorial science illustration concepts stacked vertically with white gutters; each horizontal strip illustrates the metaphor: five little alternative imagined flowers become one exquisite filament flower, then a three-dimensional flowing contour wire drawing of that flower, then tiny objects in many forms. No text, letters, numbers, logos, no data. Direction A Japanese etched botanical print black ink and cinnabar on ivory, B luminous white fine filament poppy in a dark charcoal space with electric orange particles, C Swiss modernist indigo and orange paper geometry, D botanical blueprint with cyan wireframes, E a restrained warm ivory scientific plate with fan of 5 charcoal art prints on left, then a beautiful orange flame flower, fine wireframe flower on drafting paper and a tiny copper pleated lamp on right. This is just visual inspiration for a research website hand-coded SVG. Camera straight on, spare, elegant, highly detailed, each of five strips a different layout and style.",
+  "gad_prompt": "Draw a publication-quality panoramic framework for Diffusion-Augmented Generation. Show the left-to-right sequence: Text prompt → Dream (5 static images) → Select (1 image) → Realize (code) → Execute. Add an execution feedback arrow back to code. Show six possible outputs: Image, Video, Game, 3D, Slides, Web. Use the recurring motif of a filament flower. English labels, warm white canvas, dark ink and a vermilion accent, refined editorial scientific illustration. 16:9. Refine the supplied code render into a polished final figure. Preserve its layout, content and spatial relationships.",
+  "gad_guide_sha256": "23ce70ecac8f7c2618016972fd81c4666987f3c541ef6e543a87081025af9552",
+  "candidates": [
+    {
+      "id": "A",
+      "prompt": "Draw a publication-quality panoramic framework for Diffusion-Augmented Generation. Show the left-to-right sequence: Text prompt → Dream (5 static images) → Select (1 image) → Realize (code) → Execute. Add an execution feedback arrow back to code. Show six possible outputs: Image, Video, Game, 3D, Slides, Web. Use the recurring motif of a filament flower. English labels, warm white canvas, dark ink and a vermilion accent, refined editorial scientific illustration. 16:9. A. Japanese woodblock botanical engraving in vermilion on ivory. Light, well-spaced serif headings over detailed expressive flowing art. No surrounding boxes.",
+      "reason": "The woodcut has a distinctive edge, but its feedback line connects the selection and code stages instead of returning from execution.",
+      "path": "figure/dag-figure-a.jpg",
+      "sha256": "0d04bd3eb9ec50c8bd71b7fce07d3319a4c744a92dd9857aa4516dfc2b0a6cf7"
+    },
+    {
+      "id": "B",
+      "prompt": "Draw a publication-quality panoramic framework for Diffusion-Augmented Generation. Show the left-to-right sequence: Text prompt → Dream (5 static images) → Select (1 image) → Realize (code) → Execute. Add an execution feedback arrow back to code. Show six possible outputs: Image, Video, Game, 3D, Slides, Web. Use the recurring motif of a filament flower. English labels, warm white canvas, dark ink and a vermilion accent, refined editorial scientific illustration. 16:9. B. Negative space punctuated by five miniature black art prints, a luminous flower with lots of fine white glowing filaments on a deep charcoal stage, orange particles coalescing into code, Swiss labels.",
+      "reason": "The black contact strips make the samples easy to count. The feedback line points down to the outputs.",
+      "path": "figure/dag-figure-b.jpg",
+      "sha256": "f2713dc70d83e372866aad067a6c8596e7eaa5649c2a822aea947eac5a3a213e"
+    },
+    {
+      "id": "C",
+      "prompt": "Draw a publication-quality panoramic framework for Diffusion-Augmented Generation. Show the left-to-right sequence: Text prompt → Dream (5 static images) → Select (1 image) → Realize (code) → Execute. Add an execution feedback arrow back to code. Show six possible outputs: Image, Video, Game, 3D, Slides, Web. Use the recurring motif of a filament flower. English labels, warm white canvas, dark ink and a vermilion accent, refined editorial scientific illustration. 16:9. C. Swiss modernist cut paper, rhythm of indigo and orange modular geometric shapes, dynamic asymmetric grid. Clean and legible.",
+      "reason": "The clearest process arrows. The large corner ornaments compete with the small flower at the center.",
+      "path": "figure/dag-figure-c.jpg",
+      "sha256": "822c0bbb3dd8ba369f0c9e5f90c53e395f0d270bb0121811092f86cddf9f6aae"
+    },
+    {
+      "id": "D",
+      "prompt": "Draw a publication-quality panoramic framework for Diffusion-Augmented Generation. Show the left-to-right sequence: Text prompt → Dream (5 static images) → Select (1 image) → Realize (code) → Execute. Add an execution feedback arrow back to code. Show six possible outputs: Image, Video, Game, 3D, Slides, Web. Use the recurring motif of a filament flower. English labels, warm white canvas, dark ink and a vermilion accent, refined editorial scientific illustration. 16:9. D. An engineer’s blueprint with grid drafting marks and beautiful three-dimensional wireframes. Keep text sparse and legible.",
+      "reason": "A precise grid and a convincing wireframe. Five equal boxes give the selected idea little emphasis.",
+      "path": "figure/dag-figure-d.jpg",
+      "sha256": "dd0500109a1d7ab011daf1f40fde3ebaa8b99e35fad04619d34d244b836a719f"
+    },
+    {
+      "id": "E",
+      "prompt": "Draw a publication-quality panoramic framework for Diffusion-Augmented Generation. Show the left-to-right sequence: Text prompt → Dream (5 static images) → Select (1 image) → Realize (code) → Execute. Add an execution feedback arrow back to code. Show six possible outputs: Image, Video, Game, 3D, Slides, Web. Use the recurring motif of a filament flower. English labels, warm white canvas, dark ink and a vermilion accent, refined editorial scientific illustration. 16:9. E. A restrained ivory scientific plate with a fan of five charcoal art prints on left, one exquisite oversized flame orange flower at center, wireframe flower with control handles over fine drafting paper and a tiny copper pleated lamp on right. Tactile etching, abundant negative space and quiet serif typography. No big title.",
+      "reason": "The red bloom draws the eye from five small studies into a construction drawing and a lamp. Keep that transformation. Correct the duplicated Realize label and reverse the feedback arrow.",
+      "path": "figure/dag-figure-e.jpg",
+      "sha256": "7e543da3d33a69bf5d47c6b2cbfc27c89431ef770bef339bd14ddd5eb06ef46a"
+    }
+  ],
+  "selected": "E",
+  "code_inputs": {
+    "direct": "Brief only",
+    "dag": "Brief and E only"
+  },
+  "edit": "Change only the last output label from “Web” to “UI”. Keep every other pixel unchanged, including the linework, typography, other labels, spacing and paper. Return the whole same 16:9 framework figure.",
+  "metric": "Fraction of pixels outside the bottom-right fifth by fifth whose maximum absolute RGB channel difference exceeds 24/255. Within each pair: native resolution, no alignment. JPEG changes count. Code arms replace only the SVG text node; raster arms receive an image edit.",
+  "methods": {
+    "direct": {
+      "before": "figure/direct/original.png",
+      "after": "figure/direct/relabel.png",
+      "delta": "figure/direct-delta.png",
+      "width": 1600,
+      "height": 900,
+      "outside": 1382400,
+      "changed": 0,
+      "exact": 0,
+      "percent": 0.0,
+      "before_sha256": "c448270a95a9da0b89c65a613cea2db1ff0960642d816ac426b57f68a53c6827",
+      "after_sha256": "d171fe612a47e04966da9fec76be9b2bbf93b5748a32b0700fd9ebc29cb7fa67"
+    },
+    "dag": {
+      "before": "figure/dag/original.png",
+      "after": "figure/dag/relabel.png",
+      "delta": "figure/dag-delta.png",
+      "width": 1600,
+      "height": 900,
+      "outside": 1382400,
+      "changed": 0,
+      "exact": 0,
+      "percent": 0.0,
+      "before_sha256": "2818a07579b28bd549c7627fbb0265274d660361375a87e785f97ddc32f97d04",
+      "after_sha256": "f9ec39d54058728aad7029035bb8d46df887f03ca440f27d3e440940acf52b4e"
+    },
+    "image": {
+      "before": "figure/dag-direct-render.jpg",
+      "after": "figure/dag-direct-relabel.jpg",
+      "delta": "figure/image-delta.png",
+      "width": 1280,
+      "height": 720,
+      "outside": 884736,
+      "changed": 55718,
+      "exact": 706251,
+      "percent": 6.2977,
+      "before_sha256": "41563040b179e8f58a61ec0ad2337f007a428aec21d5b1baadf22bb781b4f651",
+      "after_sha256": "51298a10cdea603cc081e83503215ab5f58d9855b4a150f412c56d1cbd9e40b8"
+    },
+    "gad": {
+      "before": "figure/dag-guided-render.jpg",
+      "after": "figure/dag-guided-relabel.jpg",
+      "delta": "figure/gad-delta.png",
+      "width": 1280,
+      "height": 720,
+      "outside": 884736,
+      "changed": 71254,
+      "exact": 882622,
+      "percent": 8.0537,
+      "before_sha256": "25142bc54ff45706c4005d732057be93f85f5a5080eb89c4847f82242a6b4609",
+      "after_sha256": "63d0f7e19242dd72c506cb5148b5ef38fa0f895b492fa0eb2436b40c9f85f5a1"
+    }
+  }
+}

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Optical Prism · Snell's Law &amp; Total Internal Reflection (LLM-only)</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0c1322;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  canvas{display:block;width:100%;height:100%;object-fit:contain}
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+(() => {
+  'use strict';
+  const Q = new URLSearchParams(location.search);
+  const W = 1280, H = 720;
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d', { alpha: false });
+
+  const CX = 640, CY = 360, PRISM_R = 198;
+  const BEAM_RAD = -20.0 * Math.PI / 180;
+  const BDX = Math.cos(BEAM_RAD), BDY = Math.sin(BEAM_RAD);
+  const NOZZLE_X = CX - 408 * BDX, NOZZLE_Y = (CY - 34) - 408 * BDY;
+
+  let angle = Q.has('angle') ? parseFloat(Q.get('angle')) : (Q.has('after') ? -30 : 0);
+  const nBase = 1.545, dispersion = 0.0195;
+
+  function wavelengthToRGB(nm) {
+    let r = 0, g = 0, b = 0;
+    if (nm >= 380 && nm < 440) { r = -(nm - 440) / 60; b = 1; }
+    else if (nm < 490) { g = (nm - 440) / 50; b = 1; }
+    else if (nm < 510) { g = 1; b = -(nm - 510) / 20; }
+    else if (nm < 580) { r = (nm - 510) / 70; g = 1; }
+    else if (nm < 645) { r = 1; g = -(nm - 645) / 65; }
+    else if (nm <= 720) { r = 1; }
+    return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+  }
+  const N_WAV = 24;
+  const SPECTRUM = Array.from({ length: N_WAV }, (_, i) => {
+    const nm = 670 - (i / (N_WAV - 1)) * (670 - 415);
+    return { nm, rgb: wavelengthToRGB(nm) };
+  });
+
+  function prismVertices(aRad) {
+    const ca = Math.cos(aRad), sa = Math.sin(aRad);
+    return [[0, -PRISM_R], [PRISM_R * Math.sqrt(3) / 2, PRISM_R * 0.5], [-PRISM_R * Math.sqrt(3) / 2, PRISM_R * 0.5]]
+      .map(([x, y]) => [CX + x * ca - y * sa, CY + x * sa + y * ca]);
+  }
+  function rayEdgeHit(ox, oy, dx, dy, p1, p2) {
+    const ex = p2[0] - p1[0], ey = p2[1] - p1[1];
+    const denom = dx * ey - dy * ex;
+    if (Math.abs(denom) < 1e-9) return null;
+    const t = ((p1[0] - ox) * ey - (p1[1] - oy) * ex) / denom;
+    const u = ((p1[0] - ox) * dy - (p1[1] - oy) * dx) / denom;
+    if (t > 1e-4 && u >= 0 && u <= 1) {
+      const nl = Math.hypot(ex, ey);
+      return { t, x: ox + t * dx, y: oy + t * dy, nx: ey / nl, ny: -ex / nl };
+    }
+    return null;
+  }
+  function traceRay(verts, n) {
+    const edges = [[verts[0], verts[1]], [verts[1], verts[2]], [verts[2], verts[0]]];
+    let h1 = null, e1 = -1;
+    for (let i = 0; i < 3; i++) {
+      const h = rayEdgeHit(NOZZLE_X, NOZZLE_Y, BDX, BDY, edges[i][0], edges[i][1]);
+      if (h && (!h1 || h.t < h1.t)) { h1 = h; e1 = i; }
+    }
+    if (!h1) return null;
+    const cos1 = -(BDX * h1.nx + BDY * h1.ny);
+    const sin2 = Math.sqrt(Math.max(0, 1 - cos1 * cos1)) / n;
+    const cos2 = Math.sqrt(Math.max(0, 1 - sin2 * sin2));
+    const rx = BDX / n + (cos1 / n - cos2) * h1.nx;
+    const ry = BDY / n + (cos1 / n - cos2) * h1.ny;
+    let h2 = null, e2 = -1;
+    for (let i = 0; i < 3; i++) {
+      if (i === e1) continue;
+      const h = rayEdgeHit(h1.x, h1.y, rx, ry, edges[i][0], edges[i][1]);
+      if (h && (!h2 || h.t < h2.t)) { h2 = h; e2 = i; }
+    }
+    if (!h2) return null;
+    const cosI = rx * h2.nx + ry * h2.ny;
+    const sinI = Math.sqrt(Math.max(0, 1 - cosI * cosI));
+    const isTIR = (n * sinI) >= 1.0;
+    const rfx = rx - 2 * cosI * h2.nx, rfy = ry - 2 * cosI * h2.ny;
+    let h3 = null;
+    for (let i = 0; i < 3; i++) {
+      if (i === e2) continue;
+      const h = rayEdgeHit(h2.x, h2.y, rfx, rfy, edges[i][0], edges[i][1]);
+      if (h && (!h3 || h.t < h3.t)) h3 = h;
+    }
+    if (!isTIR) {
+      const cosT = Math.sqrt(Math.max(0, 1 - (n * sinI) ** 2));
+      return { h1, h2, h3, isTIR: false, ex: n * rx + (cosT - n * cosI) * h2.nx, ey: n * ry + (cosT - n * cosI) * h2.ny };
+    }
+    let ex = rfx, ey = rfy;
+    if (h3) {
+      const cosI3 = rfx * h3.nx + rfy * h3.ny;
+      const sinI3 = Math.sqrt(Math.max(0, 1 - cosI3 * cosI3));
+      if (n * sinI3 < 1.0) {
+        const cosT3 = Math.sqrt(Math.max(0, 1 - (n * sinI3) ** 2));
+        ex = n * rfx + (cosT3 - n * cosI3) * h3.nx;
+        ey = n * rfy + (cosT3 - n * cosI3) * h3.ny;
+      }
+    }
+    return { h1, h2, h3, isTIR: true, ex, ey };
+  }
+
+  function render() {
+    // Clean engineering dark-navy physics diagram backdrop (0% drift outside prism!)
+    ctx.fillStyle = '#0d1526';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(100,150,210,0.09)';
+    ctx.lineWidth = 1;
+    for (let x = CX % 60; x <= W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = CY % 60; y <= H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // Stationary outer protractor circle + degree ticks
+    const aRad = angle * Math.PI / 180;
+    ctx.save();
+    ctx.translate(CX, CY);
+    ctx.beginPath(); ctx.arc(0, 0, 214, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(130,175,230,0.34)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 198, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(130,175,230,0.18)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.rotate(aRad);
+    for (let d = 0; d < 360; d += 5) {
+      const r0 = d % 15 === 0 ? 198 : 204;
+      const a = (d - 90) * Math.PI / 180;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+      ctx.lineTo(Math.cos(a) * 214, Math.sin(a) * 214);
+      ctx.strokeStyle = d % 30 === 0 ? 'rgba(180,215,255,0.55)' : 'rgba(130,175,230,0.25)';
+      ctx.lineWidth = d % 30 === 0 ? 1.4 : 0.8;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Flat vector laser source box
+    ctx.save();
+    ctx.translate(NOZZLE_X, NOZZLE_Y);
+    ctx.rotate(BEAM_RAD);
+    ctx.fillStyle = '#1e2c45';
+    ctx.strokeStyle = '#6893c8';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-190, -28, 174, 56, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#d9a959';
+    ctx.fillRect(-16, -18, 16, 36);
+    ctx.restore();
+
+    // Prism flat schematic triangle
+    const verts = prismVertices(aRad);
+    ctx.beginPath();
+    ctx.moveTo(verts[0][0], verts[0][1]);
+    ctx.lineTo(verts[1][0], verts[1][1]);
+    ctx.lineTo(verts[2][0], verts[2][1]);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(105,195,255,0.13)';
+    ctx.fill();
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Exact Snell + TIR rays
+    const traces = SPECTRUM.map(ch => {
+      const um = ch.nm / 1000;
+      const n = nBase + dispersion / (um * um);
+      const t = traceRay(verts, n);
+      return t ? { ...t, rgb: ch.rgb } : null;
+    }).filter(Boolean);
+
+    if (traces.length) {
+      const mid = traces[Math.floor(traces.length / 2)];
+      // Incident beam
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(NOZZLE_X, NOZZLE_Y); ctx.lineTo(mid.h1.x, mid.h1.y); ctx.stroke();
+
+      // Dashed surface normals at Face 1 & Face 2 (textbook schematic cues)
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(148,163,184,0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(mid.h1.x - mid.h1.nx * 55, mid.h1.y - mid.h1.ny * 55);
+      ctx.lineTo(mid.h1.x + mid.h1.nx * 55, mid.h1.y + mid.h1.ny * 55);
+      ctx.moveTo(mid.h2.x - mid.h2.nx * 65, mid.h2.y - mid.h2.ny * 65);
+      ctx.lineTo(mid.h2.x + mid.h2.nx * 65, mid.h2.y + mid.h2.ny * 65);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const tr of traces) {
+        const col = `rgba(${tr.rgb[0]},${tr.rgb[1]},${tr.rgb[2]},0.34)`;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(tr.h1.x, tr.h1.y); ctx.lineTo(tr.h2.x, tr.h2.y); ctx.stroke();
+        if (!tr.isTIR) {
+          ctx.beginPath(); ctx.moveTo(tr.h2.x, tr.h2.y); ctx.lineTo(tr.h2.x + tr.ex * 960, tr.h2.y + tr.ey * 960); ctx.stroke();
+        } else if (tr.h3) {
+          ctx.beginPath(); ctx.moveTo(tr.h2.x, tr.h2.y); ctx.lineTo(tr.h3.x, tr.h3.y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(tr.h3.x, tr.h3.y); ctx.lineTo(tr.h3.x + tr.ex * 960, tr.h3.y + tr.ey * 960); ctx.stroke();
+        }
+      }
+      if (traces.every(t => t.isTIR) && mid.h3) {
+        ctx.strokeStyle = 'rgba(248,250,252,0.88)';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(mid.h2.x, mid.h2.y); ctx.lineTo(mid.h3.x, mid.h3.y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(mid.h3.x, mid.h3.y); ctx.lineTo(mid.h3.x + mid.ex * 960, mid.h3.y + mid.ey * 960); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>

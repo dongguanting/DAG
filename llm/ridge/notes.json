@@ -1,0 +1,25 @@
+{
+  "id": "ridge",
+  "title": "Ridgeline",
+  "model": "GPT-6.3 Astra",
+  "mode": "text only",
+  "llm_brief": "From the task text alone, implement an original polished, functional artifact in English, with no generated reference or remote dependency. Execute, inspect and refine it. Meet the delivery contract. Save the source.",
+  "prompt": "An outdoor route explorer for fictional alpine walks. Large layered mountain artwork, topographic detail and a clean trail guide. Change routes and switch distance units.",
+  "target": "Responsive HTML. Verify route selection and unit conversion.",
+  "source": "index.html",
+  "art": "Three seeded canvas panoramas with displaced snow faces, overlapping conifer silhouettes, contours, grain and original route paths. SVG mark and pictograms. No reference images, web fonts, network assets or paid services.",
+  "revision": {
+    "first": "revision-1.html",
+    "inspection": "The original linear transition into the type left a pale vertical band across the pines and washed out much of each small trail illustration.",
+    "changes": "Used a curved paper reserve with additional contour lines behind desktop text, omitted the reserve from mobile and thumbnail artwork, reframed the miniatures and opened up the headline spacing."
+  },
+  "evidence": {
+    "command": "python3 checks.py",
+    "runtime": "Python Playwright, offline Chromium 148.0.7778.96",
+    "passed": ["1100x619 iframe", "390x844 touch-enabled viewport", "1280x736 desktop"],
+    "assertions": "Kestrel Ridge 12.8 km and 860 m convert to 8.0 mi and 2,822 ft; Lumen Lake retains imperial units and updates time, notes, selected row and scene pixel; Ember Pass 11.6 mi converts back to 18.6 km. Returning restores the original scene sample. No horizontal overflow, HTTP requests or page errors.",
+    "screenshots": ["verified-1100.png", "verified-390.png", "verified-1280.png"],
+    "before": ["first-1100.png", "first-390.png", "first-1280.png"]
+  },
+  "limitations": ["Fictional walks and illustrative contours, not survey data or navigational maps.", "Distance rounds to tenths and elevation to whole units.", "Browser checks used Chromium, not physical mobile devices."]
+}

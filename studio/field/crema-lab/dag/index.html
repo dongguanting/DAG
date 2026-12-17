@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crema Lab</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<main>
+<header><small>Single group &nbsp; / &nbsp; 05</small><h1>Crema Lab</h1></header>
+<section id="operation">
+<small>Group pressure</small>
+<output id="readout">0.0 bar</output>
+<div class="row"><button class="key" id="brew">Brew</button><button id="steam">Steam</button></div>
+<div class="row"><button id="lock">Unlock</button><button id="remove">Remove</button></div>
+<div class="row"><button id="empty">Empty cup</button><button id="cut">Cutaway</button></div>
+<div id="status" role="status"></div>
+</section>
+<section id="inspection">
+<div class="row"><select aria-label="Inspect component" id="parts"><option value="">All assemblies</option></select><button id="isolate">Isolate</button></div>
+<p id="selected"></p>
+<div class="row"><button id="toggle">Explode</button><input id="explode" type="range" value="0" aria-label="Explode assemblies"></div>
+</section>
+<nav><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="reset">Reset</button><button id="export">↓ OBJ</button></nav>
+</main>
+<script src="../../vendor/three.min.js"></script><script src="studio.js"></script><script src="model.js"></script></body></html>

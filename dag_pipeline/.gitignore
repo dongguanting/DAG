@@ -1,0 +1,5 @@
+# Local secrets & generated runs stay out of git
+.env
+outputs/
+__pycache__/
+*.pyc

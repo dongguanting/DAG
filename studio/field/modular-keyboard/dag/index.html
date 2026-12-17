@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modular keyboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 45% 36%,#fffef9,#f1eee6);font:14px system-ui;color:#263034}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:3px;background:#fffdf8ee;border:1px solid #29282622;padding:5px;border-radius:13px;box-shadow:0 4px 20px #483e3112;width:max-content;max-width:96%;flex-wrap:wrap}
+button{border:none;font:500 13px system-ui;cursor:pointer;background:transparent;color:inherit;padding:10px 15px;border-radius:9px}button:hover{background:#ece9e2}button[aria-pressed=true]{background:#3e4d53;color:white}#save{background:#efb38c}i{height:18px;border-left:1px solid #43392733;margin:0 5px}
+.still nav{display:none}@media(max-width:620px){button{padding:9px}i{display:none}}
+</style></head><body>
+<nav aria-label="Model controls"><button id="small">60%</button><button id="large">75%</button><i></i><button id="closeLayers">Assemble</button><button id="openLayers">Explode</button><i></i><button id="reset">Reset camera</button><button id="save">Export OBJ</button></nav>
+<script src="../../vendor/three.min.js"></script><script src="model.js"></script>
+</body></html>

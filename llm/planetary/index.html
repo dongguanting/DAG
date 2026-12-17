@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Planetary Drive · Aster Instruments</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f0eb;color:#192e30;font:14px Arial,Helvetica,sans-serif;overflow:hidden}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+:root{--teal:#076363;--line:#152f3026;--pad:clamp(18px,2.7vw,42px)}
+body,button,input{font-family:"Helvetica Neue",Arial,sans-serif}
+body{user-select:none}
+[hidden]{display:none!important}
+canvas{cursor:grab}canvas:active{cursor:grabbing}
+button,input{font:inherit;color:inherit;accent-color:var(--teal)}
+button{border:none;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;height:38px;border-radius:10px;font-size:13px;font-weight:550;white-space:nowrap}
+button:hover,button[aria-expanded=true],#items button[aria-pressed=true]{background:#10737712;color:var(--teal)}
+button:focus-visible,input:focus-visible{outline:2px solid #18a8a8;outline-offset:2px}
+button:disabled,input:disabled{cursor:not-allowed;opacity:.45}
+svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#title{position:absolute;top:var(--pad);left:var(--pad);pointer-events:none}
+.brand{display:flex;align-items:center;gap:9px;color:var(--teal);font-weight:bold;font-size:10px;letter-spacing:2px}
+.brand svg{height:24px;width:24px;stroke-width:1.4}
+h1{font-size:clamp(27px,3.32vw,51px);margin:10px 0 7px;font-weight:550;line-height:1.06;letter-spacing:-.056em}
+.spec,small{font-size:13px;color:#506364;line-height:1.45}
+.spec span{margin:0 7px;color:#96a29f}
+.card{border:1px solid #16332f1a;box-shadow:0 2px 4px #112a2c06,0 7px 25px #2038340d;background:#ffffffef;border-radius:15px;backdrop-filter:blur(14px)}
+nav{display:flex;gap:8px;position:absolute;right:var(--pad);top:var(--pad)}
+nav button{border-radius:11px!important;padding:0 15px}
+.primary{color:white;background:var(--teal)}
+.primary:hover,.primary[aria-expanded=true]{background:#084c4f;color:#fff}
+#dock{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:8px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+#spin{width:37px;height:37px;padding:0;border-radius:50%}
+.sep{display:block;background:var(--line);height:21px;width:1px}
+#percent{font:12px ui-monospace,Menlo,monospace;min-width:38px;text-align:center;color:var(--teal);margin-right:7px}
+input[type=range]{cursor:pointer;width:clamp(94px,14vw,230px);appearance:none;height:24px;background:linear-gradient(90deg,var(--teal) var(--fill,100%),#d8dfdd var(--fill,100%)) center/100% 4px no-repeat;margin:0 5px 0 1px}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:#fff;width:15px;height:15px;border-radius:50%;border:4px solid var(--teal);box-shadow:0 1px 5px #16363230}
+.icon{width:36px;padding:0}
+#zoom{display:flex;align-items:center}
+.panel{position:absolute;padding:13px;width:245px;z-index:3;background:#fffffff7}
+#exports,#parts{top:calc(var(--pad) + 48px);right:var(--pad)}
+#parts{display:flex;flex-direction:column;max-height:calc(100% - var(--pad) - 138px)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:5px;padding-left:6px;margin-bottom:5px}
+#items{overflow:auto;scrollbar-width:thin}
+#items button,#exports button{justify-content:flex-start;width:100%;gap:10px;font-weight:450;padding:0 8px}
+#items span,.file{font:11px Menlo,monospace;color:#617b7a}
+#items i{width:9px;height:9px;border-radius:50%;margin-left:auto}
+#dimension{bottom:calc(100% + 10px);right:0;padding:16px}
+#dimension label,#exports strong{display:block;font-weight:600;margin-bottom:8px}
+#dimension input{width:100%;--fill:40%}
+#exports strong{margin:4px 8px 8px}
+#exports small{display:block;font-size:12px;margin:10px 8px 3px}
+#selection{left:var(--pad);top:calc(var(--pad) + clamp(118px,10vw,144px));width:220px}
+#selection .head{margin-bottom:0}
+#selection small{display:block;margin:0 0 10px 6px;font-size:12px}
+#isolate{width:100%}
+#hint{position:absolute;right:var(--pad);bottom:36px;color:#5f7273;font-size:12px;pointer-events:none}
+@media(max-width:1030px){#hint{display:none}}
+@media(max-width:740px){
+ :root{--pad:14px}
+ nav button{padding:0;width:38px}
+ nav button span,.wide{display:none}
+ #dock{gap:3px;padding:6px}
+ #dock button{padding:0 7px;font-size:12px}
+ #explode{width:clamp(65px,19vw,120px)}
+ #percent{font-size:11px;min-width:29px;margin-right:3px}
+ .brand{font-size:9px}.brand svg{width:18px;height:18px}
+ h1{margin-top:7px;font-size:26px}.spec{font-size:12px}
+ #zoom .plusminus{display:none}
+ #selection{top:auto;bottom:84px;left:14px}
+}
+@media(max-width:410px){#dimensions svg,#percent{display:none}}
+@media(max-height:480px){.spec,.brand,#hint{display:none}h1{font-size:23px}#dock{bottom:6px}#selection{top:56px;bottom:auto}}
+</style>
+<canvas id="scene" aria-label="Planetary drive assembly. Drag to orbit; pinch or scroll to zoom."></canvas>
+<main id="controls">
+ <header id="title">
+  <div class="brand"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><ellipse cx="12" cy="12" rx="12" ry="4" transform="rotate(-36 12 12)"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg>ASTER INSTRUMENTS</div>
+  <h1>Planetary Drive</h1>
+  <div class="spec">4:1 reduction<span>·</span>45 parts<span>·</span>Ø 70.5 mm</div>
+ </header>
+ <nav>
+  <button class="card" id="list" aria-label="Parts" title="Browse parts" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>Parts</span></button>
+  <button id="export" class="primary" aria-label="Export" aria-expanded="false" title="Export"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Export</span></button>
+ </nav>
+ <section id="selection" class="card panel" hidden>
+  <div class="head"><strong id="partName"></strong><button id="deselect" class="icon" aria-label="Clear selection">✕</button></div>
+  <small id="metal"></small>
+  <button class="primary" id="isolate">Isolate part</button>
+ </section>
+ <div id="dock" class="card">
+  <button id="spin" class="primary" aria-label="Run drive" title="Run drive"><svg viewBox="0 0 24 24" fill="none"><path id="playGlyph" d="M8 5 19 12 8 19Z" fill="currentColor"/></svg></button>
+  <button id="toggle" title="Assemble or explode">Explode</button>
+  <input id="explode" type="range" min="0" max="100" value="100" aria-label="Exploded view">
+  <output for="explode" id="percent">100%</output>
+  <span class="sep"></span>
+  <button id="dimensions" aria-expanded="false" title="Change gear face width"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM7 6v5m4-5v3m4-3v5m3-5v3"/></svg><span id="widthValue">10 mm</span></button>
+  <section id="dimension" class="card panel" hidden>
+   <label for="width">Gear face width</label>
+   <input id="width" type="range" min="6" max="16" value="10">
+   <small>6–16 mm · Also resizes the ring, pins, screws and input spindle.</small>
+  </section>
+  <span class="sep"></span>
+  <div id="zoom">
+   <button class="icon plusminus" id="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+   <button class="icon" id="fit" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
+   <button class="icon plusminus" id="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg></button>
+  </div>
+ </div>
+ <section class="card panel" id="parts" hidden><div class="head"><strong>Assembly · 45 parts</strong><button id="closeParts" class="icon" aria-label="Close parts">✕</button></div><div id="items"></div></section>
+ <section class="card panel" id="exports" hidden><strong>Export assembly</strong>
+  <button id="obj"><span class="file">.OBJ</span>Grouped mesh</button>
+  <button id="scad"><span class="file">.SCAD</span>Parametric source</button>
+  <small>All 45 parts · Current pose · mm<br>Illustrative, not for manufacture.</small>
+ </section>
+ <div id="hint">Drag to orbit&nbsp; · &nbsp;Scroll to zoom</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), pi=Math.PI,tau=2*pi,{sin,cos,sqrt,hypot,atan2,acos,tan}=Math;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), seq=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const polar=(r,a,z=0)=>[r*cos(a),r*sin(a),z], add=(a,b)=>a.map((x,i)=>x+b[i]), sub=(a,b)=>a.map((x,i)=>x-b[i]);
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
+const mul=(a,s)=>a.map(v=>v*s),unit=a=>mul(a,1/(hypot(...a)||1));
+const STEEL=0,TEAL=1,GOLD=2,DARK=3,BRIGHT=4,BRONZE=5;
+const materials=['Satin steel','Petrol anodized aluminium','Champagne brass','Black oxide','Polished steel','Bronze'];
+const home={az:-.125,elev:.601,roll:.359,zoom:1};
+const state={width:10,explode:1,drive:0,...home,sel:0,solo:false,play:false};
+// A profile runs counterclockwise in (radius,height). Optional third entry
+// specifies the finish of the strip to the following station.
+function annulus(lo,hi,b,t,c=.22){
+ return [[lo+c,b],[hi-c,b],[hi,b+c],[hi,t-c],[hi-c,t],[lo+c,t],[lo,t-c],[lo,b+c]]
+}
+function axle(r,b,t,c=.25){return [[0,b],[r-c,b],[r,b+c],[r,t-c],[r-c,t],[0,t]]}
+function holes(n,at,r,c=.18){return {n,at,r,c}}
+function pierced(lo,hi,b,t,H,c=.25){
+ let p=annulus(lo,hi,b,t,c);p[0][3]=p[4][3]=H;return p
+}
+// 20° involute: internal gaps and external teeth share a base circle
+// construction. Sample each flank in radius to preserve the tooth tips.
+function involute(n,internal=false){
+ const rp=n/2,rb=rp*cos(pi/9),rf=rp-(internal?1:1.25),ra=rp+(internal?1.25:1);
+ const inv=a=>tan(a)-a,half=r=>pi/(2*n)+(internal?.035:-.035)/rp+inv(pi/9)-inv(acos(Math.min(1,rb/r)));
+ const flank=seq(9,i=>{let r=ra-(ra-Math.max(rb,rf))*i/8;return [half(r),r]});
+ if(rb>rf)flank.push([half(rb)+.005,rf+.11],[half(rb)+.016,rf]);
+ const top=[[0,ra],[half(ra)/2,ra],...flank,[pi/n,rf]];
+ const tooth=top.slice(1,-1).reverse().map(([a,r])=>[-a,r]).concat(top);
+ return seq(n,i=>tooth.map(([a,r])=>[a+i*tau/n,r])).flat()
+}
+const wheel=involute(18),internal=involute(54,true).map(([a,r])=>[a+pi/54,r]);
+function construct(width){
+ const list=[],h=width/2;
+ function part(name,finish,z,travel,profile,o={}){
+  const p={id:list.length+1,name,finish,z,travel,profile,N:144,rad:0,phase:0,angle:0,frame:0,spin:0,...o};
+  if(p.shape)p.N=p.shape===internal?216:p.shape===wheel?144:p.shape.length;
+  list.push(p);return p
+ }
+ const hub={spin:.25},drive={spin:1},boltH=holes(6,32,1.48);
+ // Input, stationary barrel and rear bearing seat
+ part('Input spindle',STEEL,0,-88,[[0,-h-32],[3.3,-h-32],[3.7,-h-31.6],[3.7,-h-23],[3.45,-h-23],[3.45,-h-22],[3.7,-h-22],[3.7,-h-14],[3.95,-h-13.8],[3.95,-h-3],[3.18,-h-3],[3.18,h-.25],[2.93,h],[0,h]],drive);
+ part('Encoder collar',GOLD,-h-21,-76,annulus(3.74,7.7,0,4,.4),{...drive,shape:seq(144,i=>[tau*i/144,7.7-(i%2)*.22])});
+ part('Rear cap',TEAL,-h-13.8,-69,[[7.6,0],[12,0],[12.4,.4],[12.4,1.9],[22,1.9],[22.6,2.5],[22.6,4.8],[22,5.4],[7.6,5.4],[7.4,5.2],[7.4,.2]]);
+ part('Input bearing',BRIGHT,-h-13.8,-70,annulus(3.98,7.38,0,7));
+ const rear=[[23,-8.4,TEAL,boltH],[34.4,-8.4,BRIGHT],[35.25,-7.55],[35.25,-6.5],[34.85,-6.3],[34.85,-5.7],[35.25,-5.5],[35.25,-2.6],[34.96,-2.42],[34.96,-2.05],[35.25,-1.88],[35.25,-1.3,BRIGHT],[34.7,-.75,TEAL,boltH],[22.95,-.75],[22.55,-1.15],[22.55,-8]];
+ part('Motor housing',TEAL,-h,-65,rear);
+ const vents=holes(6,14.2,2.42,.25);
+ part('Rear diaphragm',TEAL,-h-8.4,-64,[[7.6,0,TEAL,vents],[22.25,0],[22.55,.3],[22.55,7.35,BRIGHT],[22.25,7.65],[18.6,7.65,BRIGHT],[18.3,7.35],[18.3,6.7,TEAL,vents],[10,6.7],[10,7.35,GOLD],[9.7,7.65],[7.6,7.65],[7.4,7.45],[7.4,.2]]);
+ part('Motor seal',DARK,-h-1.1,-62,annulus(4.03,7.36,0,.35,.08));
+ part('Housing trim',GOLD,-h-6.27,-65,annulus(34.88,35.27,0,.52,.08));
+ // Crown, three orbiting gears and pinion
+ let crown=[[28.8,-h-.75],[34.65,-h-.75,BRIGHT],[35.25,-h-.15],[35.25,-h+.8],[34.85,-h+1.05],[34.85,-h+1.6],[35.25,-h+1.85],[35.25,h-1.85],[34.85,h-1.6],[34.85,h-1.05],[35.25,h-.8],[35.25,h+.15,BRIGHT],[34.65,h+.75,STEEL],[28.8,h+.75,BRIGHT],['+.33',h+.75,BRIGHT],['+0',h+.42],['+0',-h-.42],['+.33',-h-.75]];
+ crown[0][3]=crown[12][3]=boltH;
+ part('Fixed ring · 54T',STEEL,0,-39,crown,{shape:internal,inner:true});
+ // Round faces with holes need uniform angle stations, independent of tooth shape.
+ part('Sun pinion · 18T',GOLD,0,-1,[ [3.46,-h],['-.27',-h, GOLD],['+0',-h+.27],['+0',h-.27],['-.27',h],[5.9,h],[5.72,h-.18],[5.72,h-.35],[4.35,h-.35],[4.35,h-.18],[4.17,h],[3.46,h],[3.2,h-.26],[3.2,-h+.26]],{...drive,shape:wheel});
+ for(let i=0;i<3;i++){
+  const phase=pi+i*tau/3,o={rad:18,phase,frame:.25},n=i+1;
+  const H=holes(6,5.35,1.16,.14);
+  const gear=[[2.82,-h],[7.34,-h],['-.25',-h,BRIGHT],['+0',-h+.25],['+0',h-.25,BRIGHT],['-.25',h],[7.34,h],[7.14,h-.2],[7.14,h-.37],[3.53,h-.37],[3.53,h-.2],[3.33,h],[2.82,h],[2.59,h-.23],[2.59,-h+.23]];
+  gear[0][3]=gear[8][3]=H;
+  part('Planet '+n+' · 18T',STEEL,0,1,gear,{...o,shape:wheel,angle:pi/18,spin:-.5});
+  part('Journal bush '+n,GOLD,0,2,annulus(1.85,2.57,-h,h+.32,.12),{...o,spin:-.5});
+  part('Planet pin '+n,BRIGHT,0,17,[[0,-h],[1.51,-h],[1.82,-h+.31],[1.82,h+5.6],[2.39,h+5.6],[2.39,h+6.45],[2.17,h+6.67],[.74,h+6.67],[.5,h+6.43],[.5,h+6.1],[0,h+6.1]],{...o,...hub});
+ }
+ const ports=holes(6,18,[4.4,1.86],.25);
+ let car=[[5.45,.8],[7.8,.8],[8.1,1.1],[8.1,1.35,GOLD,ports],[23.2,1.35,BRONZE],[23.8,1.95],[23.8,5],[23.2,5.6,GOLD,ports],[9.2,5.6],[9.2,6.12],[8.9,6.42],[5.45,6.42],[5.18,6.15],[5.18,1.07]];
+ part('Output carrier',GOLD,h,32,car,hub);
+ // The forward cover includes the shoulder that locates the output race.
+ const face=[[25.9,.75],[34.55,.75],[35.25,1.45],[35.25,3.1],[34.78,3.35],[34.78,4.22],[35.25,4.47],[35.25,8.6,BRIGHT],[34.65,9.2],[34.65,10.65],[34.1,11.2],[26.5,11.2,BRIGHT],[26.15,10.85],[26.15,10.42],[25.82,10.09],[17.7,10.09],[17.7,11.2],[17.2,11.7],[17.2,13.55,BRIGHT],[16.75,14],[13.35,14],[13,13.65],[13,7.38],[25.35,7.38],[25.35,1.3]];
+ face[0][3]=face[10][3]=boltH;
+ part('Front cover',TEAL,h,63,face);
+ part('Cover trim',GOLD,h+3.41,63,annulus(34.8,35.26,0,.77,.09));
+ part('Index ring',GOLD,h+10.09,63,annulus(24.95,25.62,0,.16,.06));
+ part('Outer race',STEEL,h+7.45,80,[[10.95,0],[12.7,0],[12.97,.27],[12.97,6.06],[12.68,6.35],[11.4,6.35],[11,6.12],[10.78,5.9],[10.78,4.25],[11.1,3.65],[11.1,2.7],[10.78,2.12],[10.78,.2]]);
+ part('Inner race',BRIGHT,h+7.45,80,annulus(5.22,7.4,0,6.35,.29),hub);
+ part('Bearing cage',BRONZE,h+7.45,80,annulus(7.44,10.74,1.08,1.49,.1));
+ for(let i=0;i<12;i++){
+  part('Ball '+String(i+1).padStart(2,'0'),BRIGHT,h+10.63,80,seq(13,j=>[j===0||j===12?0:1.68*sin(pi*j/12),-1.68*cos(pi*j/12)]),{N:28,rad:9.1,phase:i*tau/12,frame:.125,sphere:true})
+ }
+ for(let i=0;i<6;i++){
+  const r=1.1;
+  part('Socket screw '+(i+1),DARK,h,76,[[0,-width-7],[1.1,-width-7],[1.35,-width-6.75],[1.35,11.2],[2.25,11.2],[2.5,11.45],[2.5,13.62,STEEL],[2.26,13.86],['+.13',13.86],['+0',13.73],['+0',12.34],[0,12.34]],{rad:32,phase:i*tau/6,shape:seq(48,j=>[j*tau/48,r/cos((j%8-4)*tau/48)])})
+ }
+ part('Output spindle',STEEL,h,98,[[0,.84],[4.83,.84],[5.14,1.15],[5.14,14.08],[6.89,14.08],[7.12,14.31],[7.12,15.96,BRIGHT],[6.8,16.28],[5.04,16.28],[5.04,21],[4.68,21.19],[4.68,22.2],[5.04,22.39],[5.04,31.8,BRIGHT],[4.57,32.27],[2.29,32.27],[1.97,31.95],[1.97,25.5],[0,24.36]],hub);
+ return list
+}
+// Stations for circular sections are indexed on a uniform angular lattice.
+// Teeth follow their own angular sampling and join the hub via a planar strip.
+function loop(p,i){
+ const [r,z]=p.profile[i];
+ if(r===0)return [[0,0,z]];
+ if(typeof r==='string')return p.shape.map(([a,R])=>polar(R+Number(r),a,z));
+ return seq(p.N,j=>polar(r,j*tau/p.N,z))
+}
+function mesh(p){
+ let v=[],idx=[],cache=new Map(),rings=p.profile.map((_,i)=>loop(p,i));
+ function vertex(q,n,mat){let k=v.length/7;v.push(...q,...n,mat);return k}
+ function quad(a,b,c,d,reverse=false){if(reverse)idx.push(a,c,b,c,a,d);else idx.push(a,b,c,c,d,a)}
+ function strip(A,B,mat,sphere=false){
+  const n=Math.max(A.length,B.length);
+  if(n===1)return;
+  if(A.length!==B.length&&Math.min(A.length,B.length)>1){
+   // First project every flank sample onto a concentric reference loop.
+   // Directly stitching a steep flank to a coarser circle can fold triangles.
+   const va=A.length>B.length,flank=va?A:B,circle=va?B:A;
+   const R=hypot(circle[0][0],circle[0][1]);
+   const closest=flank.map(q=>hypot(q[0],q[1])).reduce((a,b)=>Math.abs(a-R)<Math.abs(b-R)?a:b);
+   const ref=flank.map(q=>polar((R+closest)/2,atan2(q[1],q[0]),q[2]));
+   if(va){strip(A,ref,mat);A=ref}else{strip(ref,B,mat);B=ref}
+   const t=hypot(A[0][0],A[0][1])>hypot(B[0][0],B[0][1])?1:-1;
+   const sort=ring=>ring.map(q=>[(atan2(q[1],q[0])+tau)%tau,vertex(q,[0,0,t],mat)]).sort((a,b)=>a[0]-b[0]);
+   const a=sort(A),b=sort(B);
+   for(let i=0,j=0;i<a.length||j<b.length;){
+    const ai=a[(i+a.length-1)%a.length][1],bj=b[(j+b.length-1)%b.length][1];
+    if(j===b.length||i<a.length&&a[i][0]<b[j][0])idx.push(ai,a[i++][1],bj);
+    else idx.push(ai,b[j++][1],bj)
+   }
+   return
+  }
+  const a=i=>A[(i+n)%A.length],b=i=>B[(i+n)%B.length];
+  // Smooth the turning surfaces, retaining creases at sharp corners.
+  const norms=seq(n,i=>unit(cross(sub(a(i+1),a(i)).some(Boolean)?sub(a(i+1),a(i)):sub(b(i+1),b(i)),sub(b(i),a(i)))));
+  const ends=seq(n,i=>{
+   const l=norms[(i+n-1)%n],r=norms[i],smooth=dot(l,r)>.95;
+   const normal=(q,t)=>sphere?unit(q):smooth?unit(add(l,r)):t;
+   const make=t=>[vertex(a(i),normal(a(i),t),mat),vertex(b(i),normal(b(i),t),mat)];
+   const pair=make(r);return [smooth?pair:make(l),pair]
+  });
+  for(let i=0;i<n;i++){
+   const [a,b]=ends[i][1],[c,d]=ends[(i+1)%n][0];
+   if(A.length!==1)idx.push(a,c,d);
+   if(B.length!==1)idx.push(d,b,a)
+  }
+ }
+ function perforate(H,A,B,mat){
+  const top=hypot(...A[0].slice(0,2))>hypot(...B[0].slice(0,2));
+  if(!top)[A,B]=[B,A];
+  const n=A.length,m=n/H.n,z=A[0][2],normal=[0,0,top?1:-1];
+  let base=Math.round(-atan2(A[0][1],A[0][0])*n/tau);
+  for(let k=0;k<H.n;k++){
+   const a=k*tau/H.n,ctr=polar(H.at,a,z),R=Array.isArray(H.r)?H.r[k%H.r.length]:H.r;
+   const at=(ring,j)=>ring[(n+base+k*m+j)%n],e=p.inner?m/4:m/2,s=-e;
+   const bridge=(x,y)=>seq(12,i=>add(x,mul(sub(y,x),i/12)));
+   // The crown is too thin for a 60° sector to be star-shaped about
+   // the drill axis. Keep a narrower patch and bridge its radial sides.
+   if(e<m/2){
+    const rail=j=>[...bridge(at(A,j),at(B,j)),at(B,j)].map(q=>vertex(q,normal,mat));
+    let r=rail(e);
+    for(let j=e+1;j<=m-e;j++){
+     let u=rail(j);
+     for(let l=0;l<12;l++)quad(r[l],u[l],u[l+1],r[l+1],!top);
+     r=u
+    }
+   }
+   const perimeter=[...seq(2*e,i=>at(A,s+i)),...bridge(at(A,e),at(B,e)),...seq(2*e,i=>at(B,e-i)),...bridge(at(B,s),at(A,s))];
+   const dirs=top?cache.get(k).dirs:perimeter.map(q=>unit(sub(q,ctr)));
+   const circle=(r,d)=>dirs.map(t=>add(add(ctr,mul(t,r)),[0,0,d]));
+   const edge=circle(R+H.c,0),inside=circle(R,top?-H.c:H.c);
+   const va=perimeter.map(q=>vertex(q,normal,mat)),vb=edge.map(q=>vertex(q,normal,mat));
+   for(let i=0;i<va.length;i++){
+    let j=(i+1)%va.length;quad(va[i],va[j],vb[j],vb[i],!top)
+   }
+   if(top){strip(edge,inside,BRIGHT);strip(inside,cache.get(k).inside,mat)}
+   else{strip(inside,edge,mat);cache.set(k,{inside,dirs})}
+  }
+ }
+ p.profile.forEach((row,i)=>{
+  const A=rings[i],B=rings[(i+1)%rings.length],mat=row[2]??p.finish;
+  if(row[3])perforate(row[3],A,B,mat);else strip(A,B,mat,p.sphere)
+ });
+ p.vertices=new Float32Array(v);p.indices=new Uint32Array(idx);
+}
+const canvas=$('scene'),gl=canvas.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true});
+function program(vs,fs){
+ const prog=gl.createProgram();
+ for(let [src,type] of [[vs,gl.VERTEX_SHADER],[fs,gl.FRAGMENT_SHADER]]){
+  const shader=gl.createShader(type);
+  gl.shaderSource(shader,'#version 300 es\nprecision highp float;\n'+src);
+  gl.compileShader(shader);
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+  gl.attachShader(prog,shader)
+ }
+ gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+ return new Proxy({prog},{get(o,k){return o[k]??(o[k]=gl.getUniformLocation(prog,k))}})
+}
+const vertexShader=`
+layout(location=0) in vec3 point;
+layout(location=1) in vec3 norm;
+layout(location=2) in float surface;
+uniform mat3 view;
+uniform vec3 center;
+uniform vec4 frame;
+uniform float turn;
+out vec3 N,local,offset,project;
+uniform mat3 light;
+flat out int material;
+void main(){
+ mat3 rot=mat3(cos(turn),sin(turn),0.,-sin(turn),cos(turn),0.,0.,0.,1.);
+ vec3 q=view*(rot*point+center);
+ gl_Position=vec4((q.xy-frame.xy)*frame.zw,-q.z/320.,1.);
+ N=view*rot*norm; local=point; material=int(surface+.5);
+ offset=view*rot*point;
+ project=vec3(.5)+light*q*vec3(1./320.,1./320.,-1./640.);
+}`;
+const cast=program(vertexShader,`void main(){}`);
+const lathe=program(vertexShader,`
+in vec3 N,local,offset,project;
+uniform highp sampler2DShadow shade;
+uniform int steps;
+flat in int material;
+uniform float id,selected;
+uniform int detail;
+layout(location=0) out vec4 color;
+layout(location=1) out vec4 normal;
+float random(vec2 q){vec3 p=fract(q.xyx*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+float box(float x,float l,float r,float f){return smoothstep(l-f,l+f,x)-smoothstep(r-f,r+f,x);}
+float line(float x,float a,float w){float d=max(.001,fwidth(x)*.55);return 1.-smoothstep(w-d,w+d,abs(x-a));}
+vec3 studio(vec3 r,float rough){
+ float y=r.y+.17*r.x;
+ float w=rough;
+ float a=.22+.40*smoothstep(-.28,.86,y)+.19*box(y,-.94,-.44,.16);
+ a+=.39*box(y,.31,.8,w)+.35*box(y,-.40,-.26,w*.5);
+ a-=.24*box(y,-.22,.01,w*.56);
+ float theta=atan(r.x,r.z);
+ a+=.75*box(theta,-1.45,-1.06,w)*box(y,-.65,.92,.3);
+ a+=.41*box(theta,1.55,2.62,w)*box(y,-.6,.55,.3);
+ a+=.47*box(theta,.19,.42,w);
+ a+=.32*box(theta,-2.66,-2.53,w);
+ a-=.17*box(theta,.62,1.43,w)*box(y,-.67,.58,.28);
+ return a*mix(vec3(.91,.96,1.08),vec3(1.05,1.02,.94),smoothstep(-.38,.52,y));
+}
+void main(){
+ vec3 n=normalize(N),v=vec3(0,0,1),r=reflect(-v,n);
+ float rad=length(local.xy),phi=atan(local.y,local.x)/6.2831853;
+ float grain=random(gl_FragCoord.xy)-.5;
+ float brush=random(vec2(floor(rad*24.),floor(phi*5.)))-.5;
+ float side=random(vec2(floor(local.z*18.),floor(phi*4.)))-.5;
+ float sheen=pow(1.-max(0.,n.z),4.);
+ float l=dot(n,normalize(vec3(-.42,.82,.48)));
+ float key=.5+.5*l;
+ float rough=material==4?.055:material==1?.23:.16;
+ vec3 ray=normalize(r+offset*.014);
+ vec3 env=studio(ray,rough);
+ vec3 base=vec3(.74,.78,.815);
+ if(material==4)base=vec3(.83,.88,.92);
+ if(material==1)base=vec3(.024,.325,.36);
+ if(material==2)base=vec3(1.0,.686,.292);
+ if(material==5)base=vec3(.72,.416,.185);
+ if(material==3)base=vec3(.205,.234,.244);
+ vec3 c=base*(.135+.33*key+env*(material==4?1.06:.97));
+ c+=.09*sheen+.035*l;
+ if(material==1||material==3)c=base*(.26+.52*key+env*.57)+.22*env*env+.14*sheen;
+ if(material==2||material==5)c+=vec3(.33,.45,.65)*max(0.,env.r-.85);
+ // Laser-marked dial and fiducials, only on the face of the cover.
+ if(detail==1){
+  float stepNo=round(phi*120.);
+  float major=1.-step(.5,mod(abs(stepNo),5.));
+  float tick=line((phi*120.-stepNo)*1.22,0.,.058+.041*major);
+  float m=tick*box(rad,23.45-major*1.15,24.61,.075)*box(local.z,10.05,10.16,.01);
+  m=max(m,line(rad,21.6,.05)*step(10.06,local.z));
+  float fid=abs(fract(phi*6.)-.5)*30.;
+  m=max(m,box(rad,28.,29.45,.08)*line(fid,0.,.13)*step(11.15,local.z));
+  c=mix(c,vec3(.98,.84,.53),m*.95);
+ }
+ if(detail==2&&rad>34.83){
+  float p=fract(phi*180.);
+  c*=.95+.05*smoothstep(0.,.42,p);
+ }
+ float brushed=cos(12.56637*phi+.46);
+ c+=grain*.036+(brush+side)*.034+.039*brushed*abs(n.z);
+ float shadow=0.;
+ float rot=random(gl_FragCoord.yx)*6.283;
+ vec2 dir=vec2(cos(rot),sin(rot));
+ for(int i=0;i<24;i++){
+  if(i>=steps)break;
+  dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
+  float f=(float(i)+.5)/float(steps);
+  shadow+=texture(shade,project+vec3(dir*f*.004,-(.17+1.8*f*(1.-max(0.,l)))/640.));
+ }
+ c*=mix(.62,1.,shadow/float(steps));
+ c=mix(c,vec3(.055,.81,.86),selected*(.19+.52*pow(1.-n.z,2.)));
+ color=vec4(clamp(c,.015,1.),id/255.);
+ normal=vec4(n*.5+.5,1.);
+}`);
+const finish=program(`
+out vec2 uv;
+void main(){
+ vec2 pos=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+ uv=pos;gl_Position=vec4(pos*2.-1.,0.,1.);
+}`,`
+in vec2 uv;
+out vec4 frag;
+uniform sampler2D beauty,dirs;
+uniform highp sampler2D depth;
+uniform vec2 size;
+uniform float scale;
+uniform vec4 shadows[8];
+uniform int samples;
+float noise(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
+vec3 backdrop(){
+ vec3 bg=mix(vec3(.866,.879,.87),vec3(.979,.975,.948),.19+.84*uv.y-.09*uv.x);
+ bg+=.028*(1.-length(uv-.5)*1.85);
+ float sh=0.;
+ for(int i=0;i<8;i++){
+  vec4 o=shadows[i];
+  vec2 d=(uv-o.xy)*size/max(1.,o.z);
+  float t=dot(d*d,vec2(1.4,11.));
+  sh+=o.w*(.22*exp(-t*.2)+.48*exp(-t)+.29*exp(-t*3.3));
+ }
+ return bg-vec3(1.,.9,.76)*min(.24,sh)+.008*(noise(gl_FragCoord.yx)-.5);
+}
+void main(){
+ vec3 bg=backdrop();
+ vec4 tex=texture(beauty,uv);
+ float mask=texture(dirs,uv).a;
+ if(mask<.01){frag=vec4(bg,1.);return;}
+ float z=texture(depth,uv).r;
+ vec3 n=normalize(texture(dirs,uv).xyz/max(.01,mask)*2.-1.);
+ float ao=0.;
+ vec2 dir=vec2(cos(noise(gl_FragCoord.xy)*6.28),sin(noise(gl_FragCoord.xy)*6.28));
+ for(int i=0;i<64;i++){
+  if(i>=samples)break;
+  dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
+  float t=(float(i)+.6)/float(samples);
+  vec2 delta=dir*(.22+19.*t*t);
+  vec2 q=uv+delta*scale/size;
+  float dz=(z-texture(depth,q).r)*640.;
+  vec3 d=vec3(delta,dz);
+  float dist=length(d);
+  ao+=max(0.,dot(n,d)/dist-.075)*(1.-smoothstep(1.6,30.,dist));
+ }
+ float light=exp(-3.8*ao/float(samples));
+ if(z>=.9999)light=.88;
+ frag=vec4(tex.rgb*light+bg*(1.-mask),1.);
+}`);
+let parts=[],w,h,fb=gl.createFramebuffer(),textures=[],vw,vh,view,frame,scale;
+const sunMap=gl.createTexture(),sunFb=gl.createFramebuffer(),lightDir=unit([-.49,.81,.61]),lightX=unit(cross([0,1,0],lightDir));
+const light=[lightX,cross(lightDir,lightX),lightDir];
+gl.bindTexture(gl.TEXTURE_2D,sunMap);
+gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,2048,2048);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+gl.bindFramebuffer(gl.FRAMEBUFFER,sunFb);
+gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,sunMap,0);
+gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
+const matrix=m=>seq(9,i=>m[i%3][Math.floor(i/3)]);
+function rebuild(){
+ for(const p of parts){gl.deleteBuffer(p.vbo);gl.deleteBuffer(p.ibo);gl.deleteVertexArray(p.vao)}
+ parts=construct(state.width);
+ for(const p of parts){
+  mesh(p);p.vao=gl.createVertexArray();gl.bindVertexArray(p.vao);
+  p.vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,p.vbo);gl.bufferData(gl.ARRAY_BUFFER,p.vertices,gl.STATIC_DRAW);
+  p.ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,p.indices,gl.STATIC_DRAW);
+  [0,1,2].forEach(i=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===2?1:3,gl.FLOAT,false,28,i*12)});
+  p.r=Math.max(...p.profile.map(([r])=>typeof r==='string'?Math.max(...p.shape.map(a=>a[1]))+Number(r):r));
+  p.lo=Math.min(...p.profile.map(a=>a[1]));p.hi=Math.max(...p.profile.map(a=>a[1]));
+ }
+ gl.bindVertexArray(null)
+}
+function target(quick){
+ const d=Math.min(2,devicePixelRatio),hi=quick?1:2;
+ const factor=Math.min(hi*d,Math.sqrt((quick?690000:4700000)/(innerWidth*innerHeight)));
+ const a=Math.round(innerWidth*factor),b=Math.round(innerHeight*factor);
+ if(a===vw&&b===vh)return;
+ vw=a;vh=b;canvas.width=w=Math.round(a/hi);canvas.height=h=Math.round(b/hi);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);textures.forEach(t=>gl.deleteTexture(t));
+ textures=seq(3,i=>{
+  const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texStorage2D(gl.TEXTURE_2D,1,i===2?gl.DEPTH_COMPONENT24:gl.RGBA8,vw,vh);
+  for(const param of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,param,i===2?gl.NEAREST:gl.LINEAR);
+  for(const param of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,param,gl.CLAMP_TO_EDGE);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,i===2?gl.DEPTH_ATTACHMENT:gl.COLOR_ATTACHMENT0+i,gl.TEXTURE_2D,t,0);return t
+ });
+ gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1])
+}
+function pose(p){
+ return {center:polar(p.rad,p.phase+p.frame*state.drive,p.z+p.travel*state.explode),turn:p.spin*state.drive+p.angle}
+}
+function cameraTilt(){
+ return state.roll+clamp((1.25-innerWidth/innerHeight)*1.08,0,.946)
+}
+function camera(active){
+ const {az,elev,zoom}=state,tilt=cameraTilt();
+ const side=polar(sin(elev),az,-cos(elev)),up=polar(1,az+pi/2),eye=polar(cos(elev),az,sin(elev));
+ view=[add(mul(side,cos(tilt)),mul(up,-sin(tilt))),add(mul(side,sin(tilt)),mul(up,cos(tilt))),eye];
+ const ext=view.slice(0,2).map(axis=>{
+  let l=Infinity,r=-Infinity;
+  for(const p of active){
+   const c=dot(axis,p.center)+axis[2]*(p.lo+p.hi)/2;
+   const rad=hypot(axis[0],axis[1])*p.r+Math.abs(axis[2])*(p.hi-p.lo)/2;
+   l=Math.min(l,c-rad);r=Math.max(r,c+rad)
+  }
+  return [(l+r)/2,r-l]
+ });
+ const clean=$('controls').hidden,portrait=innerWidth<innerHeight;
+ const top=clean?.067:Math.max(.08,(portrait?100:innerHeight<480?50:70)/innerHeight);
+ const bottom=clean?.067:Math.max(.095,(innerHeight<480?64:82)/innerHeight);
+ scale=zoom*Math.min(.91*w/ext[0][1],(1-top-bottom)*h/ext[1][1]);
+ frame=[ext[0][0],ext[1][0]+(top-bottom)*h/(2*scale),2*scale/w,2*scale/h];
+}
+function render(quick=false){
+ target(quick);
+ const active=state.solo?[parts[state.sel-1]]:parts;
+ for(const p of active)Object.assign(p,pose(p));
+ camera(active);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,sunFb);gl.viewport(0,0,2048,2048);
+ gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.clear(gl.DEPTH_BUFFER_BIT);
+ gl.useProgram(cast.prog);
+ const lightView=light.map(axis=>seq(3,j=>dot(axis,view.map(r=>r[j]))));
+ gl.uniformMatrix3fv(cast.view,false,matrix(lightView));gl.uniform4fv(cast.frame,[0,0,1/160,1/160]);
+ for(const p of active){
+  gl.bindVertexArray(p.vao);gl.uniform3fv(cast.center,p.center);gl.uniform1f(cast.turn,p.turn);
+  gl.drawElements(gl.TRIANGLES,p.indices.length,gl.UNSIGNED_INT,0)
+ }
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,vw,vh);
+ gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.useProgram(lathe.prog);
+ gl.uniformMatrix3fv(lathe.view,false,matrix(view));
+ gl.uniformMatrix3fv(lathe.light,false,matrix(light));
+ gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,sunMap);
+ gl.uniform1i(lathe.shade,3);gl.uniform1i(lathe.steps,quick?3:20);
+ gl.uniform4fv(lathe.frame,frame);
+ for(const p of active){
+  gl.bindVertexArray(p.vao);
+  gl.uniform3fv(lathe.center,p.center);gl.uniform1f(lathe.turn,p.turn);
+  gl.uniform1f(lathe.id,p.id);gl.uniform1f(lathe.selected,Number(!state.solo&&state.sel===p.id));
+  gl.uniform1i(lathe.detail,p.name==='Front cover'?1:p.name==='Motor housing'?2:0);
+  gl.drawElements(gl.TRIANGLES,p.indices.length,gl.UNSIGNED_INT,0)
+ }
+ gl.bindVertexArray(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);
+ gl.disable(gl.CULL_FACE);gl.disable(gl.DEPTH_TEST);gl.useProgram(finish.prog);
+ textures.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i([finish.beauty,finish.dirs,finish.depth][i],i)});
+ const shadows=[];
+ for(const p of active){
+  if(!state.solo&&p.r<10)continue;
+  const c=add(p.center,[0,0,(p.hi+p.lo)/2]);
+  shadows.push(.5+(dot(view[0],c)-frame[0]+4)*scale/w,.5+(dot(view[1],c)-frame[1]-p.r*.97-3)*scale/h,(p.r+8)*scale,.14/(1+(1-state.explode)*2))
+  if(shadows.length===32)break
+ }
+ while(shadows.length<32)shadows.push(0);
+ gl.uniform4fv(finish.shadows,shadows);gl.uniform2f(finish.size,w,h);
+ gl.uniform1f(finish.scale,scale);gl.uniform1i(finish.samples,quick?10:56);gl.drawArrays(gl.TRIANGLES,0,3)
+}
+// OBJ welds the hard-normal seams independently for each closed component.
+const tag=p=>'P'+String(p.id).padStart(2,'0')+'_'+p.name.replace(/[^A-Za-z0-9]+/g,'_');
+const palette=['#a9b5bf','#096369','#dea44b','#374349','#d4dadd','#a96836'];
+const num=x=>String(+x.toFixed(6));
+function objFile(){
+ const lines=['# Aster planetary reducer | mm | 4:1 | face width '+state.width];
+ let first=1;
+ for(const p of parts){
+  const {center,turn}=pose(p),u=cos(turn),s=sin(turn),v=p.vertices,ix=p.indices;
+  const map=new Map(),ids=[];
+  lines.push('o '+tag(p),'g '+tag(p),'# '+materials[p.finish]);
+  for(let i=0;i<v.length;i+=7){
+   const k=[v[i],v[i+1],v[i+2]].map(num).join(' ');
+   if(!map.has(k)){
+    const q=add(center,[u*v[i]-s*v[i+1],s*v[i]+u*v[i+1],v[i+2]]);
+    lines.push('v '+q.map(num).join(' '));map.set(k,first++)
+   }
+   ids.push(map.get(k))
+  }
+  for(let i=0;i<ix.length;i+=3)lines.push('f '+ids[ix[i]]+' '+ids[ix[i+1]]+' '+ids[ix[i+2]])
+ }
+ return lines.join('\n')+'\n'
+}
+function scadFile(){
+ // The station coordinates are affine in face_width. Derive the formulas
+ // directly from the same constraints used by the live model.
+ const base=construct(10),delta=construct(12);
+ function expr(a,b){
+  const m=(b-a)/2;
+  return Math.abs(m)<1e-8?num(a):'('+num(a-10*m)+(m>0?' + ':' - ')+num(Math.abs(m))+'*face_width)'
+ }
+ const lines=[`// ASTER / PLANETARY DRIVE     Dimensions in mm; illustrative only
+// Module 1, 20 degree involute. Sun / planet / annulus: 18 / 18 / 54.
+// Ring fixed. Pitch center spacing = 18. Three planets at 120 degrees.
+face_width = ${state.width}; // [6:1:16]
+spread = ${num(state.explode)}; // [0:0.01:1]
+drive_degrees = ${num(state.drive*180/pi)}; // [0:1:1440]
+show_part = 0; // [0:1:45]  0 is the complete assembly
+$fn = 144;
+assert(face_width>=6 && face_width<=16);
+
+module drill(at,phi,r,c,b,t) {
+  rotate([0,0,phi]) translate([at,0,0])
+    rotate_extrude($fn=48)
+      polygon([[0,b-1],[r+c,b-1],[r+c,b],[r,b+c],[r,t-c],[r+c,t],[r+c,t+1],[0,t+1]]);
+}
+// Non-circular revolutions: outline = [degrees, radius], path =
+// [radius or offset, height, follows_outline]. OpenSCAD uses clockwise faces.
+function node(j,i,n,m,cap) = cap ?
+    (j==0 ? 0 : j==m-1 ? 1+(m-2)*n : 1+(j-1)*n+i%n) : (j%m)*n+i%n;
+module sweep(path,outline,cap=false) {
+  n=len(outline); m=len(path);
+  points=[for(k=path)
+    if(k[0]==0 && k[2]==0) [0,0,k[1]]
+    else for(o=outline) let(r=k[0]+k[2]*o[1]) [r*cos(o[0]),r*sin(o[0]),k[1]]];
+  faces=[for(j=[0:(cap?m-2:m-1)],i=[0:n-1])
+    let(a=node(j,i,n,m,cap),b=node(j+1,i,n,m,cap),
+        c=node(j,i+1,n,m,cap),d=node(j+1,i+1,n,m,cap))
+    each (a==c ? [[a,b,d]] : b==d ? [[d,c,a]] : [[d,c,a],[a,b,d]])];
+  polyhedron(points=points,faces=faces,convexity=24);
+}
+`];
+ const contours=new Map(),bodies=new Map(),instance=[];
+ base.forEach((p,i)=>{
+  const other=delta[i],slug=tag(p);
+  let profile=p.profile.map(([r,z],j)=>'['+Number(r)+','+expr(z,other.profile[j][1])+(p.shape?','+Number(typeof r==='string'):'')+']').join(',');
+  let body;
+  if(p.shape){
+   const data=p.shape.map(([a,r])=>'['+num(a*180/pi)+','+num(r)+']').join(',');
+   if(!contours.has(data)){
+    contours.set(data,'outline_'+slug);
+    lines.push(contours.get(data)+' = ['+data+'];')
+   }
+   body=`sweep([${profile}],${contours.get(data)},${p.profile[0][0]===0});`
+  }else body=`rotate_extrude($fn=${p.N},convexity=16) polygon([${profile}]);`;
+  const rows=p.profile.map((r,j)=>r[3]?j:-1).filter(j=>j>=0);
+  if(rows.length){
+   const H=p.profile[rows[0]][3],z=rows.map(j=>expr(p.profile[j][1],other.profile[j][1]));
+   body='difference(){\n    '+body;
+   for(let k=0;k<H.n;k++){
+    const r=Array.isArray(H.r)?H.r[k%H.r.length]:H.r;
+    body+=`\n    drill(${H.at},${360*k/H.n},${r},${H.c},${z[0]},${z[1]});`
+   }
+   body+='\n  }'
+  }
+  if(!bodies.has(body)){
+   bodies.set(body,'solid_'+slug);
+   lines.push('module solid_'+slug+'(){\n  '+body+'\n}\n')
+  }
+  instance.push(`// ${slug} · ${materials[p.finish]}
+if(show_part==0 || show_part==${p.id})
+  color("${palette[p.finish]}") let(a=${num(p.phase*180/pi)} + (${p.frame})*drive_degrees)
+  translate([${p.rad}*cos(a),${p.rad}*sin(a),${expr(p.z,other.z)} + (${p.travel})*spread])
+  rotate([0,0,${num(p.angle*180/pi)} + (${p.spin})*drive_degrees]) ${bodies.get(body)}();`)
+ });
+ return lines.concat(instance).join('\n\n')+'\n'
+}
+function save(kind){
+ const blob=new Blob([kind==='obj'?objFile():scadFile()],{type:'text/plain;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='Aster-Planetary-'+state.width+'mm.'+kind;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000);panel()
+}
+rebuild();
+const panels={list:'parts',export:'exports',dimensions:'dimension'};
+function panel(key){
+ for(const [button,id] of Object.entries(panels)){
+  const open=button===key&&$(id).hidden;
+  $(id).hidden=!open;$(button).setAttribute('aria-expanded',open)
+ }
+}
+for(const k in panels)$(k).onclick=()=>panel(k);
+$('closeParts').onclick=()=>panel();
+for(const k of ['obj','scad'])$(k).onclick=()=>save(k);
+const pickRows=parts.map(p=>{
+ const b=document.createElement('button');b.innerHTML=`<span>${String(p.id).padStart(2,'0')}</span>${p.name}<i style="background:${palette[p.finish]}"></i>`;
+ b.onclick=()=>{panel();select(p.id)};$('items').append(b);return b
+});
+let queued=0,settle=0,last=0;
+function draw(){
+ cancelAnimationFrame(queued);clearTimeout(settle);
+ queued=requestAnimationFrame(t=>{
+  if(state.play){
+   state.drive=(state.drive+Math.min(120,t-(last||t))*.0014)%(tau*8);
+   last=t
+  }
+  render(true);
+  if(state.play)draw();else settle=setTimeout(()=>render(),145)
+ })
+}
+function select(id,solo=false){
+ if(state.solo!==solo)state.zoom=1;
+ state.sel=id;state.solo=solo;
+ $('selection').hidden=!id;$('isolate').textContent=solo?'Show assembly':'Isolate part';
+ if(id){
+  const p=parts[id-1];$('partName').textContent=p.name;$('metal').textContent=materials[p.finish]
+ }
+ pickRows.forEach((b,i)=>b.setAttribute('aria-pressed',id===i+1));
+ $('explode').disabled=$('toggle').disabled=solo;draw()
+}
+$('deselect').onclick=()=>select(0);
+$('isolate').onclick=()=>select(state.sel,!state.solo);
+function spread(x){
+ state.explode=x/100;$('percent').value=Math.round(x)+'%';$('explode').value=x;
+ $('explode').style.setProperty('--fill',x+'%');draw()
+}
+let animation;
+$('explode').oninput=e=>{cancelAnimationFrame(animation);spread(+e.target.value)};
+$('toggle').onclick=()=>{
+ cancelAnimationFrame(animation);
+ const a=state.explode,b=a>=.5?0:1,start=performance.now();
+ function tween(t){
+  const u=clamp((t-start)/640,0,1);
+  spread((a+(b-a)*u*u*(3-2*u))*100);
+  if(u<1)animation=requestAnimationFrame(tween)
+ }
+ animation=requestAnimationFrame(tween)
+};
+$('width').oninput=e=>{
+ state.width=+e.target.value;$('widthValue').textContent=state.width+' mm';
+ $('width').style.setProperty('--fill',(state.width-6)*10+'%');rebuild();draw()
+};
+$('spin').onclick=()=>{
+ state.play=!state.play;last=0;
+ $('playGlyph').setAttribute('d',state.play?'M8 6h2v12H8zM14 6h2v12H14z':'M8 5 19 12 8 19Z');
+ $('spin').title=state.play?'Pause drive':'Run drive';$('spin').setAttribute('aria-label',$('spin').title);draw()
+};
+function zoom(by){state.zoom=clamp(state.zoom*by,.37,6);draw()}
+function reset(){Object.assign(state,home);draw()}
+$('in').onclick=()=>zoom(1.2);$('out').onclick=()=>zoom(1/1.2);$('fit').onclick=reset;
+canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015))};
+const touches=new Map();
+let moved=false,initial;
+function distance(){return hypot(...sub(...touches.values()))}
+canvas.onpointerdown=e=>{
+ const xy=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);
+ touches.set(e.pointerId,xy);initial=xy;
+ moved=touches.size>1||Object.values(panels).some(id=>!$(id).hidden);
+ panel()
+};
+canvas.onpointermove=e=>{
+ const old=touches.get(e.pointerId);if(!old)return;
+ const xy=[e.clientX,e.clientY],d=touches.size===2?distance():0;
+ if(!moved&&hypot(...sub(xy,initial))<4)return;
+ moved=true;touches.set(e.pointerId,xy);
+ if(d){zoom(distance()/d);return}
+ const [dx,dy]=sub(xy,old),tilt=cameraTilt();
+ state.az+=(-dx*sin(tilt)-dy*cos(tilt))*.009;
+ state.elev=clamp(state.elev+(-dx*cos(tilt)+dy*sin(tilt))*.009,-pi/2,pi/2);
+ draw()
+};
+canvas.onpointercancel=e=>touches.delete(e.pointerId);
+canvas.onpointerup=e=>{
+ touches.delete(e.pointerId);
+ if(moved||state.solo)return;
+ const pixel=new Uint8Array(4);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+ gl.readPixels(Math.floor(e.clientX*vw/innerWidth),vh-1-Math.floor(e.clientY*vh/innerHeight),1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);select(pixel[3])
+};
+window.onkeydown=e=>{if(e.key==='Escape'){panel();select(0)}};
+window.onresize=draw;
+render();
+</script>
+</html>

@@ -1,0 +1,49 @@
+*{box-sizing:border-box}
+:root{--ink:#1e2429;--line:#cbc9c1;--accent:#a93622;color:var(--ink);font:14px Arial,sans-serif}
+body{margin:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,27vw,410px);height:100dvh;background:#faf9f5}
+main{position:relative;overflow:hidden;background:radial-gradient(ellipse at 29% 19%,#faf9f7,#e8e6e1 55%,#c2bfb7)}
+canvas{display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+header,footer{position:absolute;left:30px;display:flex;align-items:center;gap:16px;pointer-events:none}
+header{top:27px;font:10px Arial;letter-spacing:1.6px}
+header b{font:600 23px Georgia;border-right:1px solid #a6a49c;padding-right:16px}
+footer{bottom:25px;color:#575752;font-size:12px}
+.zoom{display:flex;pointer-events:auto}
+.zoom button{font-size:20px;width:39px;background:#ffffff80}
+.zoom button+button{border-left:0}
+aside{padding:clamp(20px,6vh,72px) clamp(25px,2.55vw,47px) 24px;overflow:auto}
+.kicker,label{display:block;font:600 10px Arial;letter-spacing:1.85px;text-transform:uppercase}
+.kicker,#status{color:var(--accent)}
+h1{font:normal clamp(38px,3.2vw,54px)/1 Georgia;letter-spacing:-1.8px;margin:14px 0 6px}
+p{margin:0;color:#63635f;font-size:14px}
+section{border-top:1px solid var(--line);margin-top:clamp(14px,3.7vh,40px);padding-top:clamp(14px,3.3vh,36px)}
+label span{float:right;letter-spacing:1px}
+output{display:block;font:clamp(33px,2.9vw,47px)/1 'Courier New',monospace;letter-spacing:-1.8px;margin:13px 0}
+output small{font-size:.72em;color:var(--accent)}
+.row{display:flex;gap:8px}
+label+.row{margin-top:15px}
+button,select{width:100%;border:1px solid var(--line);height:40px;color:inherit;background:transparent;border-radius:3px;font:500 13px Arial;cursor:pointer;transition:background .16s}
+button:hover,select:hover{border-color:var(--ink);background:#fff}
+button.primary,button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button.primary:hover,button[aria-pressed=true]:hover{background:#41474d}
+select{padding:0 10px;margin:10px 0 23px}
+input{margin:9px 0 14px;width:100%;cursor:pointer;accent-color:var(--ink)}
+.bottom{margin-top:clamp(14px,3.6vh,40px);border-top:1px solid var(--line);padding-top:14px}
+.bottom button{border:none}
+.hero{display:block}
+.hero main{height:100%;width:100%}
+.hero aside,.hero header,.hero footer{display:none}
+@media(max-width:730px){
+ body{display:block;height:auto}
+ main{height:49dvh;min-height:325px;position:sticky;top:0;z-index:2}
+ aside{padding:20px 24px}
+ header,footer{left:14px}
+ header{top:12px}
+ header b{font-size:17px}
+ header span,footer{font-size:0}
+ footer{bottom:12px}
+ section,.bottom{margin-top:14px;padding-top:14px}
+ h1{font-size:32px;margin:8px 0 4px}
+ output{font-size:30px;margin:8px 0}
+ .hero{height:100dvh}
+}

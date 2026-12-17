@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shadow Bridge</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#0d0d24;color:#ffffdc;font:16px system-ui;display:grid;justify-items:center;align-content:center;min-height:100dvh}
+#scene {width:min(100vw,calc((100dvh - 70px)*1.73913));position:relative;outline:none}
+canvas {display:block;width:100%;height:auto}
+nav {display:flex;gap:5px;padding:8px 2px;justify-content:center}
+button {touch-action:none;user-select:none;-webkit-user-select:none;background:#2e3059;border:1px solid #5f6190;color:inherit;padding:10px clamp(3px,1.5vw,22px);font:600 clamp(11px,2vw,16px) system-ui;border-radius:8px}
+button:active,button.on {background:#ffc45e;color:#231935}
+.render #scene {width:min(100vw,173.913043dvh)}
+.render nav {display:none}
+output {position:absolute;top:8%;left:50%;transform:translateX(-50%);padding:.6em 1em;background:#15142dee;border-radius:10px;font-weight:600;font-size:clamp(12px,2vw,24px)}
+output:empty {display:none}
+</style>
+<main id="scene" tabindex="0" aria-label="Shadow Bridge. A and D move the lamp. Left and right arrows walk. R resets.">
+<canvas width="1280" height="736"></canvas>
+<output aria-live="polite"></output>
+</main>
+<nav>
+<button data-code="KeyA">Lamp left</button>
+<button data-code="KeyD">Lamp right</button>
+<button data-code="ArrowLeft">Walk left</button>
+<button data-code="ArrowRight">Walk right</button>
+<button id="reset">Reset</button>
+</nav>
+<script src="game.js"></script>
+</html>

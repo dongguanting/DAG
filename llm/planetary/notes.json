@@ -1,0 +1,37 @@
+{
+  "task": "planetary",
+  "title": "Planetary Drive",
+  "received_instructions": {
+    "brief": "An exploded CAD study of a compact planetary gearbox for a desktop observatory. Separate the coaxial housing, ring gear, sun, three planet gears, pinned carrier, shafts, bearing races, fasteners and covers along a diagonal assembly axis. Distinguish machined metal from anodized parts.",
+    "target": "Orbit and zoom a true 3D assembly of at least 20 individually named solid parts. Explode and reassemble continuously, isolate a selected part, change a dimension, export a grouped OBJ and editable parametric OpenSCAD source. Illustrative, not production tooling.",
+    "constraints": "Original English text-only baseline. Only use the planetary entry in extension.json as input. Work exclusively in llm/planetary; no external assets, other methods, remote calls or APIs. Standalone offline index.html, usable in a 1000×600 iframe and on mobile. Start exploded; prioritize bespoke detail, lighting, composition and restrained controls. Inspect and refine renders. Capture a clean 1280×736 preview.png and a quality-89 cover.webp from that image. Provide notes and rerunnable Playwright checks of controls and downloads without rewriting the preview."
+  },
+  "design": {
+    "name": "Aster Instruments",
+    "geometry": "45 named solid meshes in millimetres. Lathed stations, 20-degree sampled involutes, chamfers, drilled webs, carrier bushings and pins, six hex sockets and a twelve-ball output bearing. The 6–16 mm face-width parameter updates the gear train, axial stack and fastener lengths.",
+    "kinematics": "Module 1. Sun 18T, three 18T planets centred at 18 mm and spaced 120 degrees apart, fixed internal ring 54T. 54 = 18 + 2×18 and (54 + 18)/3 = 24. Carrier speed is 1/4 of the input; absolute planet spin is −1/2 of input.",
+    "render": "Procedural WebGL 2 studio reflections, shadow map, screen-space occlusion, turned finishes and dial marks. Petrol anodizing, satin and polished steel, brass, bronze and black oxide. No imported assets.",
+    "art": "Actual initial exploded viewer scene with controls hidden and clean framing, captured at 1280×736 in Chromium. cover.webp encoded from preview.png at quality 89."
+  },
+  "iterations": [
+    "Reviewed the initial exploded view and an assembled alternative. Adjusted azimuth, diagonal tilt, cover separation and size to reveal the centre gears and carrier.",
+    "Added positional studio reflections, directional shadows, cut rim highlights and a drilled rear diaphragm; inspected the revised materials.",
+    "Inspected 1000×600, 1280×736 and 390×844 renders. Reserved room for the dock and top actions, and adjusted the diagonal to follow the portrait aspect ratio.",
+    "Audited triangle normals, corrected folded faces at gear flanks using intermediate loops, and narrowed the ring's drill patches. Rechecked winding, exported topology and final artwork."
+  ],
+  "tests": {
+    "command": "python3 -B checks.py",
+    "result": "Passed in local Playwright Chromium.",
+    "embedded": "1000×600 iframe: mesh picking, orbit, wheel zoom, reset, parts list, isolation and restoration, slider endpoints and intermediate state, animated explosion, drive play/pause, face width 10→12 mm, actual OBJ and SCAD downloads.",
+    "geometry": "Checked tooth counts, orbital spacing and velocity settings, triangle normals, and the downloaded 12 mm OBJ: 45 named closed groups, 170688 nondegenerate triangles, opposite directed edge pairs, positive signed volumes and expected hole counts on representative drilled parts.",
+    "source": "Downloaded OpenSCAD text checked for parametric expressions, 45 placements, geometry operations, balanced delimiters and invalid numeric values.",
+    "mobile": "390×844 touch emulation: selection, isolation, restoration, animated reassembly and export menu.",
+    "preview": "Both image sizes verified. SHA-256 of preview.png unchanged by the test run."
+  },
+  "limitations": [
+    "WebGL 2 is required. Tests used Chromium and mobile emulation, not physical devices.",
+    "OpenSCAD was unavailable locally; the exported source was inspected and structurally tested but not compiled or rendered in OpenSCAD.",
+    "Illustrative dimensions, clearance and tooth sampling; no production tolerances, threads, contact simulation, stress or collision certification. Bearings are simplified.",
+    "OBJ contains the grouped geometry in the current pose. Procedural finishes, studio lighting and dial printing belong to the viewer, not the mesh. SCAD uses editable profiles and boolean drill cuts with separate tessellation."
+  ]
+}

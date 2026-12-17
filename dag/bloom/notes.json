@@ -1,0 +1,91 @@
+{
+  "title": "Night Bloom",
+  "visual_decomposition": {
+    "composition": "One asymmetrical corolla pivots around (280,404) on a 510-unit-wide portrait plate. The largest petal rises to (60,62), opposed by a broad fan cut off on the right. The bent lower lip, small calyx, descending stem and split sepals carry the motion through the bottom trim.",
+    "hierarchy": "NIGHT over BLOOM is flush right in the top negative space. The taller, left-aligned 21 over JUN anchors the opposite corner. Hand-drawn monoline capitals with slightly flaring stems stay in warm ink in every edition.",
+    "material": "Dark umber stock near RGB (48,41,35), seeded pulp, coarse tooth, fine flecks and faint diagonal pressure marks. Dry, warm ochre ink near (214,172,124) with uneven coverage. No image, font file or library is loaded.",
+    "filaments": "Each strip interpolates cubic guides across a petal. The projected normal distance between guides determines the width of a carved line. Independent width profiles, seeded cutting irregularities and tapered vein strokes make bright margins, pinched roots, dark reverses and recurved lips.",
+    "edit_contract": "The flower mask includes petals, veins, calyx, sepals and stem. Split-fountain coordinates mix teal, blue and violet or peach and coral across that mask only. Lettering takes absolute precedence at all coverage levels. The paper including the diagonal scores is immutable."
+  },
+  "not_specified_by_the_still": [
+    "Hidden surfaces, exact physical scale, actual wood or paper fibers, ink formulation, typeface and original contour coordinates cannot be recovered.",
+    "The still does not define the edition colors, mask ownership at overlaps, timing, editing behavior, line breaks for new words, export resolution or responsive interface. These are implementation choices or delivery requirements."
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "description": "Constructed a curved-strip engraving, custom alphabet and three full-resolution plates. Inspected both downloaded proofs. The first stencil classified a faint score as a filament, and the lower calyx ended too squarely.",
+      "initial_test": {
+        "changed_flower": 1150554,
+        "flower_pixels": 1150554,
+        "changed_lettering": 0,
+        "changed_background": 0,
+        "median_click_redraw_ms": 16.1
+      }
+    },
+    {
+      "revision": 2,
+      "description": "Separated the pressure marks from botanical ink, added a negative-space regression check, varied the rib weights and tapered the throat, deepened the lip, cut transverse calyx lines, repaired the numeral 1 and compacted controls at 640 by 360."
+    }
+  ],
+  "verification": "Run python3 -B checks.py. Chromium works offline and downloads the two PNGs using the export button. Pillow and NumPy compare all RGB channels using the pre-color coverage plates rather than deriving regions from the differences. Every nonzero letter sample, including its antialiasing, belongs to lettering. The WebP files are reduced viewing proofs, not the basis of exact comparisons.",
+  "limitations": [
+    "This is an interpretive engraving, not a pixel reconstruction or a color-managed CMYK separation. The image is editable through parameters rather than individual vector objects.",
+    "The letter set covers uppercase Latin, digits, space, hyphen, slash, period and ampersand. Diacritics are normalized. Unsupported characters use a question mark. The first word is the top line; longer lines shrink to fit.",
+    "Timings depend on the browser and hardware. Grain is deterministic but contour antialiasing can vary across renderers. Edits are held in the page until reload; download the PNG to keep a print."
+  ],
+  "measurements": {
+    "chromium": "148.0.7778.96",
+    "offline": true,
+    "page_errors": [],
+    "network_requests": [],
+    "png_size": [
+      1792,
+      2304
+    ],
+    "proof_size": [
+      994,
+      1278
+    ],
+    "regions": {
+      "flower": {
+        "pixels": 1130950,
+        "changed_rgb": 1130950,
+        "changed_percent": 100.0
+      },
+      "lettering": {
+        "pixels": 129477,
+        "changed_rgb": 0,
+        "changed_percent": 0.0
+      },
+      "background": {
+        "pixels": 2868341,
+        "changed_rgb": 0,
+        "changed_percent": 0.0
+      }
+    },
+    "changed_title_mask_pixels": 89653,
+    "changed_date_mask_pixels": 81788,
+    "round_trip_exact": true,
+    "viewports_checked": [
+      "1280x720",
+      "640x360",
+      "375x812"
+    ],
+    "click_redraw_ms": [
+      28.8,
+      24.2,
+      28.6,
+      26,
+      15,
+      14.3,
+      14.9,
+      13.8,
+      15.1,
+      14.3,
+      14.9
+    ],
+    "median_click_redraw_ms": 15,
+    "timing_scope": "11 alternating real palette clicks. Capture to bubble around synchronous putImageData, excluding compositor presentation and PNG encoding."
+  }
+}

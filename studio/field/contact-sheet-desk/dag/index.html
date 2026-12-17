@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harbour Studies · Folio</title>
+<style>
+*{box-sizing:border-box}
+:root{--line:#d2cfc6;--rust:#994920;--ink:#282823}
+body{margin:0;background:#f2f1eb;color:var(--ink);font:14px Arial,sans-serif;display:grid;min-height:100svh;grid-template-rows:auto 1fr auto}
+header,footer,.row,button,nav,.tools{display:flex;align-items:center;gap:10px}
+header,footer{padding:0 3vw;background:#fbfaf5;justify-content:space-between}
+header{height:80px;border-bottom:1px solid var(--line)}
+footer{min-height:74px;border-top:1px solid var(--line)}
+h1{font-size:19px;letter-spacing:.035em;margin:0 0 5px;text-transform:uppercase}
+small{font-size:12px;color:#65645f}
+.logo{width:36px;height:36px;background:repeating-linear-gradient(90deg,#282823 0 9px,transparent 9px 12px);transform:skew(-12deg);margin-right:8px}
+button{background:transparent;border:1px solid var(--line);border-radius:6px;height:36px;padding:0 13px;font:inherit;color:inherit;cursor:pointer;justify-content:center}
+button:hover:enabled{background:#e6e2d8}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #2287ab;outline-offset:2px;z-index:4}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+main{display:grid;grid-template-columns:36fr 58fr;gap:6%;margin:auto;width:min(90vw,142vh,1400px);padding:12px 0;align-items:center}
+.row{justify-content:space-between}
+.label{font:bold 11px 'Courier New',monospace;text-transform:uppercase;letter-spacing:.115em;color:#51514c}
+section>.row:first-child{margin-bottom:15px;height:25px}
+#strip{background:#21211e;padding:0 3.6%;box-shadow:0 2px 4px #28221220}
+#strip:before,#strip:after{content:'';display:block;height:clamp(15px,3.3vh,30px);background:linear-gradient(90deg,#eeeee6 50%,transparent 50%) 1% center/5% 36% repeat-x}
+#photos{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+#photos button,.slot{padding:0;height:auto;border:0;border-radius:0;position:relative;overflow:hidden}
+#photos button{aspect-ratio:1.25}
+img,canvas{top:0;left:0;display:block;width:100%;height:100%;object-fit:cover;position:absolute}
+#photos span{position:absolute;bottom:0;left:0;font:11px monospace;background:#151510b8;color:white;padding:3px 6px}
+#photos button[aria-pressed=true]:after,.slot[aria-pressed=true]:after,.slot.over:after{content:'';position:absolute;inset:0;border:3px solid #e98b50;pointer-events:none}
+#photos button[aria-pressed=true] span{background:#bb5c2a}
+#photos img{cursor:grab}
+#photos button:hover img{opacity:.8}
+#paper{aspect-ratio:4/3;position:relative;background:#fffef8;box-shadow:0 0 0 1px #d4d0c6,0 3px 7px #3827101a;container-type:inline-size}
+#grid{position:absolute;inset:6% 6% 11% 12%;display:grid;grid-template-columns:1fr 1fr .8fr;grid-template-rows:1fr 1fr;gap:.65cqw}
+.slot{box-shadow:inset 0 0 0 1px #dbd7ca;flex-direction:column;font:1.7cqw Arial;color:#78756d}
+.slot b{font:4cqw Arial;color:#77736a}
+.slot>*{pointer-events:none}
+#paper strong{position:absolute;writing-mode:vertical-rl;transform:rotate(180deg);left:4%;bottom:11%;font:italic 4.1cqw Georgia,serif}
+#folio{position:absolute;left:4%;top:6%;font:2.2cqw monospace}
+#caption{position:absolute;bottom:4%;left:12%;right:6%;font:1.65cqw monospace;letter-spacing:.06em}
+section>.row:last-child{margin-top:15px;min-height:36px}
+#insert,nav [aria-current=true],#crop[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+#insert:hover,nav [aria-current=true]:hover,#crop[aria-pressed=true]:hover{background:#48463f}
+#export{font-size:21px;letter-spacing:-.02em;border:none;gap:13px;padding:0}
+#export i{background:var(--rust);width:44px;height:32px;border-radius:7px;color:white;display:grid;place-items:center}
+#export:hover{background:transparent;color:var(--rust)}
+nav{gap:5px}
+nav button,.square{padding:0;width:38px}
+nav button{cursor:grab;font:13px monospace}
+input{width:110px;accent-color:var(--rust)}
+[hidden]{display:none!important}
+#grid.edit canvas{cursor:move;touch-action:none;pointer-events:auto}
+#grid.edit .slot[aria-pressed=false] canvas{cursor:pointer}
+@media(max-width:940px){main{width:94vw;gap:4%;grid-template-columns:38fr 58fr}.row,.tools{gap:5px}button{padding:0 8px}small{font-size:11px}}
+@media(max-width:760px){
+header,footer{height:auto;padding:12px 4%;flex-wrap:wrap;gap:10px}
+.logo{display:none}h1{font-size:15px}main{display:flex;flex-direction:column;gap:24px;width:92vw}
+section{width:100%}#photos{grid-template-columns:repeat(4,1fr)}#photos button{aspect-ratio:1.35}
+#strip{padding:0 2%}#strip:before,#strip:after{height:14px}
+section>.row:first-child{margin-bottom:8px}
+section>.row:last-child{margin-top:9px;flex-wrap:wrap}
+footer .label{display:none}footer{justify-content:center}#export{font-size:18px}
+#hint{max-width:60%}header .tools{margin-left:auto}
+}
+</style>
+<header><div class="row"><div class="logo"></div><div><h1>Harbour Studies</h1><small>Photo zine &nbsp; / &nbsp; 4 pages &nbsp; / &nbsp; 8 × 6 in</small></div></div>
+<div class="tools"><button id="undo" data-icon="undo">Undo</button><button id="redo" class="square" aria-label="Redo" data-icon="redo"></button><button id="crop" data-icon="crop">Crop</button></div></header>
+<main>
+<section><div class="row"><span class="label">Contact sheet</span><small>12 frames</small></div>
+<div id="strip"><div id="photos"></div></div>
+<div class="row"><small id="hint" role="status">Drag a frame or select a slot.</small><button id="insert">Insert 02</button></div></section>
+<section><div class="row"><span class="label">Page proof</span><small id="count"></small></div>
+<div id="paper"><span id="folio"></span><strong id="title"></strong><div id="grid"></div><div class="row" id="caption"><span>HARBOUR STUDIES</span><span id="edition"></span></div></div>
+<div class="row"><div class="tools"><button id="prev" class="square" aria-label="Previous page" data-icon="left"></button><nav></nav><button class="square" id="next" aria-label="Next page" data-icon="right"></button></div>
+<div id="adjust" hidden class="tools"><label for="zoom">Zoom</label><input id="zoom" type="range" min="100" max="300"><button id="done">Done</button></div>
+<small id="instruction">Drag pages to reorder</small></div></section>
+</main>
+<footer><div class="tools"><span class="label">Move page</span><button id="earlier" data-icon="left">Earlier</button><button id="later" data-icon="right">Later</button><button id="clear" data-icon="trash">Clear slot</button></div>
+<button id="export"><i data-icon="export"></i>Export PDF</button></footer>
+<script src="film.js"></script><script src="desk.js"></script></html>

@@ -1,0 +1,38 @@
+{
+  "title": "Bubblegum Bounce",
+  "task": "gum",
+  "received_instructions": {
+    "brief": "A playful side-view arcade platformer in a surreal candy factory. A little pink gum bubble bounces between springy conveyor platforms, collecting wrapped sweets and slipping past sharp sugar crystals. Show a clear finish gate, glossy elastic materials, expressive squash and stretch, and a legible score.",
+    "realizer_brief": "Use the selected image as inspiration, not a reconstruction target. Borrow its strongest visual idea and invent a better design in code for the brief. Change composition, lighting, forms and details freely. No tracing, embedded imagery, pixel sampling or screenshot backdrops. Explain what you borrowed and what you redesigned. Deliver, test, inspect and refine under the same contract as the text-only arm.",
+    "delivery": "Original, full-bleed standalone offline English index.html, responsive in a 1000x600 iframe and on mobile. Immediate play, all art in code. Use only the gum brief, realizer brief and h3/gum/03.png for inspiration, no network. Write only in dag/gum. Inspect and refine gameplay, export an actual 1280x736 preview.png and quality-89 cover.webp, verify controls, collisions, winning, losing and restarting via python3 -B checks.py. Preserve the preview on reruns."
+  },
+  "borrowed_idea": "A long factory sightline gives a small glossy bubble a monumental sense of scale. The glints on the moving foreground contrast with atmospheric machinery in the distance.",
+  "redesign": "A sunset carnival shift with a distant syrup flume, copper-trimmed glass gumball hoppers, scalloped candy steam, overhead festoon bulbs and layered confectionery towers. A single expressive pink gum lens sheds tiny bubbles and flattens against the coils. Mint conveyors have turning ports, moving chevrons and spring-loaded supports. Wrapped citrus sweets, faceted raspberry crystals and a checkerboard marquee define an asymmetric side-view ascent with alternate routes. The lettering, scenery and sprites are procedural Canvas paths and gradients, and the sound is synthesized with Web Audio. No image assets are loaded.",
+  "gameplay": {
+    "objective": "Cross all three finish gates. Sweets are optional points: eight per stage, 24 total. A crystal or fall costs a heart. Collected sweets survive respawning, but losing all three hearts resets the stage on retry.",
+    "controls": "Automatic bounce. Left/right or A/D to steer, or press either half of the screen and drag to reverse. P or Escape pauses, M toggles sound, R restarts the current stage. Enter or Space advances or retries; the on-screen buttons also work by touch or mouse.",
+    "display": "The desktop view shows the whole route. On narrow screens the camera tracks the player, with touch arrows below the course."
+  },
+  "iterations": [
+    "The first rightward leap originally missed the first raised belt. Adjusted gravity and launch speed, gave one-way platforms a modest edge allowance, and moved the first landing leftward. Removed unattended drift at the spawn belt.",
+    "Inspected desktop, iframe and portrait frames. Added a visible sun and warmer light down the flume, broke steam trails into lobes, softened skyline focus and strengthened the gum rim, scale and bubble trail. Tightened the FINISH lettering and moved impact sparks behind the face.",
+    "The original lower route grazed the last crystal even near the top of a jump. Raised the bottom conveyor and lowered the finish platform so a well-timed continuous run can clear stage one. Inspected both moving-belt stages, tuned gate clearance and tested their timing.",
+    "Adjusted the end cards for touch. Captured a live first-stage ascent after a keyboard input and visually inspected the saved frame."
+  ],
+  "tests": {
+    "command": "python3 -B checks.py",
+    "result": "PASS in Playwright Chromium. The test fixes requestAnimationFrame timestamps to replay normal browser inputs and reads state for assertions; it does not write gameplay state.",
+    "cases": [
+      "1000x600 iframe: belt compression and upward rebound, movement, mute, pause/resume, sweet collection, three real crystal contacts, loss and retry.",
+      "Keyboard campaign: landing, all three gates, deliberate pit fall, stage restart, 14/24 sweets, final win and new game.",
+      "390x844 touch emulation: held movement, camera scroll, drag reversal, pause and touch restart, resize to 844x390.",
+      "No page errors or HTTP(S) requests. A second run confirmed the original preview SHA-256 was unchanged."
+    ],
+    "artifacts": "Used python3 -B checks.py --capture once. Both images are 1280x736. Independently re-encoding the PNG with Pillow WebP quality 89 yielded byte-identical cover.webp. Normal runs never write images; capture refuses to replace existing artwork."
+  },
+  "limitations": [
+    "The automated run completes the campaign but does not prove a perfect 24-sweet route.",
+    "Mobile input was verified with Chromium touch emulation, not on physical phones or other browser engines.",
+    "Progress lasts for this page session. Sound starts on a user gesture, subject to browser audio policy."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Bubblegum Bounce",
+  "received_instructions": {
+    "brief": "A playful side-view arcade platformer in a surreal candy factory. A little pink gum bubble bounces between springy conveyor platforms, collecting wrapped sweets and slipping past sharp sugar crystals. Show a clear finish gate, glossy elastic materials, expressive squash and stretch, and a legible score.",
+    "target": "A playable game with keyboard and touch steering, elastic bounce and platform collisions, collectibles, hazard loss, a reachable finish, pause and restart.",
+    "constraints": "Original English game from text alone. No external assets, network or services. Standalone full-bleed offline HTML for 1000x600 embeds and mobile; no blocking intro. Inspect and refine, save 1280x736 gameplay preview and quality-89 WebP, preserve preview on test reruns. Provide local Playwright checks and notes."
+  },
+  "play": "Hold left/right or A/D, the arrow buttons or either half of the screen. Release to brake. Bounces are automatic. Reach the checkerboard arch and pick up optional 100-point sweets. Space/P pauses, R resets.",
+  "tests": [
+    "python3 -B checks.py in this folder, Chromium with deterministic animation timing. A short press landed on the first conveyor and rebounded. Space froze position and time, A reversed velocity.",
+    "Holding D from spawn collided with the central crystal cluster. Enter cleared the loss and restored all sweets.",
+    "1000x600: four steering intervals from reset reached the finish via all four spring platforms for 400 points.",
+    "390x844: held touch and release steered into the syrup gap; tapping reset returned to ready."
+  ],
+  "iterations": [
+    "Inspected the factory render, moved the last candy away from the finish sign and adjusted the first candy arc to follow the bounce.",
+    "Smoothed the syrup surface, centered the wordmark independently of camera movement, kept the full width at 1000x600 and added horizontal camera tracking on narrow screens.",
+    "Tuned the mobile test release time to land in the gap rather than on the next platform. Inspected the in-flight preview and reran checks without replacing it."
+  ],
+  "limitations": [
+    "One fixed course. Conveyors animate but do not apply lateral thrust. Crystals use forgiving tapered collision envelopes.",
+    "Portrait view follows the player and shows only part of the course. Mobile verification used touch emulation, not physical hardware."
+  ]
+}

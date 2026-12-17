@@ -1,0 +1,133 @@
+{
+  "title": "Out of Phase",
+  "revision": "ccc4092d01fc",
+  "interaction": "The opening poster is at 3.55 s. First Play starts at release unless scrubbed. Seek pauses; gravity edits do not reset time. window.phaseApp exposes play, pause, seek, setGravity, getState and stateAt.",
+  "revision_history": [
+    "First preview: validated the stepped suspension, optics and both gravity settings. Inspection showed doubled floor reflections and excessive bloom.",
+    "Second preview: replaced stacked reflections with one nonlinearly stretched and blurred mirror image and reduced bloom.",
+    "Final: varied reflected flags, dimmed floor streaks for higher spheres, and made the first Play show all five seconds."
+  ],
+  "decomposition": {
+    "composition": "A straight-on row of equally spaced spheres hangs in the lower third, wires entering from beyond the upper edge. The selected still shows 16 bobs; the brief controls the count (12). The end margins and bob diameter stay close to the reference, so gaps widen.",
+    "light": "A diffuse, cool silver-violet source fills the upper left, a thin dusk-blue pool sits near the wall/floor transition, and the right edge falls into near black. studio() layers continuous horizontal light gradients with fixed fine grain.",
+    "materials": "silver() evaluates reflection vectors on procedural sphere normals against softboxes, flags, a narrow warm horizon and side cards. Small metal ferrules terminate fine threads. scatter() mirrors and stretches the lobes down the satin floor, softening and attenuating them with height.",
+    "relations": "The long-lens view looks along the swing plane at an 18 degree downward angle. Depth motion reads as a vertical wave; there is no sideways drift, pan or zoom. The faint floor image follows each projected sphere."
+  },
+  "still_cannot_specify": "One exposure cannot determine lengths, pivot heights, gravity, direction, initial phase, amplitude, time scale, lens or exact studio geometry. These are design choices, not estimates of uniquely recoverable properties.",
+  "physics": "SI coordinates, +y down, z along the swing. Equal initial angle 0.222 rad, zero initial speed, theta_k=0.222*cos(sqrt(g/L_k)*t). For k=0..11, f_k=(6.57-2.02*k/11)/3.55 Hz, L_k=9.81/(2*pi*f_k)^2. A stepped overhead rig keeps the rest line almost level. Equally spaced frequencies yield 2.02 phase cycles across the row at 3.55 s on Earth. Edits recompute from release at the same time, keeping lengths fixed.",
+  "limitations": [
+    "Linearized, undamped independent point pendulums; no drag, bob inertia or support coupling.",
+    "Orthographic projection foreshortens distances; checks measure full 3D world coordinates, not visible wire lengths.",
+    "Reflected studio lighting is cached per sphere; the satin blur is an approximation, not a path-traced floor.",
+    "The five-second clip ends without looping. Canvas frames are transferred losslessly as PNG before chroma subsampling and H.264 compression."
+  ],
+  "checks": {
+    "chromium": "148.0.7778.96",
+    "controls_tested": [
+      "360x740",
+      "640x360",
+      "1280x720"
+    ],
+    "sample_times_s": [
+      0,
+      0.125,
+      0.5,
+      1,
+      1.9,
+      2.36,
+      3.55,
+      4.625,
+      5
+    ],
+    "gravity_m_s2": [
+      9.81,
+      3.71
+    ],
+    "distance_checks": 216,
+    "max_distance_error_m": 2.7755575615628914e-17,
+    "max_angle_error_rad": 5.551115123125783e-17,
+    "lengths_m": [
+      0.07254963597346241,
+      0.0767818708682088,
+      0.0813955392108564,
+      0.08643789286050765,
+      0.09196373381454576,
+      0.09803690954258489,
+      0.10473216559641069,
+      0.11213745649067944,
+      0.12035684913975238,
+      0.12951419908143194,
+      0.13975784381845666,
+      0.15126664807781218
+    ],
+    "measured_periods_s": {
+      "9.81": [
+        0.540334855421558,
+        0.555871886069143,
+        0.5723288871901222,
+        0.5897900616228537,
+        0.6083502100858288,
+        0.6281164545889294,
+        0.6492103071450399,
+        0.6717701705742914,
+        0.6959543751522586,
+        0.7219449068217246,
+        0.7499519878929822,
+        0.7802197802442213
+      ],
+      "3.71": [
+        0.8786391133989436,
+        0.9039038965175209,
+        0.9306646450880397,
+        0.9590582803048622,
+        0.9892389582268042,
+        1.0213808703810041,
+        1.0556816080951776,
+        1.0923662260344007,
+        1.1316921890179263,
+        1.1739554211971623,
+        1.2194977672175298,
+        1.2687162582640081
+      ]
+    },
+    "period_measurement": "1 ms depth samples, descending zero crossings, linear interpolation",
+    "expected_period_ratio": 1.6261011197806923,
+    "measured_period_ratio_range": [
+      1.6261011189296255,
+      1.6261011210829932
+    ],
+    "gravity_redraw_median_ms": 2.5,
+    "timing": "31 alternating edits at 3.55 s after four warmups; performance.now through synchronous canvas pixel readback, excluding display refresh.",
+    "poster_time_s": 3.55,
+    "films": {
+      "before": {
+        "decoded_frames": 150,
+        "size": [
+          1280,
+          720
+        ],
+        "fps": 30,
+        "seconds": 5.0,
+        "encoding": "H.264 yuv420p",
+        "faststart": true,
+        "bytes": 1550983
+      },
+      "after": {
+        "decoded_frames": 150,
+        "size": [
+          1280,
+          720
+        ],
+        "fps": 30,
+        "seconds": 5.0,
+        "encoding": "H.264 yuv420p",
+        "faststart": true,
+        "bytes": 1222980
+      }
+    },
+    "changed_pixels_over_12_levels": 94818,
+    "earth_restored_pixel_identical": true,
+    "page_errors": 0,
+    "network_requests": 0
+  }
+}

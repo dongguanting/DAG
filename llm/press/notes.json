@@ -1,0 +1,41 @@
+{
+  "generator": "GPT-6.3 Astra",
+  "condition": "text only",
+  "prompt": "From the task text alone, implement an original polished, functional artifact in English, with no generated reference or remote dependency. Execute, inspect and refine it. Meet the delivery contract. Save the source.",
+  "task": {
+    "id": "press",
+    "domain": "Slides",
+    "title": "The Second Ink",
+    "brief": "A print studio workshop in vermilion, cobalt and paper white. Three slides: two ink layers, offset registration, overprinting. Use bold geometric examples and oversized workshop typography.",
+    "target": "Three-slide editable PPTX, native text and independent vector objects.",
+    "size": "1280x736"
+  },
+  "checks": [
+    {
+      "texts": 7,
+      "vectors": 18,
+      "edited": [
+        2,
+        4
+      ]
+    },
+    {
+      "texts": 7,
+      "vectors": 33,
+      "edited": [
+        2,
+        4
+      ]
+    },
+    {
+      "texts": 7,
+      "vectors": 9,
+      "edited": [
+        2,
+        4
+      ]
+    }
+  ],
+  "verification": "Reopened native deck. Changed one text box and moved a vector per slide, saved a separate in-memory copy and checked both on reload. No raster slide backgrounds. All shape boxes on canvas.",
+  "limitations": "SVG previews share the source geometry. PowerPoint font substitutions and layout have not been checked in desktop Office."
+}

@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Market in a Drawer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#efd9ae;background:#161412;font:14px system-ui;display:flex;height:100dvh;flex-direction:column}#scene{min-height:0;flex:1;touch-action:none;cursor:grab;outline-offset:-3px}canvas{display:block;width:100%;height:100%}aside{padding:18px;display:flex;justify-content:center;gap:18px;align-items:center;flex-wrap:wrap}label{display:grid;gap:6px}input{margin:0;accent-color:#50bab0}button,input[type=text]{font:inherit;background:#282420;border:1px solid #63543c;color:inherit;padding:9px;border-radius:6px}button{cursor:pointer}button:hover{background:#453624}input[type=text]{width:80px;letter-spacing:.2em} @media(max-width:700px){aside{display:grid;grid-template-columns:1fr 1fr;gap:10px}input{width:100%}}
+</style>
+<main id="scene" tabindex="0" aria-label="Night market. Drag or use arrow keys to orbit."></main>
+<aside>
+<label>Lower drawer<input type="range" min="0" max="100"></label>
+<label>Middle drawer<input type="range" min="0" max="100"></label>
+<label>Upper drawer<input type="range" min="0" max="100"></label>
+<label>Sign text<input id="letters" type="text" maxlength="3" value="TEA"></label>
+<button id="closeAll">Close drawers</button><button id="resetAll">Reset drawers</button><button id="home">Reset camera</button>
+</aside>
+<script src="../../vendor/three.min.js"></script>
+<script src="market.js"></script>

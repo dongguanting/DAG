@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thousand Sunny · Ship study</title>
+<style>
+body{margin:0;color:#fff;font:15px system-ui;background:#65b9ea}#scene{height:100dvh;touch-action:none;cursor:grab;outline-offset:-4px}#scene:active{cursor:grabbing}
+nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;border-radius:20px;background:#092e3de6;padding:10px 18px;white-space:nowrap}
+button{border:0;border-radius:12px;padding:9px 14px;background:#fff4db;color:#13333a;font:inherit;cursor:pointer}
+input{vertical-align:middle;accent-color:#ffac40} @media(max-width:560px){nav{flex-wrap:wrap;width:280px;justify-content:center}}
+</style>
+<div id="scene" tabindex="0" aria-label="Orbit the Thousand Sunny by dragging or using arrow keys"></div>
+<nav><button id="deck">Deck view</button><button id="reset">Reset camera</button><label>Main sail <input id="sail" type="range" min="0" max="100" value="0"></label></nav>
+<script src="../../vendor/three.min.js"></script><script src="ship.js"></script>

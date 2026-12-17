@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planetary Drive · Meridian Instruments</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182636;--blue:#154f9c;--line:#18263622;--paper:#fffefa;--shadow:0 10px 35px #222f4412,0 2px 6px #222f440a}
+body{margin:0;color:var(--ink);font:14px Arial,Helvetica,sans-serif;background:#f4f3ee;overflow:hidden}
+main{position:absolute;inset:0;background:radial-gradient(ellipse at 44% 36%,#fffefa 0%,#f7f6f1 57%,#ebeae4)}
+#field{position:absolute;inset:0;opacity:.3;background-image:radial-gradient(#83806e64 .7px,transparent .9px);background-size:18px 18px;mask-image:linear-gradient(115deg,#000,#0002 49%,#000)}
+canvas{position:absolute;inset:0;width:100%;height:100%;user-select:none;touch-action:none}
+#view{cursor:grab}#view:active{cursor:grabbing}
+header{position:absolute;top:5%;left:3.6%;pointer-events:none}
+.kicker{display:flex;align-items:center;gap:10px;color:var(--blue);font-size:10.5px;font-weight:700;letter-spacing:2.15px;text-transform:uppercase}
+.logo{width:30px;height:30px}
+h1{font:normal clamp(40px,4.35vw,70px)/1.12 Georgia,'Times New Roman',serif;letter-spacing:-.046em;margin:9px 0 12px}
+.specs{display:flex;align-items:center;gap:12px;font-size:13px;color:#56616c}
+.specs i{width:3px;height:3px;border-radius:50%;background:#8d9396}
+nav,footer,.row,button,.group{display:flex;align-items:center}
+button{color:inherit;background:none;border:none;font:inherit;font-weight:500;gap:8px;justify-content:center;cursor:pointer;border-radius:9px;padding:0 14px;height:40px;white-space:nowrap}
+button:hover{background:#174e9b0e;color:var(--blue)}button:focus-visible,input:focus-visible{outline:2px solid #316dc3}
+button.on{color:var(--blue);background:#e7edf6}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav{position:absolute;right:3.4%;top:5.6%;gap:9px;font-size:13px}
+nav button,footer,.panel{box-shadow:var(--shadow);background:#fffefaed;border:1px solid #20304c21}
+.primary{background:var(--blue);color:white;border-color:transparent}
+.primary:hover,.primary.on{background:#0e3f80;color:white}
+footer{position:absolute;bottom:4.4%;left:50%;transform:translateX(-50%);padding:8px;gap:9px;border-radius:15px;backdrop-filter:blur(10px)}
+.group{gap:2px}
+.sq{padding:0;width:38px}
+footer .primary{min-width:114px;font-size:13px}
+.rule{height:23px;width:1px;background:var(--line)}
+input[type=range]{appearance:none;height:4px;border-radius:10px;cursor:pointer;margin:10px 0;background:linear-gradient(to right,var(--blue) var(--progress),#dcdfe2 var(--progress))}
+input[type=range]::-webkit-slider-thumb{appearance:none;border:2px solid #fff;width:16px;height:16px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 1px #154f9c30,0 2px 4px #17294344}
+input[type=range]::-moz-range-thumb{border:2px solid #fff;background:var(--blue);border-radius:50%}
+#explode{width:clamp(100px,13vw,205px);margin-left:7px}
+output{font:12px 'SF Mono',Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--blue)}
+#amount{min-width:39px;text-align:center}
+#tips{position:absolute;bottom:5.9%;right:3.5%;color:#66707b;font-size:12px;line-height:1.65;text-align:right;pointer-events:none}
+#axes{position:absolute;bottom:3.9%;left:3.5%;width:84px;height:82px;overflow:visible;pointer-events:none}
+#tags{position:absolute;inset:0;pointer-events:none}
+#tags button{position:absolute;pointer-events:auto;height:28px;font-size:13px;padding:0 5px;gap:8px;letter-spacing:.05px}
+#tags small{font:11px monospace;color:var(--blue);letter-spacing:.04em}
+#leaders{width:100%;height:100%;position:absolute;stroke:#5c7084;stroke-width:1;pointer-events:none}
+.panel{position:absolute;right:3.4%;top:calc(5.6% + 50px);max-height:calc(90% - 137px);overflow:auto;width:284px;border-radius:15px;padding:16px;background:#fffefbf7;backdrop-filter:blur(16px)}
+.row{justify-content:space-between;gap:8px}
+h2{margin:0;font-size:16px;font-weight:600;letter-spacing:-.3px}
+.close{height:26px;width:26px;padding:0}
+.panel p{font-size:12px;color:#5a6977;line-height:1.5;margin:8px 0}
+.panel label{display:block;margin:17px 0 8px;font-size:13px}
+.panel input{width:100%}.panel input[type=range]{margin:15px 0 7px}
+.panel button:not(.close){font-size:13px;justify-content:flex-start;width:100%;padding:0 8px}
+.panel button span{margin-left:auto;font:11px monospace;color:#62768a}
+.panel h3{font:10px monospace;letter-spacing:1px;color:#687581;text-transform:uppercase;margin:14px 0 5px;border-top:1px solid var(--line);padding-top:10px}
+.dot{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002}
+#info{left:3.6%;right:auto;top:auto;bottom:calc(4.4% + 68px);width:243px}
+[hidden]{display:none!important}
+@media(max-width:1040px),(max-height:630px){header{top:3.8%}nav{top:4%}.kicker{font-size:9px}.logo{width:25px;height:25px}h1{margin:5px 0 8px}.specs{font-size:12px}.panel{top:calc(4% + 47px)}#info{top:auto}#tips{font-size:11px}#tags button{font-size:12px}footer{bottom:3.6%}}
+@media(max-width:850px){#tips{display:none}nav button{width:39px;padding:0}nav span{display:none}#axes{width:60px}footer{gap:5px;padding:5px}footer .sq{width:34px}}
+@media(max-width:680px){.kicker{letter-spacing:1.25px;font-size:8px;gap:5px}.logo{width:20px;height:20px}h1{font-size:32px}.specs{font-size:11px;gap:8px}nav{gap:4px}nav button{width:34px;height:34px}#axes{display:none}footer{width:min(95%,460px);justify-content:space-between}footer .primary{min-width:40px;padding:0 10px}footer span{display:none}#amount{font-size:11px;min-width:32px}#explode{min-width:35px;width:auto;flex:1}#tags button{font-size:11px;gap:4px}#tags small{font-size:9px}.panel{top:calc(4% + 47px)}#info{bottom:calc(4% + 60px)}}
+@media(max-height:450px){.specs,#tips,#axes,.kicker{display:none}h1{font-size:27px}footer{bottom:2%;padding:3px}.panel{max-height:calc(95% - 110px)}}
+</style>
+<main>
+<div id="field"></div><canvas id="shade"></canvas><canvas id="view" aria-label="Planetary gearbox. Drag to orbit, scroll to zoom, select a part." tabindex="0"></canvas>
+<svg id="leaders"></svg><div id="tags"></div>
+<header>
+<div class="kicker"><svg class="logo" viewBox="0 0 36 36"><path d="M18 1Q19 16 31 18Q19 19 18 35Q17 20 5 18Q17 17 18 1" fill="currentColor" stroke="none"/><ellipse cx="18" cy="18" rx="18.5" ry="7.4" transform="rotate(-40 18 18)" stroke-width="1.5"/><circle cx="7" cy="6" r="2" stroke="none" fill="currentColor"/></svg>Meridian Instruments</div>
+<h1>Planetary Drive</h1>
+<div class="specs">Observatory series<i></i>4:1 reduction<i></i><span id="diameter">Ø 78 mm</span></div>
+</header>
+<nav>
+<button data-panel="parts" aria-label="Parts" title="Parts"><svg viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>Parts</span></button>
+<button data-panel="dimensions" aria-label="Dimensions" title="Dimensions"><svg viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg><span>Dimensions</span></button>
+<button class="primary" data-panel="exports" aria-label="Export" title="Export"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Export</span></button>
+</nav>
+<svg id="axes" viewBox="-42 -41 84 82"></svg>
+<div id="tips">Drag to orbit &nbsp;·&nbsp; Scroll to zoom<br>Click a part to inspect</div>
+<footer>
+<button id="animate" class="primary" title="Assemble" aria-label="Assemble"><svg viewBox="0 0 24 24"><path d="M2 5l10 5 10-5M2 12l10 5 10-5M2 18l10 5 10-5" transform="translate(0 -2)"/></svg><span>Assemble</span></button>
+<input type="range" min="0" max="100" value="100" id="explode" aria-label="Exploded spacing"><output id="amount">100%</output>
+<div class="rule"></div>
+<div class="group">
+<button class="sq" id="minus" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button class="sq" id="plus" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+<button class="sq" id="home" title="Fit and reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10"/></svg></button>
+<button class="sq on" id="labels" title="Part labels" aria-label="Part labels" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 3h9l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.3"/></svg></button>
+</div>
+</footer>
+<aside class="panel" id="parts" hidden><div class="row"><h2>Parts <output id="count"></output></h2></div><div id="list"></div></aside>
+<aside class="panel" id="dimensions" hidden><div class="row"><h2>Dimensions</h2></div>
+<p>Millimetres · fixed 54-tooth ring<br>18-tooth sun / 3 × 18-tooth planets</p>
+<label><div class="row">Gear module <output></output></div><input type="range" id="module" min="0.8" max="1.25" value="1" step=".05"></label>
+<label><div class="row">Gear face width <output></output></div><input type="range" id="width" min="5" max="11" value="8" step=".5"></label>
+<label><div class="row">Input extension <output></output></div><input type="range" id="reach" min="9" max="27" value="16" step=".5"></label>
+<p>Module scales all radial fits. Face width also adjusts the housing and pin stack.</p>
+<button id="defaults">↺ &nbsp; Restore dimensions</button></aside>
+<aside class="panel" id="exports" hidden><div class="row"><h2>Export assembly</h2></div><p>All parts at the current spacing, in mm.</p>
+<button id="obj">Grouped mesh <span>.OBJ ↓</span></button><button id="scad">Parametric source <span>.SCAD ↓</span></button><p>Illustrative geometry · not for fabrication</p></aside>
+<aside class="panel" id="info" hidden><div class="row"><h2 id="name"></h2></div><p id="description"></p><button class="primary" id="isolate"></button></aside>
+</main>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),PI=Math.PI,T=2*PI,{sin,cos,sqrt,atan2,hypot,max,min,abs}=Math;
+const clamp=(x,a,b)=>min(b,max(a,x)), polar=(r,a,z=0)=>[r*cos(a),r*sin(a),z];
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d],dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const unit=a=>a.map(x=>x/(hypot(...a)||1));
+const mats=[
+ ['Sapphire anodized aluminium','#184889'],['Satin stainless steel','#c2c9d0'],['Champagne brass','#dea34f'],['Black oxide steel','#333a44'],['Nickel silver','#97a4b4'],['Polished bevel','#f1f4fa'],['Amber bronze','#b9702f'],['Ink blue aluminium','#0d2a52']
+];
+// Meridian profiles run from rear to front along the outside and return on the bore.
+// Each band is indexed independently for shading; shared profile vertices stay welded for export.
+const trainClock=T/60;
+function mesh(recordOnly=false){
+ const V=[],F=[],B=[],recipe={};
+ const vertex=p=>V.push(p)-1;
+ function loop([r,z],n,x=0,y=0,phase=0){
+  if(r===0)return Array(n).fill(vertex([x,y,z]));
+  return Array.from({length:n},(_,i)=>{
+   let a=i*T/n+phase,p=polar(typeof r==='function'?r(a):r,a,z);
+   return vertex([x+p[0],y+p[1],z]);
+  });
+ }
+ function face(a,b,c){if(a!==b&&a!==c&&b!==c)F.push([a,b,c])}
+ function band(a,b,m,smooth=true){
+  B.push([F.length,m,smooth]);
+  for(let i=0;i<a.length;i++){
+   const j=(i+1)%a.length;
+   face(a[i],a[j],b[j]);face(a[i],b[j],b[i]);
+  }
+ }
+ function connect(P,n,mat,closed,x=0,y=0){
+  const L=P.map(p=>loop(p,n,x,y));
+  for(let i=0;i<P.length-(closed?0:1);i++){
+   const p=P[i],j=(i+1)%P.length;
+   band(L[i],L[j],p[2]??mat,p[3]!==false);
+  }
+  return L;
+ }
+ // Cut a true bolt circle through a flat annulus. Zip each sector boundary to its own bore.
+ function drilled(outer,inner,n,m,count,r,hr,c=.32){
+  const phase=count===3?trainClock:T/24;
+  Object.assign(recipe,{P:outer.concat(inner),n,holes:[count,r,hr,c,phase*360/T,outer.length-1]});
+  if(recordOnly)return;
+  const A=connect(outer,n,m,false),D=connect(inner,n,m,false),z=outer.at(-1)[1],w=outer[0][1],d=n/count;
+  for(let k=0;k<count;k++){
+   let a=k*T/count+phase,x=r*cos(a),y=r*sin(a);
+   let holes=connect([[hr+c,z,4],[hr,z-c,3],[hr,w+c,4],[hr+c,w]],32,m,false,x,y);
+   function bridge(O,I,H,flip){
+    const span=count===3?30:d;
+    let cell=[],idx=k*d+Math.round(n*phase/T)-span/2;
+    for(let j=0;j<=span;j++)cell.push(O[(idx+j+n)%n]);
+    for(let j=span;j>=0;j--)cell.push(I[(idx+j+n)%n]);
+    const angle=i=>Math.round(atan2(V[i][1]-y,V[i][0]-x)*32/T);
+    const h=i=>H[(i%32+32)%32];
+    const tri=(i,j,l)=>flip?face(i,l,j):face(i,j,l);
+    B.push([F.length,m,true]);
+    for(let j=span;j<d;j++){
+     let a=(idx+j)%n,b=(a+1)%n;
+     tri(O[a],O[b],I[b]);tri(O[a],I[b],I[a]);
+    }
+    for(let j=0;j<cell.length;j++){
+     const p=cell[j],q=cell[(j+1)%cell.length];
+     let u=angle(p),v=angle(q);while(v<u)v+=32;
+     const mid=Math.floor((u+v)/2);
+     while(u<mid){tri(p,h(u+1),h(u));u++}
+     tri(p,q,h(u));
+     while(u<v){tri(q,h(u+1),h(u));u++}
+    }
+   }
+   bridge(A.at(-1),D[0],holes[0],false);bridge(A[0],D.at(-1),holes.at(-1),true);
+  }
+ }
+ return {V,F,B,recipe,drilled,lathe(P,n=96,m=1){Object.assign(recipe,{P,n});if(!recordOnly)connect(P,n,m,true)}};
+}
+// 20-degree involute: interpolate along roll radius, with a short root transition.
+function gear(N,internal,phase,bevel=0){
+ const R=N/2,base=R*cos(PI/9),sign=internal?-1:1,tip=R+sign*(1-bevel),root=R-sign*(1.23-bevel);
+ function inv(r){let a=Math.acos(min(1,base/r));return Math.tan(a)-a}
+ function half(r){return PI/(2*N)-.004/R+sign*(inv(R)-inv(r))}
+ const profile=[[0,tip],[half(tip)-.003,tip],[half(tip),tip-sign*.06]];
+ let end=internal?root-.23:base;
+ for(let j=1;j<=7;j++){let r=tip+(end-tip)*j/7;profile.push([half(r),r])}
+ const fillet=internal?.005:.009;
+ profile.push([half(end)+fillet,root+sign*.08],[half(end)+2*fillet,root],[PI/N,root]);
+ return a=>{
+  let t=abs((((a-phase)*N/T+.5)%1+1)%1-.5)*T/N;
+  for(let i=1;i<profile.length;i++)if(t<=profile[i][0]){
+   let [u,r]=profile[i-1],[v,s]=profile[i];return r+(t-u)*(s-r)/(v-u);
+  }return root;
+ };
+}
+const hex=r=>a=>r*cos(PI/6)/cos((a+PI/6)%(PI/3)-PI/6);
+function build(b,l,recordOnly=false){
+ let items=[],stage='',h=b/2;
+ function add(name,material,Z,E,shape,x=0,y=0,u=x,v=y){
+  let g=mesh(recordOnly);shape(g);items.push({name,material,stage,g,p:[x,y,Z],e:[u,v,E]});
+ }
+ function bolt(i,front){
+  let [x,y]=polar(34.5,i*T/8+T/24),s=front?1:-1;
+  add((front?'Front':'Rear')+' socket screw '+(i+1),3,s*(h+11),front?161:-154,g=>{
+   let p=[[0,-10],[1.3,-10],[1.64,-9.6],[1.64,0],[2.7,0],[2.96,.26],[2.96,2.94,1],[2.68,3.24,4],[hex(1.61),3.24,1,false],[hex(1.4),3,3,false],[hex(1.4),1.47,3],[0,1.47]];
+   for(let j=0;j<10;j++)p.splice(3+2*j,0,[1.43,-9.32+j*.72,4],[1.64,-8.88+j*.72,3]);
+   if(!front){let source=p;p=[...source].reverse().map(([r,z],j)=>[r,-z,source[source.length-2-j]?.[2]??3,j>3])}
+   g.lathe(p,36,3);
+  },x,y);
+ }
+ function bearing(name,Z,E){
+  add(name+' outer race',1,Z,E,g=>g.lathe([[14.9,-3.5],[15.3,-3.1],[15.3,3.1,5],[14.9,3.5],[13.3,3.5,4],[13,3.2],[13,-3.2],[13.3,-3.5]],128));
+  add(name+' seal',3,Z,E,g=>g.lathe([[13,-3],[13,3],[12.6,3,2],[12.3,3],[10,3],[9.8,2.75],[9.5,2.75],[9.5,-3]],128,3));
+  add(name+' inner race',1,Z,E,g=>g.lathe([[9.1,-3.5],[9.5,-3.1],[9.5,3.1,5],[9.1,3.5],[7.45,3.5,5],[7,3.05],[7,-3],[7.45,-3.5]],112));
+ }
+ function plate(front){
+  let s=front?1:-1;
+  add(front?'Input cover':'Output cover',0,s*(h+8),front?131:-131,g=>{
+   const O=[[38.3,-3,4],[39,-2.3],[39,-1.55,7],[38.7,-1.4,4],[38.7,-1.05],[39,-.92],[39,2.3,1],[38.3,3]];
+   let I=[[30.6,3,7],[30.3,2.7],[30.3,2.4],[30,2.1],[23,2.1,2],[22.65,2.1],[21.4,2.1],[20.9,2.6],[20.9,3.5,1],[20.35,4.05],[18.4,4.05,7],[18.15,3.85],[16,3.85,4],[15.3,3.15],[15.3,-2.5],[15.8,-3]];
+   if(!front)I=[[30.6,3],[30,2.4],[24,2.4,7],[23.65,2.12],[20,2.12],[19.45,2.7,1],[19.15,3],[15.8,3,4],[15.3,2.5],[15.3,-3]];
+   g.drilled(O,I,192,0,8,34.5,1.88);
+  });
+ }
+ stage='Input';
+ add('Input shaft',1,h+5,168,g=>{
+  let z=6+l;
+  g.lathe([[0,-5-h*2],[4.6,-5-h*2],[5,-4.6-h*2],[5,-1.3],[6.6,-1.3],[7,-.9],[7,6.6,5],[6.6,7],[5.6,7],[5.35,7.25],[5.35,9,4],[5.1,9.17],[5.1,9.7],[5.35,9.85],[5.35,z-1.7,3],[5.12,z-1.6],[5.12,z-1.15],[5.35,z-1.05,5],[5.35,z-.6],[4.75,z],[2.72,z,4],[2.25,z-.5,3],[2.25,z-6],[0,z-7]],96);
+ });
+ bearing('Input bearing',h+8.5,151);plate(true);
+ for(let i=0;i<8;i++)bolt(i,true);
+ stage='Fixed case';
+ add('Gear housing',0,0,76,g=>{
+  let z=h+5;
+  g.drilled([[38.25,-z,1],[39,-z+.75],[39,-z+2.1,7],[38.55,-z+2.4],[38.55,-z+3.15,4],[39,-z+3.45],[39,-z+4],[38.72,-z+4.2],[38.72,z-4.2],[39,z-4,1],[39,z-3.25,7],[38.55,z-3.1],[38.55,z-2.4],[39,z-2.1],[39,z-.55,1],[38.45,z]],[[30.9,z,4],[30.3,z-.6],[30.3,-z+.65,1],[30.95,-z]],192,0,8,1*34.5,1.72);
+ });
+ add('Internal ring · 54T',2,0,25,g=>{
+  let t=gear(54,true,trainClock),be=gear(54,true,trainClock,.17);
+  g.lathe([[29.85,-h],[30.25,-h+.4],[30.25,-h+1.2,6],[30,-h+1.4],[30,h-1.4],[30.25,h-1.2],[30.25,h-.4],[29.85,h],[29.42,h,6],[29.32,h-.09],[29.22,h],[be,h,2,false],[t,h-.22,2,false],[t,-h+.22,2,false],[be,-h]],54*32,2);
+ });
+ stage='Gear train';
+ function spur(g,sun){
+  let m=sun?2:1,phase=trainClock+(sun?0:PI/18),t=gear(18,false,phase),be=gear(18,false,phase,.2),r=sun?5:4.5;
+  g.lathe([[be,-h,m,false],[t,-h+.21,m,false],[t,h-.21,m,false],[be,h],[7.32,h,sun?6:4],[7,h-.35],[7,h-.7],[6.75,h-.95],[r+.65,h-.95],[r+.42,h-.72],[r+.42,h-.35],[r+.13,h-.35],[r,h-.51],[r,-h+.35],[r+.35,-h]],18*36,m);
+ }
+ add('Sun gear · 18T',2,0,-11,g=>spur(g,true));
+ for(let i=0;i<3;i++){
+  let a=i*T/3+trainClock,[x,y]=polar(18,a),[u,v]=polar(i===2?41:35,a);
+  add('Planet '+(i+1)+' · 18T',1,0,-25,g=>spur(g,false),x,y,u,v);
+  add('Planet bushing '+(i+1),2,0,-25,g=>g.lathe([[4.5,-h],[4.5,h,6],[4.25,h+.25],[3.22,h+.25],[3,h],[3,-h]],64,2),x,y,u,v);
+ }
+ stage='Output';
+ add('Planet carrier',0,-h-2.6,-74,g=>{
+  let f=d=>a=>21.9+4.55*cos(3*(a-trainClock))-d;
+  g.drilled([[f(.55),-2.2,4],[f(0),-1.65],[f(0),1.65,1],[f(.55),2.2]],[[11.3,2.2,1],[10.85,1.8],[10.85,1.55],[10.35,1.25],[8,1.25,4],[7,.8],[7,-1.65],[7.55,-2.2]],180,0,3,18,3);
+ });
+ for(let i=0;i<3;i++){
+  let [x,y]=polar(18,i*T/3+trainClock);
+  add('Pin thrust ring '+(i+1),2,-h-.4,-71.8,g=>g.lathe([[5.6,0],[5.6,.12],[5.44,.25],[4.65,.25],[4.65,.1],[3,.1],[3,0]],64,2),x,y);
+  add('Carrier pin '+(i+1),1,-h-.4,-71.8,g=>g.lathe([[0,-4.4],[2.75,-4.4],[3,-4.15],[3,b+.85],[2.6,b+1.25],[1.22,b+1.25,4],[1,b+.96,3],[1,b-.5],[0,b-.5]],64),x,y);
+ }
+ bearing('Output bearing',-h-8.5,-102);plate(false);
+ for(let i=0;i<8;i++)bolt(i,false);
+ add('Output spindle',1,-h-4,-157,g=>g.lathe([[0,-23],[5.4,-23],[6,-22.4],[6,-10],[6.55,-10],[7,-9.55],[7,2.6],[6.6,3],[3.15,3,4],[2.75,2.6,3],[2.75,-3],[0,-4]],96));
+ return items;
+}
+const canvas=$('view'),gl=canvas.getContext('webgl2',{alpha:true,antialias:false,preserveDrawingBuffer:true});
+function program(vs,fs){
+ let p=gl.createProgram();
+ for(let [t,s] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+  let a=gl.createShader(t);gl.shaderSource(a,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(a);
+  if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(a));
+  gl.attachShader(p,a);
+ }
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+ return p;
+}
+const metal=program(`
+layout(location=0) in vec3 point;
+layout(location=1) in vec3 normal;
+layout(location=2) in float material;
+uniform mat3 view;
+uniform vec3 pos;
+uniform vec2 scale,offset;
+uniform float moduleSize;
+out vec3 N,P;
+flat out int M;
+void main(){
+ vec3 t=view*(point*vec3(moduleSize,moduleSize,1.)+pos);
+ N=view*(normal/vec3(moduleSize,moduleSize,1.));
+ P=point;M=int(material+.5);
+ gl_Position=vec4(t.xy*scale+offset,-t.z/400.,1.);
+}`,`
+in vec3 N,P;
+flat in int M;
+uniform sampler2D markings;
+uniform int decal;
+uniform float part;
+uniform mat3 view;
+layout(location=0) out vec4 color;
+layout(location=1) out vec4 norm;
+float bell(float a,float w){return exp(-a*a/(w*w));}
+float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+void main(){
+ vec3 n=normalize(N),r=reflect(vec3(0.,0.,-1.),n);
+ float rad=length(P.xy);
+ vec2 u=P.xy/max(rad,.001);
+ vec3 l=view*vec3(u,0.);
+ float nl=dot(n,normalize(vec3(-.37,.83,.44)));
+ float vertical=dot(r,vec3(-.25,.96,.14));
+ float horiz=dot(r,vec3(.93,.32,-.17));
+ float high=bell(vertical-.82,.22)+.48*bell(vertical+.85,.12);
+ float strip=bell(horiz+.39,.11)*(.52+.48*r.y)+.52*bell(horiz-.55,.065)+.3*bell(vertical-.38,.058);
+ float env=.33+.27*r.y+.52*high+.78*strip+.34*smoothstep(.43,.86,-r.y);
+ float face=abs(dot(n,view[2]));
+ float az=l.x*.94+l.y*.33;
+ float axial=bell(az,.16)+.48*bell(l.y-l.x*.2,.29);
+ float grain=hash(gl_FragCoord.xy)-.5;
+ float rings=hash(vec2(floor(mix(P.z,rad,face)*14.),0.))-.5;
+ float fres=pow(1.-clamp(n.z,0.,1.),4.);
+ vec3 c;
+ if(M==0||M==7){
+   vec3 blue=M==0?vec3(.022,.155,.34):vec3(.016,.069,.13);
+   c=blue*(.78+.68*nl+.26*high)+vec3(.105,.147,.185)*env+vec3(.16,.21,.28)*(strip+high*.4);
+   c+=vec3(.11,.17,.23)*fres+vec3(.055,.079,.12)*axial*face+grain*.052+rings*.032;
+ }else{
+   float b=.15+.28*nl+.6*env+.12*high+.19*strip+.22*axial*face+.16*fres+rings*.091+grain*.052;
+   c=vec3(.93,.96,1.)*b+vec3(.06,.039,.02);
+   if(M==2||M==6){
+     c=vec3(1.15,.825,.39)*b+vec3(.154,.079,.021)+vec3(.1,.16,.26)*smoothstep(.65,1.2,b);
+     if(M==6)c*=vec3(.81,.68,.58);
+   }
+   if(M==3)c*=vec3(.32,.34,.39);
+   if(M==4)c*=.79;
+   if(M==5)c+=.13;
+ }
+ if(decal==1&&P.z>1.9&&M==0){
+  float mask=texture(markings,vec2(P.x,-P.y)/80.+.5).a;
+  c=mix(c,vec3(.91,.925,.93)*(.91+.08*nl),mask);
+ }
+ if(decal==2&&M==0&&rad>38.6&&face<.1){
+  float a=atan(P.y,P.x)/6.2831853+.5;
+  float idx=floor(a*180.+.5);
+  float sz=mod(idx,10.)<.5?3.65:mod(idx,5.)<.5?2.5:1.42;
+  float mark=1.-smoothstep(.04,.15,abs(a*180.-idx));
+  if(P.z>2.85-sz&&P.z<2.85)c=mix(c,vec3(.89,.91,.94),mark*.95);
+ }
+ vec3 over=max(c-.83,0.);
+ color=vec4(min(c,vec3(.83))+.17*(1.-exp(-over/.23)),part/255.);
+ norm=vec4(n*.5+.5,1.);
+}`);
+const finish=program(`
+void main(){
+ vec2 t=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
+ gl_Position=vec4(t*2.-1.,0.,1.);
+}`,`
+uniform highp sampler2D depthMap;
+uniform sampler2D frame,normalMap;
+uniform vec2 size;
+uniform float pixels,selected;
+uniform int taps;
+out vec4 outColor;
+void main(){
+ vec2 st=gl_FragCoord.xy/size;
+ vec4 c=texture(frame,st);
+ if(c.a==0.){outColor=vec4(0.);return;}
+ float z=texture(depthMap,st).r;
+ vec3 n=texture(normalMap,st).xyz*2.-1.;
+ float angle=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))*6.283;
+ vec2 dir=vec2(cos(angle),sin(angle));float occ=0.;
+ for(int i=0;i<taps;i++){
+  float f=(float(i)+.5)/float(taps);
+  vec2 uv=dir*(.25+11.*f*f);
+  float dz=(z-texture(depthMap,st+uv*pixels/size).r)*800.;
+  vec3 dif=vec3(uv,dz);
+  float d=length(dif);
+  occ+=max(0.,dot(n,dif)/d-.12)/(1.+.012*d*d);
+  dir=mat2(-.7374,.6755,-.6755,-.7374)*dir;
+ }
+ vec3 rgb=c.rgb*(1.-min(.74,occ*1.74/float(taps)));
+ if(abs(c.a*255.-selected)<.25)rgb=mix(rgb,vec3(.16,.72,1.),.13+.42*pow(1.-n.z,3.));
+ outColor=vec4(rgb,1.);
+}`);
+const un=(p,key)=>gl.getUniformLocation(p,key);
+const fbo=gl.createFramebuffer();
+function texture(filter=gl.NEAREST){
+ let t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+ for(let key of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,filter);
+ for(let key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE);
+ return t;
+}
+const frame=texture(),normalMap=texture(),depthMap=texture(),mark=texture(gl.LINEAR);
+function engrave(){
+ let a=document.createElement('canvas');a.width=a.height=1536;
+ let c=a.getContext('2d');c.translate(768,768);c.scale(19.2,19.2);c.fillStyle='white';
+ for(let i=0;i<180;i++){
+  c.save();c.rotate(T*i/180);c.fillRect(-.084,-29.5,i%5?.14:.28,i%10===0?1.9:i%5===0?1.25:.72);c.restore();
+ }
+ function arc(text,angle,r,fs,spacing){
+  c.font=`bold ${fs}px Arial`;c.textBaseline='middle';c.textAlign='center';
+  [...text].forEach((s,i)=>{c.save();c.rotate(angle+(i-(text.length-1)/2)*spacing/r);c.fillText(s,0,-r);c.restore()});
+ }
+ arc('M E R I D I A N',-.14,25.65,2.75,1.46);
+ arc('P D   0 4   /   5 4 T',PI,25.5,2.13,1.1);
+ for(let i=0;i<8;i++){
+  c.save();c.rotate((i+.5)*T/8-T/24);
+  c.fillRect(-.11,-37.4,.22,5.6);
+  c.fillRect(-.56,-36.6,1.12,.96);c.restore();
+ }
+ gl.bindTexture(gl.TEXTURE_2D,mark);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,a);gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+}
+engrave();
+function buffer(part){
+ const {V,F,B}=part.g;
+ let arr=new Float32Array(F.length*21),p=0;
+ for(let j=0;j<B.length;j++){
+  const [start,m,smooth]=B[j],end=B[j+1]?.[0]??F.length;
+  let norms={};
+  for(let i=start;i<end;i++){
+   let [a,b,c]=F[i],n=unit(cross(sub(V[b],V[a]),sub(V[c],V[a])));
+   if(smooth)for(let k of F[i]){
+    let w=norms[k]??=[0,0,0];w[0]+=n[0];w[1]+=n[1];w[2]+=n[2];
+   }else norms[i]=n;
+  }
+  for(let i=start;i<end;i++)for(let k of F[i]){
+   arr.set(V[k],p);arr.set(norms[smooth?k:i],p+3);arr[p+6]=m;p+=7;
+  }
+ }
+ let vao=part.vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ gl.bindBuffer(gl.ARRAY_BUFFER,part.vbo=gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);
+ for(let i=0;i<3;i++){
+  gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===2?1:3,gl.FLOAT,false,28,12*i);
+ }
+ gl.bindVertexArray(null);
+}
+const homeYaw=.982,homeElev=.466;
+let yaw=homeYaw,elev=homeElev,spacing=1,zoom=1,selected=-1,solo=false,labels=true,parts=[],mod=1,width=8,reach=16;
+let W,H,ratio,X,Y,Z,cx,cy,scale,rotation,portrait;
+function generate(){
+ for(let p of parts){gl.deleteVertexArray(p.vao);gl.deleteBuffer(p.vbo)}
+ parts=build(width,reach);parts.forEach(buffer);
+}
+function position(i,t=spacing){
+ let p=parts[i];
+ // Release the gear faces and carrier pins before fanning the planets outward.
+ return p.p.map((v,j)=>j===2?v+(p.e[j]-v)*t:mod*(v+(p.e[j]-v)*max(0,(t-.34)/.66)));
+}
+function project(i,pt=[0,0,0]){
+ let v=position(i).map((x,j)=>x+pt[j]*(j===2?1:mod));
+ return [cx+scale*dot(X,v),cy-scale*dot(Y,v)];
+}
+function setup(fast){
+ W=innerWidth;H=innerHeight;portrait=W/H<.95;
+ ratio=fast?min(1.2,1150/max(W,H)):min(2,3000/max(W,H));
+ let w=Math.round(W*ratio),h=Math.round(H*ratio);
+ if(canvas.width!==w||canvas.height!==h){
+  canvas.width=w;canvas.height=h;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.activeTexture(gl.TEXTURE0);
+  for(let [i,t] of [frame,normalMap,depthMap].entries()){
+   gl.bindTexture(gl.TEXTURE_2D,t);
+   gl.texImage2D(gl.TEXTURE_2D,0,i===2?gl.DEPTH_COMPONENT24:gl.RGBA8,w,h,0,i===2?gl.DEPTH_COMPONENT:gl.RGBA,i===2?gl.UNSIGNED_INT:gl.UNSIGNED_BYTE,null);
+   gl.framebufferTexture2D(gl.FRAMEBUFFER,i===2?gl.DEPTH_ATTACHMENT:gl.COLOR_ATTACHMENT0+i,gl.TEXTURE_2D,t,0);
+  }
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);
+ }
+ gl.viewport(0,0,w,h);
+ let right=[cos(yaw),0,-sin(yaw)],up=[-sin(yaw)*sin(elev),cos(elev),-cos(yaw)*sin(elev)];
+ let roll=portrait?1.09:0;
+ X=right.map((x,i)=>x*cos(roll)-up[i]*sin(roll));Y=up.map((x,i)=>x*cos(roll)+right[i]*sin(roll));Z=cross(X,Y);
+ rotation=X.flatMap((x,i)=>[x,Y[i],Z[i]]);
+ let fit=portrait?min((H-224)/(99*mod+235*spacing),W/(106*mod+22*spacing)):min(W/(104*mod+253*spacing),(H-153)/(99*mod+60*spacing));
+ cx=W*.5;cy=H*.494+(portrait?23:0);
+ if(solo){
+  let p=parts[selected],radius=0;for(let [x,y,z] of p.g.V)radius=max(radius,hypot(x*mod,y*mod,z));
+  fit=min(W*.35,(H-136)*.37)/radius;
+  cx-=fit*zoom*dot(X,position(selected));cy+=fit*zoom*dot(Y,position(selected));
+ }
+ scale=fit*zoom;
+}
+function render(fast=false){
+ setup(fast);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.useProgram(metal);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,mark);
+ gl.uniformMatrix3fv(un(metal,'view'),false,rotation);
+ gl.uniform2f(un(metal,'offset'),cx*2/W-1,1-cy*2/H);gl.uniform2f(un(metal,'scale'),scale*2/W,scale*2/H);
+ gl.uniform1f(un(metal,'moduleSize'),mod);
+ parts.forEach((q,i)=>{
+  if(solo&&i!==selected)return;
+  gl.uniform3fv(un(metal,'pos'),position(i));gl.uniform1f(un(metal,'part'),i+1);
+  gl.uniform1i(un(metal,'decal'),q.name.endsWith('cover')?1:q.name==='Gear housing'?2:0);
+  gl.bindVertexArray(q.vao);gl.drawArrays(gl.TRIANGLES,0,q.g.F.length*3);
+ });
+ gl.bindVertexArray(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
+ gl.useProgram(finish);
+ [frame,normalMap,depthMap].forEach((t,i)=>{
+  gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(un(finish,['frame','normalMap','depthMap'][i]),i);
+ });
+ gl.uniform2f(un(finish,'size'),canvas.width,canvas.height);gl.uniform1f(un(finish,'pixels'),scale*ratio);
+ gl.uniform1i(un(finish,'taps'),fast?6:30);gl.uniform1f(un(finish,'selected'),solo?0:selected+1);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ overlay();
+}
+function pick(x,y){
+ let p=new Uint8Array(4);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
+ gl.readPixels(Math.floor(x*ratio),canvas.height-1-Math.floor(y*ratio),1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);return p[3]-1;
+}
+const annotations=[
+ ['Input cover','Input cover',[-12,31,3],-1,-1,17],
+ ['Gear housing','Housing',[-4,-35,9],1,1,16],
+ ['Internal ring','Ring gear',[-8,27,4],-1,-1,16],
+ ['Planet 3','Planet gears',[-3,-6.5,4],1,1,21],
+ ['Planet carrier','Carrier',[-9,21,2.2],-1,-1,21],
+ ['Output cover','Output cover',[8,-33,3],1,1,19]
+];
+function overlay(){
+ const a=$('shade');a.width=W;a.height=H;let c=a.getContext('2d');
+ if(!solo){
+  for(let [i,p] of parts.entries()){
+   if(!/cover|housing|Internal|gear|Planet \d|carrier|outer race|shaft|spindle/.test(p.name))continue;
+   let [x,y]=project(i),r=/cover|housing/.test(p.name)?39:p.name.includes('Internal')?30:p.name.includes('carrier')?23:13;
+   let s=scale*mod,f=(.55+spacing*.45);
+   c.save();c.translate(x+s*7,y+s*(portrait?13:40));
+   c.scale(s*(r*.85+21),s*(r*.29+7));let g=c.createRadialGradient(0,0,0,0,0,1);
+   g.addColorStop(0,`rgba(55,48,33,${.147*f*r/39})`);g.addColorStop(1,'rgba(55,48,33,0)');
+   c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+  }
+ }
+ let svg='';
+ for(let i of [0,1,2].sort((a,b)=>Z[a]-Z[b])){
+  let x=X[i],y=-Y[i],color=['#a34a39','#44765c','#154f9c'][i];
+  svg+=`<path stroke="${color}" d="M0 0 L${x*26} ${y*26}"/><circle fill="${color}" stroke="none" cx="${x*26}" cy="${y*26}" r="2.5"/><text fill="${color}" stroke="none" x="${x*39}" y="${y*39+3}" text-anchor="middle" font-size="10" font-weight="bold">${'XYZ'[i]}</text>`;
+ }
+ $('axes').innerHTML=svg+'<circle fill="#445266" r="3" stroke="none"/>';
+ $('tags').replaceChildren();$('leaders').innerHTML='';
+ const available=spacing>=.94&&!solo&&zoom<=1.07&&zoom>=.6&&abs(yaw-homeYaw)<.01&&abs(elev-homeElev)<.01&&H>=450;
+ $('labels').classList.toggle('on',labels&&available);
+ $('labels').setAttribute('aria-pressed',labels&&available);
+ $('labels').title=available?'Part labels':'Restore labelled exploded view';
+ $('labels').hidden=H<450;
+ if(!labels||!available)return;
+ annotations.forEach(([prefix,text,point,dx,dy,len],n)=>{
+  let index=parts.findIndex(p=>p.name.startsWith(prefix)),[x,y]=project(index,point);
+  let button=document.createElement('button');button.innerHTML=`<small>0${n+1}</small>${text}`;button.onclick=()=>select(index);
+  $('tags').append(button);
+  let w=button.offsetWidth,bx=x+dx*scale*9,by=y+dy*scale*len;
+  if(portrait){dx=dy;bx=x+dx*scale*8;by=y+dy*scale*4}
+  let tx=clamp(dx<0?bx-w:bx,6,W-w-6);
+  by=clamp(by,portrait?125:90,H-105);
+  button.style.left=tx+'px';button.style.top=by-26+'px';
+  $('leaders').innerHTML+=`<path d="M${x} ${y} L${bx} ${by} H${dx<0?tx:tx+w}"/><circle cx="${x}" cy="${y}" r="3.5" fill="#154f9c" stroke="white" stroke-width="1.4"/>`;
+ });
+}
+let timer,request=0;
+function redraw(){
+ if(!request)request=requestAnimationFrame(()=>{request=0;render(true)});
+ clearTimeout(timer);timer=setTimeout(()=>render(),160);
+}
+function progress(el){
+ el.style.setProperty('--progress',100*(el.value-el.min)/(el.max-el.min)+'%');
+}
+function explode(t){
+ spacing=t;let value=Math.round(t*100);
+ $('explode').value=value;progress($('explode'));$('amount').value=value+'%';
+ let title=t>.5?'Assemble':'Explode';$('animate').title=title;$('animate').setAttribute('aria-label',title);
+ $('animate').querySelector('span').textContent=title;
+}
+let animation;
+$('animate').onclick=()=>{
+ if(solo)select(-1);
+ cancelAnimationFrame(animation);
+ let from=spacing,to=from>.5?0:1,start=performance.now();
+ function tick(now){
+  let t=clamp((now-start)/1150,0,1);explode(from+(to-from)*(1-cos(PI*t))*.5);
+  render(t<1);if(t<1)animation=requestAnimationFrame(tick);
+ }
+ animation=requestAnimationFrame(tick);
+};
+$('explode').oninput=e=>{cancelAnimationFrame(animation);if(solo)select(-1);explode(+e.target.value/100);redraw()};
+function setZoom(z){zoom=clamp(z,.35,5);redraw()}
+$('plus').onclick=()=>setZoom(zoom*1.2);$('minus').onclick=()=>setZoom(zoom/1.2);
+$('home').onclick=()=>{yaw=homeYaw;elev=homeElev;zoom=1;redraw()};
+$('labels').onclick=()=>{
+ if($('labels').title!=='Part labels'){
+  cancelAnimationFrame(animation);labels=true;select(-1);explode(1);$('home').click();
+ }else{labels=!labels;overlay()}
+};
+function panel(id){
+ $('info').hidden=selected<0||!!id;
+ document.querySelectorAll('nav button').forEach(b=>{
+  let on=b.dataset.panel===id;$(b.dataset.panel).hidden=!on;b.classList.toggle('on',on);b.setAttribute('aria-expanded',on);
+ });
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>panel($(b.dataset.panel).hidden?b.dataset.panel:null));
+for(let p of document.querySelectorAll('aside')){
+ let b=document.createElement('button');b.className='close';b.setAttribute('aria-label','Close');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg>';
+ b.onclick=()=>p.id==='info'?select(-1):panel();p.firstElementChild.append(b);
+}
+function select(index){
+ if(solo)zoom=1;
+ selected=index;solo=false;panel();
+ if(index>=0){
+  let p=parts[index];$('name').textContent=p.name;$('description').textContent=p.stage+' · '+mats[p.material][0];
+  $('isolate').textContent='Isolate part';
+ }
+ document.querySelectorAll('#list button').forEach((b,i)=>b.classList.toggle('on',i===index));
+ redraw();
+}
+$('isolate').onclick=()=>{solo=!solo;zoom=1;$('isolate').textContent=solo?'Show assembly':'Isolate part';redraw()};
+function dimension(){
+ mod=+$('module').value;width=+$('width').value;reach=+$('reach').value;
+ for(let id of ['module','width','reach']){
+  let el=$(id);progress(el);el.parentNode.querySelector('output').value=Number(el.value)+' mm';
+ }
+ $('diameter').textContent='Ø '+Number((78*mod).toFixed(1))+' mm';
+}
+let change;
+function applyDimensions(){
+ dimension();clearTimeout(change);
+ change=setTimeout(()=>{generate();redraw()},65);
+}
+document.querySelectorAll('#dimensions input').forEach(e=>e.oninput=applyDimensions);
+$('defaults').onclick=()=>{$('module').value=1;$('width').value=8;$('reach').value=16;applyDimensions()};
+const pointers=new Map();let drag=false,startXY;
+const distance=()=>hypot(...sub(...pointers.values()));
+canvas.onpointerdown=e=>{
+ panel();canvas.setPointerCapture(e.pointerId);startXY=[e.clientX,e.clientY];pointers.set(e.pointerId,startXY);drag=pointers.size>1;
+};
+canvas.onpointermove=e=>{
+ if(!pointers.has(e.pointerId))return;
+ const q=[e.clientX,e.clientY],last=pointers.get(e.pointerId),d=pointers.size===2?distance():0;
+ pointers.set(e.pointerId,q);
+ if(d){setZoom(zoom*distance()/d);return}
+ if(hypot(...sub(q,startXY))>3)drag=true;
+ if(drag){
+  let [dx,dy]=sub(q,last);yaw-=(portrait?dx*.46-dy*.89:dx)*.009;
+  elev=clamp(elev+(portrait?dx*.89+dy*.46:dy)*.009,-1.55,1.55);redraw();
+ }
+};
+canvas.onpointerup=e=>{pointers.delete(e.pointerId);if(!drag&&!solo)select(pick(e.clientX,e.clientY))};
+canvas.onpointercancel=e=>pointers.delete(e.pointerId);
+canvas.onwheel=e=>{e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.0014))};
+window.onkeydown=e=>{
+ if(e.key==='Escape')select(-1);
+ if(e.target.tagName==='INPUT')return;
+ if(e.key==='ArrowLeft')yaw-=.11;else if(e.key==='ArrowRight')yaw+=.11;
+ else if(e.key==='ArrowDown')elev=max(-1.55,elev-.11);else if(e.key==='ArrowUp')elev=min(1.55,elev+.11);else return;
+ redraw();
+};
+window.onresize=redraw;
+const decimal=x=>String(+x.toFixed(6)),vector=a=>'['+a.map(decimal).join(',')+']';
+const token=p=>p.name.replace(/[^A-Za-z0-9]+/g,'_');
+function save(ext,pieces){
+ let a=document.createElement('a');a.download='Meridian_PD04.'+ext;
+ a.href=URL.createObjectURL(new Blob(pieces,{type:'text/plain;charset=utf-8'}));a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+$('obj').onclick=()=>{
+ const items=build(width,reach);
+ const lines=[`# Meridian PD04 / mm / module ${mod} / face ${width} / extension ${reach} / spacing ${spacing}\ns off\n`];
+ let start=1;
+ items.forEach((p,i)=>{
+  let [x,y,z]=position(i),id=token(p);
+  lines.push(`\n# ${mats[p.material][0]}\no ${id}\ng ${id}\n`);
+  lines.push(p.g.V.map(([a,b,c])=>`v ${decimal(a*mod+x)} ${decimal(b*mod+y)} ${decimal(c+z)}\n`).join(''));
+  lines.push(p.g.F.map(([a,b,c])=>`f ${a+start} ${b+start} ${c+start}\n`).join(''));
+  start+=p.g.V.length;
+ });
+ save('obj',lines);
+};
+// Profiles have affine axial dimensions. Extract the coefficients from three
+// design states, retaining the original section definitions, not a triangle dump.
+function source(){
+ const ref=build(8,16,true),wide=build(10,16,true),long=build(8,17,true);
+ function z(a,b,c){
+  let half=b-a,ext=c-a,fixed=a-half*4-ext*16;
+  let terms=[];
+  if(abs(fixed)>1e-7)terms.push(decimal(fixed));
+  for(let [s,k] of [[half,'half_face'],[ext,'extension']]){
+   if(abs(s)<1e-7)continue;
+   terms.push((s>0&&terms.length?'+':s<0?'-':'')+(abs(s)===1?'':decimal(abs(s))+'*')+k);
+  }
+  return terms.join('')||'0';
+ }
+ let out=`// Meridian Instruments | PD 04 | millimetres | OpenSCAD 2021.01+
+// Fixed ring 54, sun 18, planets 3 x 18. Approximate 20-degree involutes.
+// Edit the four parameters below or call one named module directly at the origin.
+gear_module = ${decimal(mod)}; // [0.8:0.05:1.25]
+face_width = ${decimal(width)}; // [5:0.5:11]
+extension = ${decimal(reach)}; // [9:0.5:27]
+explosion = ${decimal(spacing)}; // [0:0.01:1]
+
+/* [Hidden] */
+half_face = face_width/2;
+fan = max(0,(explosion-0.34)/0.66);
+// Profile entries are [radius or periodic radial samples, axial station].
+function radius_at(r,i) = is_list(r) ? r[i%len(r)] : r;
+function index_at(p,n,k,i) = p[k][0]==0 ? (k==0?0:1+(k-1)*n)
+    : (p[0][0]==0 ? 1+(k-1)*n : k*n) + i%n;
+module section(p,n) {
+    if (len([for (e=p) if (is_list(e[0])) 1])==0)
+        rotate_extrude($fn=n,convexity=16) polygon(points=p);
+    else {
+        pts=[for (e=p, i=[0:(e[0]==0?0:n-1)])
+            let(a=i*360/n,r=radius_at(e[0],i)) [r*cos(a),r*sin(a),e[1]]];
+        // OpenSCAD orders exterior faces clockwise.
+        tri=[for (k=[0:len(p)-1], i=[0:n-1])
+            let(j=(k+1)%len(p),a=index_at(p,n,k,i),b=index_at(p,n,k,i+1),
+                c=index_at(p,n,j,i+1),d=index_at(p,n,j,i))
+            each [if(a!=b) [a,c,b], if(c!=d) [a,d,c]]];
+        polyhedron(points=pts,faces=tri,convexity=32);
+    }
+}
+module bore_circle(count,pitch,bore,chamfer,phase,back,front) {
+    for(i=[0:count-1]) rotate([0,0,i*360/count+phase])
+        translate([pitch,0,0]) rotate_extrude($fn=32)
+        polygon([[0,back-1],[bore+chamfer,back-1],[bore+chamfer,back],
+            [bore,back+chamfer],[bore,front-chamfer],[bore+chamfer,front],
+            [bore+chamfer,front+1],[0,front+1]]);
+}
+module place(start,finish) {
+    pos=[for(i=[0:2]) start[i]+(finish[i]-start[i])*(i==2?explosion:fan)];
+    scale([gear_module,gear_module,1]) translate(pos) children();
+}
+`;
+ let definitions=new Map(),assembly='';
+ for(let [i,p] of ref.entries()){
+  let {P,n,holes}=p.g.recipe,id=token(p);
+  const station=j=>z(P[j][1],wide[i].g.recipe.P[j][1],long[i].g.recipe.P[j][1]);
+  const radius=r=>{
+   if(typeof r==='number')return decimal(r);
+   let samples=Array.from({length:n},(_,k)=>r(k*T/n));
+   for(let d=1;d<=n/2;d++){
+    if(n%d===0&&samples.every((x,j)=>abs(x-samples[j%d])<1e-7))return vector(samples.slice(0,d));
+   }
+   return vector(samples);
+  };
+  let s=`    section([\n${P.map(([r],j)=>'        ['+radius(r)+','+station(j)+']').join(',\n')}\n    ],${n});\n`;
+  if(holes)s=`    difference(){\n${s}    bore_circle(${holes.slice(0,5).map(decimal).join(',')},${station(0)},${station(holes[5])});\n    }\n`;
+  out+=`\nmodule ${id}() {\n${definitions.has(s)?'    '+definitions.get(s)+'();\n':s}}\n`;
+  if(!definitions.has(s))definitions.set(s,id);
+  let start='['+[decimal(p.p[0]),decimal(p.p[1]),z(p.p[2],wide[i].p[2],long[i].p[2])].join(',')+']';
+  assembly+=`color("${mats[p.material][1]}") place(${start},${vector(p.e)}) ${id}();\n`;
+ }
+ return out+'\n// Full assembly\n'+assembly;
+}
+$('scad').onclick=()=>save('scad',[source()]);
+dimension();generate();explode(1);
+$('count').textContent=parts.length;
+parts.forEach((p,i)=>{
+ if(parts[i-1]?.stage!==p.stage){let h=document.createElement('h3');h.textContent=p.stage;$('list').append(h)}
+ let b=document.createElement('button');b.innerHTML=`<i class="dot" style="background:${mats[p.material][1]}"></i>${p.name}<span>${String(i+1).padStart(2,'0')}</span>`;
+ b.onclick=()=>select(i);$('list').append(b);
+});
+render();
+</script>
+</html>

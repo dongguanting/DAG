@@ -1,0 +1,29 @@
+{
+  "received_instructions": {
+    "id": "rail",
+    "brief": "A vertical retro-futurist travel print titled MIDNIGHT EXPRESS. A streamlined silver train crosses a slender arched viaduct over a sea of clouds toward an immense ringed planet. Tiny luminous windows, dramatic perspective, layered atmospheric depth. No other copy.",
+    "target": "Code-drawn poster. Independently change the planet color and title. Download a clean 1792 x 2304 PNG.",
+    "realizer_brief": "Use the selected image as inspiration, not a reconstruction target. Borrow its strongest visual idea and invent a better design in code for the brief. Change composition, lighting, forms and details freely. No tracing, embedded imagery, pixel sampling or screenshot backdrops. Explain what you borrowed and what you redesigned. Deliver, test, inspect and refine under the same contract as the text-only arm.",
+    "delivery": "Standalone offline English HTML, 1000 x 600 iframe and mobile. Inspect and refine; export a clean 896 x 1152 preview.png and a quality-89 WebP cover. Include repeatable Playwright checks and notes. Keep the preview unchanged when rerunning checks."
+  },
+  "borrowed_idea": "From h3/rail/05.png: a luminous warm ring system cutting through the silhouette of the planet, with the same warm light echoed in the clouds far below.",
+  "redesign": "A left-facing, wing-lamped streamliner leads a rising sweep of varnished carriages. The foreshortened bays of the bridge echo the sweep above. An asymmetric orange gas giant, attendant moon, teal star field, fluted stainless cowling, enamel side flash, drawn inline capitals and a fine stepped border establish a different railway poster.",
+  "process": "All marks are local Canvas 2D geometry or computed fields. Zonal flow on a sphere is folded into storms, shaded and color-mapped. Bands of thin elliptical arcs pass behind and in front of it. Turbulent overlapping cloud reliefs use several scales of directional shading. Seeded paper grain is applied at export resolution. No image, font or library assets are loaded by the page.",
+  "iterations": [
+    "Inspected the first art-only download. Cloud opacity fell off at the bottom, the roof reflection stepped at a join, and some of the viaduct arches were too fine.",
+    "Made the bottom banks solid through the trim, reworked the roof and pilot highlights, thickened the illuminated arch rims, increased contrast in the gas bands and separated the distant banks. Requested an opaque display canvas explicitly after an initial alpha check failed.",
+    "A second proof exposed a tangent between the planet and the roof. Raised a distant cloud bank between them, moved the moon away from a cloud peak and added warm haze over the far end of the bridge. Inspected the third clean proof."
+  ],
+  "tests": {
+    "command": "python3 -B checks.py",
+    "result": "Passed on publication and on the read-only rerun in Chromium 148. The rerun reached offline ready in 2.04 seconds.",
+    "environment": "Run from this directory with Python, Pillow, Playwright and local Chromium. Network disabled.",
+    "coverage": "Desktop, actual 1000 x 600 iframe, 375 x 812 viewport, title-only and color-only pixel differences, preset and custom tone, reset equality, opaque 1792 x 2304 PNG downloads and page errors.",
+    "assets": "The --publish option uses exclusive creation, downsamples the original downloaded PNG with Lanczos and encodes that same 896 x 1152 RGB image to WebP at quality 89. Normal tests write no assets."
+  },
+  "limitations": [
+    "Custom drawn lettering supports A-Z and space. Other characters use the local sans-serif fallback. Input is limited to 26 characters.",
+    "The planet control changes atmospheric colors, leaving the gold rings and rim illumination independent. The computed lighting is illustrative.",
+    "Responsive checks use Chromium viewports, not physical phones. Initial procedural rendering time varies by device."
+  ]
+}

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pigment Index — Chroma Press</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f4e9;--black:#22221c;--line:#c7c4b7;--serif:"Times New Roman",serif}
+body{margin:0;background:var(--paper);color:var(--black);font:15px Arial,sans-serif;padding:0 5.2vw 6vw}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:var(--texture);opacity:.075;mix-blend-mode:multiply;z-index:5}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;padding:0;gap:8px}
+button:disabled{cursor:default}
+button:focus-visible{outline:3px solid #298dca;outline-offset:3px}
+svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.6}
+header,.bar,.types,.views,.row,footer{display:flex;align-items:center;justify-content:space-between}
+header{height:clamp(66px,6.3vw,90px);border-bottom:1px solid var(--black);position:relative}
+.brand{font:bold 25px var(--serif);letter-spacing:-1.4px;display:flex;align-items:center;gap:9px}
+.brand svg{width:36px;height:36px}
+.mono,small,footer,.serial{font:12px 'Courier New',monospace;letter-spacing:.03em;text-transform:uppercase}
+header small{position:absolute;left:50%;transform:translateX(-50%);letter-spacing:.13em;font-size:11px}
+.pill{font-size:14px;font-weight:500;border-radius:100px;border:1px solid var(--black);height:39px;padding:0 17px}
+.pill:hover,.views button:hover,.add:hover{background:#e6e3d8}
+.pill.active,.pill.dark,.views button.active,.added,.added:hover{color:var(--paper);background:var(--black)}
+.pill.dark:hover{background:#48483e}
+.count{border-radius:50%;background:var(--paper);color:var(--black);min-width:20px;line-height:20px;font-size:12px}
+.hero{height:clamp(220px,22vw,345px);display:flex;justify-content:center;flex-direction:column;position:relative;overflow:hidden}
+h1,h2,h3,p{margin:0;font-weight:400}
+h1{font:normal 8.45vw/.98 var(--serif);letter-spacing:-.072em;margin-left:-.04em}
+.hero p{margin-top:1.5vw;font-size:clamp(15px,1.42vw,24px);line-height:1.45;letter-spacing:-.02em;color:#51504a}
+.wheel{position:absolute;left:78%;bottom:-5vw;width:10.7vw;height:25vw;transform:translateX(-50%)}
+.slip{position:absolute;inset:0;transform-origin:50% 91%;background:#f8f5eb;box-shadow:0 0 3px #37281633,4px 3px 10px #3824174a;border-radius:3px;padding:.52vw}
+.slip b{display:block;position:relative;height:72%;background:var(--ink)}
+.slip b:before,.pigment:before{content:"";position:absolute;inset:0;background:var(--texture);mix-blend-mode:overlay;opacity:.78}
+.slip em{font: .8vw monospace;display:block;margin-top:.45vw;text-transform:uppercase;letter-spacing:.04em}
+.bar{padding:1.35vw 0;border-top:1px solid var(--black);border-bottom:1px solid var(--line);margin-bottom:2.1vw}
+.types,.views{gap:8px}
+.types .pill{height:34px;border-color:var(--line);font-size:14px}
+.types .pill.active{border-color:var(--black)}
+.types i{width:10px;height:10px;border-radius:50%;background:#ed6033}
+.types button:last-child i{background:#4276ca}
+.views button,.add{border:1px solid var(--line);width:33px;height:33px;border-radius:50%}
+.views svg{width:16px}
+.views small{margin-right:13px;color:#636256}
+#library{display:grid;grid-template-columns:repeat(6,1fr);gap:2.8vw 1.55vw}
+article{position:relative;min-width:0}
+.select{width:100%;display:block;text-align:left}
+.print{background:#fffcf3;position:relative;padding:6%;box-shadow:0 1px 2px #493f292e,0 4px 8px #4a36100e;transition:transform .2s}
+.select:hover .print{transform:translateY(-4px) rotate(-1.4deg)}
+.pigment{aspect-ratio:1.12;position:relative;background:var(--ink);mask:var(--edge) 0 0/100% 100%}
+.serial{display:flex;align-items:center;justify-content:space-between;margin-top:.6vw;font-size:10px}
+.serial:after{content:"";width:10px;height:10px;background:linear-gradient(#24231f,#24231f) center/1px 100% no-repeat,linear-gradient(#24231f,#24231f) center/100% 1px no-repeat,radial-gradient(circle,transparent 40%,#333 44% 50%,transparent 54%)}
+h3{font:normal clamp(17px,1.75vw,34px)/1.1 var(--serif);letter-spacing:-.035em}
+.label{margin-top:1.25vw;margin-right:29px}
+.label small{display:block;color:#63625c;margin-top:5px;font-size:12px}
+.add{position:absolute;bottom:6px;right:0;width:28px;height:28px}
+.add svg{width:16px}
+#library.list{display:block}
+.list article{border-bottom:1px solid var(--line);padding:12px 0}
+.list .select,.list .label{display:flex;align-items:center;gap:4vw}
+.list .print{width:110px;padding:0;box-shadow:none}
+.list .pigment{aspect-ratio:2.3}
+.list .serial{display:none}
+.list .label{margin:0 50px 0 0;justify-content:space-between;flex:1}
+.list .add{bottom:calc(50% - 14px)}
+footer{border-top:1px solid;margin-top:5vw;padding:22px 0}
+dialog{background:var(--paper);border:0;padding:26px;width:min(420px,92vw);color:inherit;box-shadow:0 15px 90px #0002}
+dialog::backdrop{background:#201e176b}
+.close{border:1px solid var(--line);border-radius:50%;width:30px;height:30px}
+h2{font:42px/1.1 var(--serif);letter-spacing:-.05em;margin:18px 0}
+dialog .pigment{aspect-ratio:1.6;margin:20px 0}
+dialog p{line-height:1.55;margin:16px 0}
+.chip{height:42px;width:57px;background:var(--ink)}
+.entry{padding:12px 0;border-top:1px solid var(--line);gap:16px}
+.entry div{flex:1}
+dialog .dark{width:100%;margin-top:22px}
+#feedback{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--black);color:var(--paper);border-radius:50px;padding:13px 24px;white-space:nowrap;font-size:14px;z-index:2}
+#feedback:empty{display:none}
+@media(max-width:940px){
+#library{grid-template-columns:repeat(4,1fr);gap:28px 2vw}
+.label{margin-top:13px}h3{font-size:21px}.bar{padding:15px 0;margin-bottom:22px}
+.wheel{bottom:-1vw;transform:translateX(-50%) scale(1.1)}
+}
+@media(max-width:700px){
+header small,.views small{display:none}.brand{font-size:21px}.brand svg{width:29px}
+.pill{font-size:13px;padding:0 11px}
+.hero{height:calc(44vw + 136px);justify-content:flex-start;padding-top:29px}
+h1{font-size:15.1vw}.hero p{font-size:14px;margin-top:10px}
+.wheel{left:50%;bottom:-12vw;width:21vw;height:49vw;transform:translateX(-50%)}.slip{padding:1vw}.slip em{font-size:1.6vw}
+#library{grid-template-columns:repeat(2,1fr);gap:28px 4vw}
+.views,.types{gap:5px}.types .pill{font-size:13px;padding:0 11px}
+.serial{margin-top:8px}.views button{width:30px;height:30px}
+.list .print{width:60px}.list .label{margin-right:34px;gap:8px}
+.list h3{font-size:18px}
+}
+@media(max-width:380px){.types i,.pill.dark svg{display:none}.types .pill{padding:0 9px}h3{font-size:18px}.hero p{font-size:12px}}
+</style>
+<header>
+ <div class="brand"><svg id="mark" viewBox="-20 -20 40 40" aria-hidden="true"></svg>Chroma Press</div>
+ <small>Color Archive &nbsp; / &nbsp; Vol. 01</small>
+ <button class="pill dark" id="palette"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>My palette <span class="count">0</span></button>
+</header>
+<main>
+ <section class="hero">
+  <h1>Pigment Index</h1>
+  <p>Explore print colors and compose your own palette.</p>
+  <div class="wheel" aria-hidden="true"></div>
+ </section>
+ <div class="bar">
+  <div class="types" role="group" aria-label="Color family">
+   <button class="pill active" data-filter="All">All colors</button>
+   <button class="pill" data-filter="Warm"><i></i>Warm</button>
+   <button class="pill" data-filter="Cool"><i></i>Cool</button>
+  </div>
+  <div class="views">
+   <small aria-live="polite"></small>
+   <button aria-label="Grid view" data-view="grid"><svg viewBox="0 0 20 20" fill="currentColor" style="fill:currentColor;stroke:none"><path d="M2 2h7v7H2zM11 2h7v7h-7zM2 11h7v7H2zM11 11h7v7h-7z"/></svg></button>
+   <button aria-label="List view" data-view="list"><svg viewBox="0 0 20 20"><path d="M2 4h16M2 10h16M2 16h16"/></svg></button>
+  </div>
+ </div>
+ <section id="library" aria-label="Pigments"></section>
+</main>
+<footer><span>Chroma Press</span><span>Screen approximations · sRGB</span></footer>
+<dialog aria-labelledby="title"></dialog>
+<div role="status" id="feedback"></div>
+<script>
+const $=s=>document.querySelector(s), all=s=>document.querySelectorAll(s);
+const pigments=[
+ ['Vermilion','E54323'],['Indian Yellow','F4AD12'],['Ultramarine','2741AA'],['Viridian','10745F'],['Rose Madder','D75376'],['Raw Sienna','AB582C'],
+ ['Cerulean','318CBC'],['Cadmium','FF702A'],['Terre Verte','749065'],['Alizarin','9A293D'],['Dioxazine','6B4D9D'],['Yellow Ochre','C5912C'],
+ ['Prussian Blue','183953'],['Coral Red','F28271'],['Malachite','4AABA0'],['Burnt Umber','6F3929'],['Cobalt Violet','9E88BF'],['Indigo','303058']
+].map(([name,hex],i)=>({name,hex:'#'+hex,family:[0,1,4,5,7,9,11,13,15].includes(i)?'Warm':'Cool',id:i,no:String(i+1).padStart(2,'0')}));
+const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const plus=icon('M12 4v16M4 12h16'),check=icon('M4 12l5 5 11-11'),cross=icon('M5 5l14 14M5 19L19 5');
+// Seeded fibers, ink variation and a slightly broken print edge.
+let seed=244;
+function noise(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+canvas.width=canvas.height=384;
+let tile=ctx.createImageData(384,384);
+for(let i=0;i<tile.data.length;i+=4){
+ const x=i/4%384,y=Math.floor(i/1536);
+ const v=128+88*(noise()-.5)+24*(noise()-.5)+6*Math.sin(x*.12+y*.04)+3*Math.sin(y*.6);
+ tile.data.set([v,v,v,255],i)
+}
+ctx.putImageData(tile,0,0);
+for(let i=0;i<4400;i++){
+ ctx.fillStyle=noise()>.33?'#ffffff63':'#17151e50';
+ ctx.fillRect(noise()*384,noise()*384,noise()*1.5,noise()*2.5);
+}
+document.documentElement.style.setProperty('--texture',`url(${canvas.toDataURL()})`);
+ctx.fillStyle='black';ctx.fillRect(0,0,384,384);
+for(let i=0;i<4;i++){
+ for(let j=0;j<384;j++)ctx.clearRect(j,0,1,noise()*4+(i%2===0?noise()**9*10:0));
+ ctx.translate(384,0);ctx.rotate(Math.PI/2)
+}
+document.documentElement.style.setProperty('--edge',`url(${canvas.toDataURL()})`);
+for(let i=0;i<12;i++)$('#mark').innerHTML+=`<ellipse rx="3" ry="9" cy="-10" transform="rotate(${i*30})" fill="currentColor" stroke="none"/>`;
+[12,2,6,3,8,1,7,0,4].forEach((id,i)=>{
+ const p=pigments[id];
+ $('.wheel').innerHTML+=`<div class="slip" style="--ink:${p.hex};transform:rotate(${-54+i*13.5}deg)"><b></b><em>${p.no} / ${p.name}</em></div>`
+});
+let family='All',view='grid',saved=[],timer;
+const panel=$('dialog');
+function action(p){
+ const has=saved.includes(p.id);
+ return `<button type="button" class="add ${has?'added':''}" aria-label="${has?'Remove':'Add'} ${p.name}" data-toggle="${p.id}">${has?check:plus}</button>`;
+}
+function render(){
+ const visible=pigments.filter(p=>family==='All'||p.family===family);
+ $('.views small').textContent=visible.length+' pigments';
+ $('.count').textContent=saved.length;
+ for(const b of all('[data-filter],[data-view]')){
+  const on=b.dataset.filter===family||b.dataset.view===view;
+  b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);
+ }
+ $('#library').className=view;
+ $('#library').innerHTML=visible.map(p=>`<article style="--ink:${p.hex}">
+ <button class="select" data-id="${p.id}"><div class="print"><div class="pigment" style="transform:rotate(${90*(p.id%2)*2}deg)"></div><div class="serial">CP — ${p.no}</div></div>
+ <div class="label"><h3>${p.name}</h3><small>${p.hex}</small></div></button>${action(p)}</article>`).join('')
+}
+function toggle(id){
+ const adding=!saved.includes(id);
+ if(adding)saved.push(id);else saved=saved.filter(k=>k!==id);
+ render();
+ $('#feedback').textContent=pigments[id].name+(adding?' added to palette':' removed');
+ clearTimeout(timer);timer=setTimeout(()=>$('#feedback').textContent='',1900)
+}
+function show(label,body){
+ panel.innerHTML=`<div class="row"><small>${label}</small><button aria-label="Close" class="close">${cross}</button></div>${body}`;
+ $('.close').onclick=()=>panel.close();
+ if(!panel.open)panel.showModal()
+}
+function select(p){
+ const has=saved.includes(p.id);
+ show(`CP — ${p.no} &nbsp; / &nbsp; ${p.family}`,`<div class="pigment" style="--ink:${p.hex}"></div><h2 id="title">${p.name}</h2>
+ <div class="row"><span class="mono">${p.hex}</span><small>RGB &nbsp; ${p.hex.slice(1).match(/../g).map(n=>parseInt(n,16)).join(' · ')}</small></div>
+ <button class="pill dark" id="save">${has?cross+'Remove from palette':plus+'Add to palette'}</button>`);
+ $('#save').onclick=()=>{panel.close();toggle(p.id);$(`[data-id="${p.id}"]`).focus({preventScroll:true})};
+}
+function palette(){
+ show(`Chroma Press / ${saved.length} selected`,`<h2 id="title">My palette</h2>`+(saved.length?saved.map(i=>{
+  const p=pigments[i];
+  return `<div class="row entry"><span class="chip" style="--ink:${p.hex}"></span><div>${p.name}<br><small>${p.hex}</small></div><button data-remove="${i}" aria-label="Remove ${p.name}">${cross}</button></div>`
+ }).join('')+'<button class="pill dark" id="clear">Clear palette</button>':'<p>Use the + on a swatch to start your palette.</p>'));
+ for(const b of all('[data-remove]'))b.onclick=()=>{toggle(+b.dataset.remove);palette()};
+ if($('#clear'))$('#clear').onclick=()=>{saved=[];render();palette()}
+}
+$('#palette').onclick=palette;
+for(const b of all('[data-filter]'))b.onclick=()=>{family=b.dataset.filter;render()};
+for(const b of all('[data-view]'))b.onclick=()=>{view=b.dataset.view;render()};
+$('#library').onclick=e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+ if(b.dataset.id)select(pigments[+b.dataset.id]);
+ else{toggle(+b.dataset.toggle);$(`[data-toggle="${b.dataset.toggle}"]`).focus({preventScroll:true})}
+};
+render();
+</script>
+</html>

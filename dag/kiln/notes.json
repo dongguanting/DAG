@@ -1,0 +1,38 @@
+{
+  "task": "Kiln & Clay",
+  "source": "h3/kiln/02.png only, plus the task brief. Browser chrome is excluded. The page neither embeds nor loads the reference.",
+  "visual_decomposition": {
+    "layout": "A narrow espresso header anchors a spacious bone-paper composition. The left third holds a three-line serif headline, smaller studio copy and a ruled action. The right half layers a double-handled amphora in front of a kraft shopping bag; their shadows sit on a diagonal sandy ground.",
+    "palette": "Espresso #392b21 for type and header, warm bone #faf8f2, cream #f4e3c3, sand #e4dbcc, toasted brown folds and muted olive celadon. The additional glazes use pale ash, iron brown, ivory, terracotta and moss.",
+    "materials": "The paperBag and compose functions build the scene from folded polygons, curved cords, directional gradients, short fibres, seeded grain and elliptical contact shadows. A clipped triangular field keeps the light reading area clean.",
+    "vessels": "The pieces array defines a different radial profile, glaze colour and projection depth for each form. The thrown function interpolates and revolves these profiles in Canvas, shading by surface slope and view angle. Irregular ring phases, pooled colour, highlights and mineral flecks suggest wheel marks and fired glaze. Separate paths draw handles, spout and lips.",
+    "responsive_translation": "On narrow screens the copy precedes a closer crop of the composition. The bag handles form complete loops below the call to action. The catalogue uses two columns and details stack vertically."
+  },
+  "unspecified_by_the_still": [
+    "Exact typefaces, legible brand copy, catalogue inventory, prices, measurements and firing data are not recoverable from the image. The storefront uses system fonts and illustrative product data in USD.",
+    "The still does not describe mobile layout, navigation destinations, filtering, focus management, item controls or persistence. The implementation uses single-select glaze filters, native dialogs, additive quantities and localStorage. Decrementing the last unit removes it.",
+    "The additional five forms, below-fold product presentation and mapping of smoked terracotta to Raw Iron and moss to Ash extend the reference using the task brief."
+  ],
+  "revisions": [
+    "Initial desktop and mobile tests passed. The first cover, preserved as revision-01.webp, revealed vertical bridges across the neck and foot and a shadow extending beyond the sand.",
+    "Reset projected columns when they re-enter the silhouette, varied rib spacing, softened highlights, clipped shadows to the ground, loosened heading tracking and adapted cord paths for mobile. Re-rendered and visually inspected cover.webp; the neck and foot now taper."
+  ],
+  "checks": {
+    "command": "python3 -B checks.py",
+    "environment": "Playwright Chromium offline, Pillow",
+    "passed_viewports": ["1280x720", "390x844"],
+    "passed": [
+      "No page or console errors, no external requests and no horizontal overflow in tested states.",
+      "All four glaze filters returned the expected pieces. All restored the six-item catalogue.",
+      "The hero and all six cards opened details with dimensions, clay body, firing temperature and glaze notes.",
+      "Adding from the detail and grid, incrementing, decrementing, removing and clearing updated the item badge and subtotal. The mixed bag persisted across reload at three units and $302; the cleared bag persisted empty.",
+      "Studio and care dialogs opened on both layouts.",
+      "Saved preview.png and cover.webp at 1280x720."
+    ]
+  },
+  "limitations": [
+    "This is an offline storefront, not a checkout or inventory service. The bag is local to the current browser and origin, with in-memory fallback if storage is blocked.",
+    "The vessels are procedural illustrations, not photographic reproductions. Font metrics and texture resampling may vary by platform.",
+    "Automated verification used Chromium at two viewport sizes, not physical devices or other browser engines."
+  ]
+}

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" stroke-linejoin="round">
+<title>A disciplined column grid</title>
+<rect x="0" y="0" width="1280" height="720" fill="#F7F5EE" stroke="none" stroke-width="1"/>
+<rect x="48" y="118" width="0.9" height="552" fill="#C6C6C1" stroke="none" stroke-width="1"/>
+<rect x="232" y="118" width="0.9" height="552" fill="#C6C6C1" stroke="none" stroke-width="1"/>
+<text x="53" y="148" font-family="Arial, Arial, sans-serif" font-weight="400" font-size="18" font-style="normal" text-anchor="start" fill="#191B1A" data-width="60">01</text>
+<rect x="248" y="118" width="0.9" height="552" fill="#C6C6C1" stroke="none" stroke-width="1"/>
+<rect x="432" y="118" width="0.9" height="552" fill="#C6C6C1" stroke="none" stroke-width="1"/>
+<text x="253" y="148" font-family="Arial, Arial, sans-serif" font-weight="400" font-size="18" font-style="normal" text-anchor="start" fill="#191B1A" data-width="60">02</text>
+<rect x="448" y="118" width="0.9" height="552" fill="#C6C6C1" stroke="none" stroke-width="1"/>
+<rect x="632" y="118" width="0.9" height="552" fill="#C6C6C1" stroke="none" stroke-width="1"/>
+<text x="453" y="148" font-family="Arial, Arial, sans-serif" font-weight="400" font-size="18" font-style="normal" text-anchor="start" fill="#191B1A" data-width="60">03</text>
+<rect x="648" y="118" width="0.9" height="552" fill="#C6C6C1" stroke="none" stroke-width="1"/>
+<rect x="832" y="118" width="0.9" height="552" fill="#C6C6C1" stroke="none" stroke-width="1"/>
+<text x="653" y="148" font-family="Arial, Arial, sans-serif" font-weight="400" font-size="18" font-style="normal" text-anchor="start" fill="#191B1A" data-width="60">04</text>
+<rect x="848" y="118" width="0.9" height="552" fill="#C6C6C1" stroke="none" stroke-width="1"/>
+<rect x="1032" y="118" width="0.9" height="552" fill="#C6C6C1" stroke="none" stroke-width="1"/>
+<text x="853" y="148" font-family="Arial, Arial, sans-serif" font-weight="400" font-size="18" font-style="normal" text-anchor="start" fill="#191B1A" data-width="60">05</text>
+<rect x="1048" y="118" width="0.9" height="552" fill="#C6C6C1" stroke="none" stroke-width="1"/>
+<rect x="1232" y="118" width="0.9" height="552" fill="#C6C6C1" stroke="none" stroke-width="1"/>
+<text x="1053" y="148" font-family="Arial, Arial, sans-serif" font-weight="400" font-size="18" font-style="normal" text-anchor="start" fill="#191B1A" data-width="60">06</text>
+<rect x="48" y="117" width="1184" height="1.25" fill="#191B1A" stroke="none" stroke-width="1"/>
+<rect x="48" y="411" width="1184" height="1.25" fill="#191B1A" stroke="none" stroke-width="1"/>
+<path d="M48 174 L632 174 L832 374 L248 374 Z" fill="#1045AC" stroke="none" stroke-width="1"/>
+<path d="M48 189 L233 374 L48 374 Z" fill="#ED4628" stroke="none" stroke-width="1"/>
+<text x="48" y="53" font-family="Arial, Arial, sans-serif" font-weight="700" font-size="22" font-style="normal" text-anchor="start" fill="#191B1A" data-width="270">GRID WITHOUT FEAR</text>
+<text x="48" y="81" font-family="Arial, Arial, sans-serif" font-weight="400" font-size="21" font-style="normal" text-anchor="start" fill="#191B1A" data-width="285">Swiss poster typography</text>
+<text x="1232" y="53" font-family="Arial, Arial, sans-serif" font-weight="700" font-size="22" font-style="normal" text-anchor="end" fill="#191B1A" data-width="125">02 / 03</text>
+<text x="848" y="216" font-family="Arial, Arial, sans-serif" font-weight="700" font-size="32" font-style="normal" text-anchor="start" fill="#191B1A" data-width="390">Column grid</text>
+<text x="848" y="264" font-family="Arial, Arial, sans-serif" font-weight="400" font-size="24" font-style="normal" text-anchor="start" fill="#191B1A" data-width="390">Let the image span four</text>
+<text x="848" y="295" font-family="Arial, Arial, sans-serif" font-weight="400" font-size="24" font-style="normal" text-anchor="start" fill="#191B1A" data-width="390">columns and the text take two.</text>
+<text x="848" y="326" font-family="Arial, Arial, sans-serif" font-weight="400" font-size="24" font-style="normal" text-anchor="start" fill="#191B1A" data-width="390">Keep the gutters equal.</text>
+<text x="39" y="625" font-family="Arial, Arial, sans-serif" font-weight="700" font-size="194" font-style="normal" text-anchor="start" fill="#191B1A" data-width="1210">Six columns.</text>
+</svg>

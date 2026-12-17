@@ -1,0 +1,99 @@
+*{box-sizing:border-box}
+:root{--cream:#f6ebd2;--accent:#f5a573;--navy:#111c25;--silver:linear-gradient(90deg,#686561,#eae6e0 17%,#fff 27%,#b6b3ab 43%,#79756c 77%,#cac5bd 92%,#6b6960)}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 43% 35%,#f5b66a22,#1a080096 100%),var(--grain,#66391f);color:var(--cream);font:14px Arial,sans-serif}
+button{border:0;background:none;color:inherit;padding:0;cursor:pointer;font:inherit;display:grid;place-items:center}
+button:hover{color:var(--accent)}
+button svg{width:21px;height:21px;fill:currentColor}
+header,main,footer{display:flex;align-items:center;justify-content:space-between}
+header{margin:0 4%;height:11vh;min-height:68px;border-bottom:1px solid #f6ebd23b}
+h1{font:normal clamp(25px,2.65vw,48px) Georgia;letter-spacing:-.055em;display:flex;gap:.43em;align-items:center}
+h1 i{display:block;width:1.06em;height:1.06em;border-radius:50%;background:repeating-radial-gradient(transparent 0 2px,var(--cream) 3px 4px);border:2px solid}
+#saved,#like,#load,.caption button{height:38px;border-radius:30px;background:#1c100a75;border:1px solid #fff4d964}
+#like svg,#saved svg{fill:none;stroke:currentColor;stroke-width:1.8;width:17px}
+#saved,#load{display:flex;gap:10px;padding:0 17px;font-size:13px}
+#count{opacity:.72}
+#saved.active,#like.active{color:var(--accent)}
+#saved.active svg,#like.active svg{fill:currentColor}
+main{flex:1;gap:3.1%;padding:2vh 4%;min-height:38vw}
+main section{position:relative;flex-shrink:0}
+#browser{width:20%}
+#jacket{width:32%}
+#deck{width:41.8%;aspect-ratio:1.176;container-type:inline-size;
+background:repeating-linear-gradient(#fff2 0px,transparent 1px,#21170709 2px),linear-gradient(121deg,#ddd7cb,#f0ece4 25%,#c1bdb3 59%,#ded9d1 80%,#a8a397);
+box-shadow:0 2px 1px #ffffffce inset,1px -3px 3px #5a534a inset,0 5px #66625e,0 12px #24211f,0 15px 3px #1d100d,3px 26px 27px #130901a8;border-radius:2%}
+.bolt{position:absolute;top:3%;left:2.5%;width:1.4%;aspect-ratio:1;border-radius:50%;background:linear-gradient(45deg,#a79d91 43%,#383632 44% 56%,#efece4 57%);box-shadow:0 0 1px 1px #1118}
+.bolt+.bolt{left:96%}
+#brand{position:absolute;top:4.8%;left:6%;font:bold italic 3cqw Georgia;color:#302f2b}
+#brand span{font:normal 1.5cqw Arial;letter-spacing:.11em}
+#platter,#disc,#label,#pin,#base,#lamp{position:absolute;border-radius:50%;aspect-ratio:1}
+#platter{left:5%;width:73%;top:6.2%;background:repeating-conic-gradient(#181717 0deg 1deg,#f6f1e6 1.1deg 1.7deg);box-shadow:0 0 0 2px #25241f,0 0 0 4px #a0998e,0 5px 0 5px #393632,1px 11px 10px 6px #17120f75}
+#platter:before{content:'';position:absolute;inset:1.5%;background:repeating-radial-gradient(#282725 0 4px,#171716 5px 8px);border-radius:50%}
+#disc{inset:2.5%;background:
+conic-gradient(from 29deg,#0000,#f9e3c744 20deg,#bad3ee15 27deg,#fff1 37deg,#0000 53deg,#0005 132deg,#fff2 177deg,#e1cba343 198deg,#fff1 204deg,#0000 243deg,#0004 326deg,transparent),
+radial-gradient(circle,#080808 23%,transparent 24% 37%,#050505 38%,transparent 39% 51%,#050505 52%,transparent 53% 67%,#080808 68%),
+repeating-radial-gradient(#111216 0px,#111116 1px,#343337 1.6px,#121318 2.3px);
+box-shadow:0 2px 3px 1px #000,0 1px 1px #fff7 inset;z-index:1}
+#label{inset:33%;background:var(--label,#c34425);border:1px solid #0006;box-shadow:inset 0 0 0 3px #0002;text-align:center;color:#ffeed1;font:bold 4.5cqw Georgia;display:flex;flex-direction:column;align-items:center;justify-content:space-around}
+#label span{font:bold 1.4cqw Arial;letter-spacing:.06em;text-transform:uppercase;max-width:78%}
+#pin{inset:48.6%;background:var(--silver);z-index:2;box-shadow:1px 2px 3px #000b}
+#base{width:14%;top:13%;left:79.5%;background:radial-gradient(#222 34%,#aaa 36%,#282824 49%,#191815 52%,#525149 65%,#d4cbbc 66%);box-shadow:1px 4px 5px #0007}
+#arm{position:absolute;top:7.26%;left:76.5%;width:20%;height:73.5%;transform-origin:50% 20%;z-index:4;touch-action:none;cursor:grab;filter:drop-shadow(2px 6px 3px #0008);transition:transform .68s}
+#arm svg{width:100%;height:100%}
+#slider{position:absolute;left:93%;top:48%;width:1%;height:40%;background:#373634;border-radius:1vw;box-shadow:1px 1px 2px white}
+#slider:before{content:'';position:absolute;left:-200%;width:500%;height:11%;top:43%;background:linear-gradient(#292823 45%,#e1dace 45% 51%,#413e39 51%);box-shadow:1px 3px 3px #0006}
+#lamp{width:3%;left:82.5%;bottom:10%;background:#fffbd4;box-shadow:0 0 5px #fff,0 0 12px 6px #ff9800,0 0 21px 7px #fa7829}
+#transport{position:absolute;bottom:4%;left:4%;height:9%;width:16%;background:linear-gradient(#ece7de,#bbb5aa);box-shadow:0 0 0 2px #4a443d,0 3px 4px 1px #2228;border-radius:6%;font:bold 1.3cqw Arial;color:#333}
+#transport:before{content:'';background:#b33c17;width:29%;height:28%}
+.playing #transport:before{background:#ffba49;box-shadow:0 0 8px #ff5900}
+#sleeve,#cover{width:100%;aspect-ratio:1;display:block}
+#sleeve{position:relative;transform:rotate(-3deg);box-shadow:0 3px #d5ba98,0 7px 4px #1e0a00a3,3px 21px 27px #1d0c01ae;transition:transform .24s}
+#sleeve:after,#backs button:after{content:'';position:absolute;inset:0;background:linear-gradient(93deg,#0002,#fff3 1%,transparent 2%,#fff1,transparent 86%,#0001);box-shadow:inset 0 0 3px #fff9}
+#sleeve:hover{transform:rotate(-1deg) translateY(-4px)}
+.caption{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:clamp(23px,2.7vw,50px);font-size:13px;font-variant-numeric:tabular-nums}
+.caption button{width:38px;font-size:20px}
+#load{width:auto;font-size:13px}
+#crate{position:relative;aspect-ratio:.68;transform:rotate(2deg)}
+#backs{position:absolute;inset:0}
+#backs button{position:absolute;width:92%;aspect-ratio:1;left:4%;background-size:cover;box-shadow:0 -1px 1px #f4dbb0,0 -6px 11px #23150898;transition:translate .2s}
+#backs button:hover{translate:0 -8px}
+.wood{position:absolute;width:100%;height:31%;bottom:0;background:linear-gradient(#f9bf8044,#29130030),var(--grain);border-top:.55vw solid #b77c46;box-shadow:inset 0 2px #512614,0 5px 0 #4e2817,0 16px 25px #1d0b00;display:grid;place-items:center}
+.wood:before,.wood:after{content:'';position:absolute;left:4%;top:14%;width:2.4%;aspect-ratio:1;border-radius:50%;background:#d7ac69;box-shadow:0 1px 2px #251107,0 4vw #ac8555}
+.wood:after{left:94%}
+.wood span{font:bold 1.25vw Georgia;letter-spacing:.17em;padding:3% 10%;background:#eedbb0;color:#39261a;border:.36vw solid #ac864e;box-shadow:0 2px 3px #22160a}
+footer{background:var(--navy);min-height:max(21vh,136px);padding:20px 4%;gap:3%;box-shadow:0 -6px 23px #1008054a}
+#info{width:21%}
+small{font-size:11px;letter-spacing:.15em;color:var(--accent)}
+h2{font:normal clamp(20px,2.2vw,38px) Georgia;letter-spacing:-.04em;margin:6px 0}
+#artist{color:#c9c5b9}
+#tracks{width:27%;border-left:1px solid #fff2;padding-left:2%}
+#tracks button{display:flex;gap:12px;width:100%;padding:8px 0;text-align:left;font-size:13px}
+#tracks button span{opacity:.65;font:11px monospace}
+#tracks button span:last-child{margin-left:auto}
+#tracks button.active{color:var(--accent)}
+#player{width:30%}
+.controls,.scrub,#sound{display:flex;justify-content:center;align-items:center;gap:18px}
+#next{transform:rotate(180deg)}
+#play{width:49px;height:49px;background:var(--cream);color:var(--navy);border-radius:50%}
+#play:hover{background:var(--accent)}
+.scrub{font-size:11px;font-variant-numeric:tabular-nums;margin-top:19px;gap:10px}
+input{appearance:none;background:linear-gradient(90deg,var(--accent) var(--fill),#fff4 var(--fill));height:4px;border-radius:3px;flex:1;width:0;cursor:pointer;touch-action:none}
+input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:var(--cream)}
+#sound{width:13%;gap:9px}
+@media(max-width:850px){
+ footer{flex-wrap:wrap;row-gap:12px}
+ #player{order:-2;width:66%}#sound{order:-1;width:25%}
+ #info{width:37%}#tracks{width:60%}
+ .caption{gap:5px}
+}
+@media(max-width:650px){
+ main{flex-wrap:wrap;justify-content:center;gap:22px 7%;padding:23px 4% 28px}
+ #browser{width:34%}#jacket{width:54%}#deck{width:min(84%,350px)}
+ .wood span{font-size:11px}
+ #load{padding:0 10px;font-size:12px}
+ .caption{font-size:11px;margin-top:18px}
+ .caption button{width:33px;height:33px}
+ #saved{padding:0 10px;font-size:11px;gap:5px}
+ #tracks button{font-size:12px;gap:6px}
+ #artist{font-size:12px}
+ footer{padding:14px 4%}
+}

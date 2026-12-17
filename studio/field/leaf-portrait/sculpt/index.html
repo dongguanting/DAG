@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portrait study</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<canvas aria-label="Sculpture, drag to turn and scroll to zoom" tabindex="0"></canvas>
+<header>
+<small>FIGURE STUDIES　 /　 <b id="edition"></b></small>
+<h1></h1>
+<select id="part" aria-label="Inspect part"><option value="all">Complete piece</option></select>
+</header>
+<aside>
+<button id="clay" aria-pressed="false">Clay</button>
+<button id="reset">Reset</button>
+<button id="export">OBJ ↓</button>
+</aside>
+<nav aria-label="Angle">
+<button data-angle="0">Front</button><button data-angle="45">¾</button><button data-angle="90">Side</button><button data-angle="180">Back</button>
+</nav>
+<footer>Drag to turn　·　Scroll to zoom</footer>
+<script>if(new URLSearchParams(location.search).get('render')==='1')document.body.className='clean'</script>
+<script src="../../vendor/three.min.js"></script>
+<script src="studio.js?v=1216-contour"></script>
+<script src="model.js?v=1216-contour"></script>
+</body>
+</html>

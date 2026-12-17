@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Sheet Becomes a Paper Boat</title>
+<style>
+*{box-sizing:border-box}body{background:#132325;color:#e6f8f7;margin:0;min-height:100vh;display:grid;place-items:center;font:15px system-ui}main{width:min(100%,1350px)}canvas{display:block;width:100%}footer,label{display:flex;align-items:center;gap:12px}footer{padding:16px;flex-wrap:wrap}button{border:0;background:#ceebe4;color:#183735;padding:9px 18px;border-radius:20px;font:inherit;cursor:pointer}label:first-of-type,input[type=range]{flex:1}output{font-variant-numeric:tabular-nums}input{accent-color:#65d2c2}body.render{display:block;background:black}.render main{width:100%;max-width:none}.render footer{display:none}
+</style>
+<main><div id="scene"></div><footer><button id="play">Play</button><button id="pause">Pause</button><button id="reset">Reset</button><label>Time <input id="time" type="range" min="0" max="5" step=".001"></label><output>0.00 / 5.00 s</output><label><input type="checkbox" id="slow">Slow fold</label></footer></main>
+<script src="../../vendor/three.min.js"></script><script src="scene.js"></script></html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Low Tide · Three Ink Press</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header>
+  <div class="brand"><i aria-hidden="true"></i>Three Ink Press</div>
+  <span class="mast mono">Risograph Studio</span>
+  <span class="paper">Natural cotton <span> / </span> 250 × 300 mm</span>
+</header>
+<main>
+  <section class="caption">
+    <span class="mono">Coastal Studies &nbsp; / &nbsp; 01</span>
+    <h1>Low Tide</h1>
+    <p>Three-colour risograph</p>
+  </section>
+  <figure>
+    <canvas id="print" width="1500" height="1800" tabindex="0" aria-label="Low Tide proof. Drag or use arrow keys to move the selected ink plate."></canvas>
+  </figure>
+  <aside aria-label="Plate controls">
+    <h2>Ink plates</h2>
+    <div class="swatches">
+      <button data-layer="0" aria-pressed="true"><i>01</i>Vermilion</button>
+      <button data-layer="1" aria-pressed="false"><i>02</i>Ochre</button>
+      <button data-layer="2" aria-pressed="false"><i>03</i>Cobalt</button>
+    </div>
+    <button id="toggle" role="switch" aria-checked="true">Plate visible <i></i></button>
+    <div class="moves">
+      <h2>Registration</h2>
+      <div id="settings"></div>
+    </div>
+    <footer>
+      <button id="reset"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v5h5 M3 8a7.1 7.1 0 1 1 .6 5.5"/></svg>Reset</button>
+      <button id="export"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10 M6 8l4 4 4-4 M3 12v5h14v-5"/></svg>Export PNG</button>
+    </footer>
+  </aside>
+  <div class="hint"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v18M1 10h18 M7 4l3-3 3 3M7 16l3 3 3-3M4 7l-3 3 3 3M16 7l3 3-3 3"/></svg>Drag print to move selected ink</div>
+</main>
+<script src="print.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

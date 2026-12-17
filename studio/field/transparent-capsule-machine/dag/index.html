@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transparent Capsule Machine</title>
+<style>
+body{margin:0;background:#faf9f6;font:14px system-ui}
+#scene{position:absolute;inset:0;touch-action:none;cursor:grab;outline-offset:-4px}
+#scene:active{cursor:grabbing}
+nav{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:5px;white-space:nowrap}
+button{font:inherit;font-weight:550;padding:9px clamp(5px,1.6vw,20px);border:1px solid #13494733;border-radius:25px;color:#134947;background:white;cursor:pointer}
+button:first-child{background:#006e70;color:white}button:disabled{opacity:.5}button:hover{filter:brightness(.9)}
+</style>
+<div id="scene" tabindex="0" aria-label="Capsule machine. Drag or use arrow keys to orbit. Press Enter to turn the crank."></div>
+<nav><button>Turn crank</button><button>Reset camera</button><button>Reset machine</button></nav>
+<script src="../../vendor/three.min.js"></script>
+<script src="machine.js"></script>
+</html>

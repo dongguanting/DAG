@@ -1,0 +1,21 @@
+{
+  "received_instructions": {
+    "brief": "A vertical exhibition print titled COUNTERCURRENT. Two koi, vermilion and ivory, turn in opposing arcs inside a powerful whirlpool. Intricate individual scales, streaming fins, curling foam and a bold use of negative space. Only the title and 08 AUG.",
+    "target": "Code-drawn poster. Independently change the vermilion fish color and title. Download a clean 1792 x 2304 PNG.",
+    "scope": "Original English text-only baseline from the supplied koi brief. Standalone offline HTML with code-only artwork and responsive controls. No reference assets, remote calls or dependencies in the artwork. Inspect and refine; save an art-only 896x1152 PNG and a WebP at quality 89. Test with local Playwright and preserve the preview on reruns."
+  },
+  "iterations": [
+    "Built two arcing spines, staggered scale fields, ruled fin surfaces, a spiral of indigo cuts and a paper-grain finish.",
+    "The first proof showed hard seams at the tails and uniform repeating foam. Extended the flukes into each body, varied the fin rays and redistributed the crests.",
+    "Separated overlapping fins and tails, carved fine lines inside the foam and cached the whirlpool so title edits do not repaint the illustration."
+  ],
+  "tests": [
+    "python3 -B checks.py: offline Chromium, 1000x600 iframe and 390x844 mobile viewport. Canvas and inputs fit both.",
+    "Downloaded three 1792x2304 PNGs via the button. Color and title edits changed separate pixel regions and preserved the independent input values.",
+    "Only an explicit --publish regenerates preview.png and cover.webp from the baseline download."
+  ],
+  "limitations": [
+    "Typography uses installed system fonts and can vary outside the tested Chromium environment.",
+    "The color control affects the vermilion koi only. The other koi's red crown, the date and the gold detailing use fixed inks."
+  ]
+}

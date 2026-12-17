@@ -1,0 +1,46 @@
+{
+  "task": "ridge",
+  "title": "Alpine Atlas",
+  "entry": "index.html",
+  "reference": "h3/ridge/02.png",
+  "visual_decomposition": {
+    "composition": "The reference layers a diagonally cut ivory sheet over an ochre survey print and sharply carved alpine silhouettes. The desktop hero uses the cut edge to separate the route title and statistics from the mountain. The chart and note share a baseline below a hairline rule. On phones the plate moves below the title, with a shallow diagonal cut and a stacked chart and note.",
+    "palette": "Warm paper #f7f2e5, slate teal #153c40, rust #b44622 and an ochre contour field. A sun disc extends the reference's orange ink into the new composition. White keylines separate the rust trail from the dark rocks.",
+    "materials": "paper() produces a repeatable flecked grain tile. printPlate() creates a 2000 by 880 two-tone engraving from hand-drawn rock planes, spatial distortion and thresholded directional noise, with a paler ink for the distant cirques. No screenshot or imported artwork is used.",
+    "typography_and_relations": "System serif roman and italic display type carries the two-line title. Compact tracked labels and sans-serif readouts distinguish measurements. The logo repeats the mountain and disc. The map, chart and waypoint label use the same rust accent for the current position."
+  },
+  "unspecified_by_still": [
+    "The still does not define route data, units, navigation behavior, waypoints, a responsive layout or the information hierarchy of a working guide.",
+    "The route index and previous/next controls select one of four routes. Each starts at the third of five waypoints and retains the selected units.",
+    "The profile follows hover, click and touch, snapping within eight CSS pixels of a waypoint. Arrow keys step between waypoints and Home/End select the endpoints. Map pins and the route stroke also change the selection. Between pins, the note belongs to the nearest named waypoint."
+  ],
+  "cartography_and_math": {
+    "contours": "Warp x and y by several sinusoidal terms and seeded noise. A scalar field combines oblique sinusoids and a linear drift. Color the narrow band around each integer level in terracotta, emphasizing every fifth level. The contour field is a graphic device, not a surveyed digital elevation model.",
+    "map_linkage": "Each pair of map anchors defines an SVG polyline leg. Its accumulated SVG arc length is stored independently of the corresponding horizontal trail distance. Fractional distance within a leg maps linearly to SVG arc length; a click on the stroke searches 301 positions and inverts that mapping.",
+    "profile": "Each route has an evenly spaced series of control heights in metres. Each interval is subdivided into 16 samples using linear interpolation plus a small sinusoidal variation that vanishes at the endpoints. Elevation gain sums positive sample differences and high point is the sample maximum. The chart interpolates linearly between adjacent samples.",
+    "grade": "100 times the change in height divided by horizontal distance in metres over a centered 200 m window, clipped at the trail ends. Distance and elevation follow the exact selected fraction before display rounding.",
+    "units": "Retain source values in km and metres. Divide by 1.609344 for miles and 0.3048 for feet, then round only for display. Route distance and chart tick distances use one decimal, inspected distance two decimals, and vertical measurements whole units. Grade and time are invariant."
+  },
+  "revisions": [
+    "The first passing build, its tests and its desktop cover are preserved in revision-1.zip.",
+    "After inspecting the cover, increased distant ridge detail and contour variation, opened up the title spacing, restored visible chart hatching, reduced profile jitter, and separated overlapping map targets. Tightened the mobile layout to bring the wayfinding note higher.",
+    "An intermediate capture missed the canvas despite passing DOM checks. Switched the read-intensive drawing context to a CPU-friendly mode, waited for two browser frames before capture and added Pillow assertions for both ink colors. Inspected the regenerated cover and confirmed the full print is visible."
+  ],
+  "verification": {
+    "command": "python3 -B checks.py",
+    "browser": "Playwright Chromium, offline, device scale factor 1",
+    "passed_viewports": ["1280x720 desktop", "390x844 touch mobile"],
+    "passed": [
+      "Zero page or console errors, HTTP(S) requests and horizontal overflow at the tested states.",
+      "Four distinct elevation paths and ascent totals, route index, cycling and unit persistence.",
+      "All 20 map pins, chart waypoint and continuous sample selection, updated distance, elevation, grade, name and note, and keyboard navigation.",
+      "Metric and imperial readouts, axis ticks, index units, conversion tolerances, unchanged grades and round trips.",
+      "Both ink colors present in the composited illustration on each viewport; preview.png and cover.webp are 1280 by 720."
+    ]
+  },
+  "limitations": [
+    "The routes, distances, elevations, timings and wayfinding notes are illustrative examples, not verified itineraries. Do not use this graphic for navigation, terrain assessment or safety decisions.",
+    "The engraving is a stylized perspective view rather than a georeferenced map. Its isolines do not encode the profile heights.",
+    "Testing used emulated mobile and desktop Chromium only. Local serif fonts can differ across platforms."
+  ]
+}

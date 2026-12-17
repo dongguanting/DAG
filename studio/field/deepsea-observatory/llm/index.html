@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deep-Sea Observatory</title>
+  <script>if (new URLSearchParams(location.search).has('render')) document.documentElement.classList.add('render');</script>
+  <style>
+    :root { color-scheme: dark; font: 15px/1.5 system-ui, sans-serif; color: #e5efe9; background: #081517; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1490px; min-height: 100svh; margin: auto; padding: clamp(20px, 5vw, 72px); display: grid; align-content: center; }
+    header { margin-bottom: 24px; }
+    h1 { font: 400 clamp(2.55rem, 5.8vw, 5.7rem)/.95 Georgia, serif; letter-spacing: -.055em; margin: 0; }
+    .workbench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(215px, 245px); border: 1px solid #2a4545; }
+    #scene { width: 100%; min-width: 0; aspect-ratio: 1280 / 736; min-height: 265px; background: #092328; position: relative; touch-action: none; cursor: grab; outline-offset: -3px; }
+    #scene:active { cursor: grabbing; }
+    canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+    aside { padding: 22px; display: flex; flex-direction: column; gap: 24px; border-left: 1px solid #2a4545; background: #0e2123; }
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    legend { font: 700 .72rem/1.4 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #a4c7bd; margin-bottom: 10px; }
+    .choices { display: grid; gap: 7px; }
+    button { font: inherit; color: inherit; text-align: left; background: #132a2c; border: 1px solid #2b4848; padding: 9px 11px; cursor: pointer; border-radius: 3px; }
+    button:hover { background: #1a3638; }
+    button[aria-pressed="true"] { background: #1f3939; border-color: #8bbeb0; color: #f6fff9; }
+    :focus-visible { outline: 2px solid #bceadd; }
+    .swatch { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--swatch); }
+    #reset { margin-top: auto; }
+    .hint { padding-top: 12px; margin: 0; color: #a4c7bd; font-size: .83rem; }
+    .render main { display: block; max-width: none; padding: 0; }
+    .render header, .render aside, .render .hint { display: none; }
+    .render .workbench { display: block; border: 0; }
+    .render #scene { width: 100vw; height: 100vh; min-height: 0; aspect-ratio: auto; }
+    @media (max-width: 710px) { .workbench { grid-template-columns: minmax(0, 1fr); } aside { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px; border-left: 0; border-top: 1px solid #2a4545; } #reset { grid-column: 1 / -1; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>Deep-Sea Observatory</h1></header>
+    <div class="workbench">
+      <div id="scene" tabindex="0" role="region" aria-label="Interactive observatory, use arrow keys to orbit" aria-describedby="hint"></div>
+      <aside aria-label="View controls">
+        <fieldset>
+          <legend>Cabin view</legend>
+          <div class="choices">
+            <button id="exterior" aria-pressed="true">Exterior</button>
+            <button id="cutaway" aria-pressed="false">Cutaway</button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Cabin light</legend>
+          <div class="choices">
+            <button id="amber" aria-pressed="true"><span class="swatch" style="--swatch:#ffb25a"></span>Warm amber</button>
+            <button id="ice" aria-pressed="false"><span class="swatch" style="--swatch:#83d6ff"></span>Ice blue</button>
+          </div>
+        </fieldset>
+        <button id="reset">Reset camera</button>
+      </aside>
+    </div>
+    <p id="hint" class="hint">Drag or use the arrow keys to orbit. Scroll to zoom.</p>
+  </main>
+  <script src="../../vendor/three.min.js"></script>
+  <script src="scene.js"></script>
+</body>
+</html>

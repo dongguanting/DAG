@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zero Gravity Breakfast</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191b16;color:#f8f3df;font:15px system-ui;display:grid;place-items:center;min-height:100vh}
+main{width:min(94vw,1280px,calc((100vh - 150px)*16/9))}
+canvas{display:block;width:100%;height:auto}
+h1{font:normal 28px Georgia;margin:0 0 17px}
+section,label{display:flex;align-items:center;gap:14px;flex-wrap:wrap}section{padding:16px 0}
+input{accent-color:#edac55}#time{flex:1;min-width:80px}output{font-variant-numeric:tabular-nums}
+button{font:inherit;padding:8px 17px;background:#34382b;color:inherit;border:0;border-radius:6px;cursor:pointer}#play{background:#efba74;color:#221907;width:85px}
+.clean main{width:100vw}.clean section,.clean h1{display:none}.clean{display:block}
+</style>
+<body><main><h1>Zero Gravity Breakfast</h1><canvas width="1280" height="720"></canvas>
+<section><button id="play">Play</button><button id="reset">Reset</button><input id="time" aria-label="Time in seconds" type="range" min="0" max="5" value="0" step="0.001"><output>0.00 / 5.00</output><label><input type="checkbox" id="delay">Orange landing +0.5 s</label></section></main>
+<script>if(location.search.includes('render=1')) document.body.className='clean'</script>
+<script src="../../vendor/three.min.js"></script><script src="film.js"></script>
+</body></html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Pelagia · Deep-Sea Observatory</title>
+<style>
+body{margin:0;background:#03141f;color:#e0f6f6;font:13px system-ui}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#scene{position:fixed;inset:0;outline-offset:-3px}
+header,nav,aside{position:fixed;left:3vw;right:3vw;display:flex;align-items:center;gap:10px}
+header{top:4vh;pointer-events:none;text-shadow:0 1px 6px #001321}
+strong{letter-spacing:.24em;font-size:16px;font-weight:500}
+small,aside{font:11px ui-monospace,monospace;letter-spacing:.13em;color:#badbe1}
+small{margin-left:auto}
+nav{bottom:4vh;justify-content:center;flex-wrap:wrap;pointer-events:none;gap:6px}
+aside{bottom:calc(4vh + 59px);justify-content:center;text-shadow:0 1px 3px #001}
+div{padding:3px;border:1px solid #92cac744;border-radius:24px;background:#041823d9;backdrop-filter:blur(16px);pointer-events:auto}
+button{background:transparent;color:inherit;border:0;border-radius:18px;padding:8px 12px;font:inherit;cursor:pointer}
+button:hover{background:#184855}
+button[aria-pressed=true]{background:#c6e8e5;color:#063340}
+i{display:inline-block;width:7px;height:7px;background:#ffc077;border-radius:50%;margin-right:6px}
+b{display:block;margin-top:4px;font:10px monospace;letter-spacing:.15em;color:#bce4e6}
+[hidden]{display:none}
+@media(max-width:820px){nav{max-width:420px;margin:auto;bottom:12px;gap:4px}button{padding:7px 8px;font-size:12px}aside{bottom:102px;font-size:9px}header{top:16px}small{font-size:9px}b{font-size:8px}}
+@media(max-width:450px){nav{max-width:270px}aside{bottom:138px}}
+@media(max-height:500px){aside,header{display:none}nav{bottom:4px}}
+</style>
+<main id=scene tabindex=0 aria-label="Observatory. Drag or use arrows to orbit. Scroll to zoom."></main>
+<header><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="18"/><path d="M2 20Q11 8 20 20T38 20M3 25Q11 13 20 25T37 25M20 2V38"/></svg><section><strong>PELAGIA</strong><b>DEEP-SEA OBSERVATORY</b></section><small>STN 07 &nbsp; / &nbsp; −186 M</small></header>
+<aside>DRAG TO ORBIT · SCROLL TO ZOOM</aside>
+<nav><div><button>Exterior</button><button>Cutaway</button><button>Interior</button></div><div><button><i></i>Warm amber</button><button><i style="background:#89e4ff"></i>Ice blue</button></div><div><button>Reset camera</button><button>Pause motion</button></div></nav>
+<script src="../../vendor/three.min.js"></script><script src="model.js"></script></html>

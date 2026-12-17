@@ -1,0 +1,25 @@
+{
+  "id": "kiln",
+  "title": "Kiln Objects",
+  "model": "GPT-6.3 Astra",
+  "mode": "text only",
+  "llm_brief": "From the task text alone, implement an original polished, functional artifact in English, with no generated reference or remote dependency. Execute, inspect and refine it. Meet the delivery contract. Save the source.",
+  "prompt": "A refined ceramics storefront with sculptural clay vessels, generous whitespace and serif typography. Select glaze colors and add vessels to a functional local shopping bag.",
+  "target": "Responsive HTML. Verify glazing, quantity and bag total.",
+  "source": "index.html",
+  "art": "A custom JavaScript canvas renderer revolves three curved vessel profiles, projects a fluted surface with a depth buffer, and shades four glazes with seeded speckle, reflected light and painted studio shadows. No reference images, web fonts, network assets or paid services.",
+  "revision": {
+    "first": "revision-1.html",
+    "inspection": "Initial desktop and phone renders showed indistinct heavy shadows and coarse grain. Portrait tablet crops could cut into the widest bowl. The mobile purchase button was close to the viewport edge.",
+    "changes": "Redrew shadows from tapered leaves, softened plaster and glaze texture, constrained gallery aspect ratios, eased title spacing and brought the phone purchase controls higher."
+  },
+  "evidence": {
+    "command": "python3 checks.py",
+    "runtime": "Python Playwright, offline Chromium 148.0.7778.96",
+    "passed": ["1100x619 iframe", "390x844 touch-enabled viewport", "1280x736 desktop"],
+    "assertions": "Changed glaze and sampled the rendered vessel; two $148 vases total $296; decrement, merge repeat variants, keep different glazes separate, add $112 bottle for $556, remove it to recover $444. Tested gallery and collection navigation, dimensions, local bag reload and clearing on standalone pages. No horizontal overflow, HTTP requests or page errors.",
+    "screenshots": ["verified-1100.png", "verified-390.png", "verified-1280.png"],
+    "before": ["first-1100.png", "first-390.png", "first-1280.png", "first-rust.png", "first-bottle.png", "first-bowl.png"]
+  },
+  "limitations": ["Shopping bag only: no orders, taxes, shipping calculations, inventory or payment processing.", "Persistence depends on localStorage availability; blocked storage falls back to current page memory.", "Procedural product illustrations, not photography. Browser checks used Chromium, not physical mobile devices."]
+}

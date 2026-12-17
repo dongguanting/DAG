@@ -1,0 +1,31 @@
+{
+  "protocol": "DAG-14 / pilot 01",
+  "task": "loop",
+  "title": "Loop Festival",
+  "generator": "GPT-6.3 Astra",
+  "llm_brief": "From the task text alone, implement an original polished, functional artifact in English, with no generated reference or remote dependency. Execute, inspect and refine it. Meet the delivery contract. Save the source.",
+  "prompt": "A playful graphic music festival schedule with cut-paper shapes and high contrast typography. Browse two days of fictional acts and save a personal running order.",
+  "target": "Responsive HTML. Verify day filters and saved schedule.",
+  "size": "1280x736",
+  "source": "index.html",
+  "first_revision": "revision-01.html",
+  "approach": "The orange festival broadside uses hand-drawn SVG lettering, a dancing sun, a walking record, paper silhouettes and layered grain. Fourteen fictional sets span two days and three stages. Stars build a chronological two-day schedule, independent of the active filter.",
+  "refinements": [
+    "Recomposed the illustration to separate the title from the record and the musical notes from the dancers. Added a compact date and location strip on mobile and centered the artist badges.",
+    "Kept schedule access available while scrolling, clarified accessible save/remove actions, and made keyboard focus follow removals within the dialog."
+  ],
+  "evidence": {
+    "run": "python3 checks.py --capture",
+    "environment": "Python Playwright, headless Chromium 148, offline file URL",
+    "captures": ["desktop.png", "mobile.png", "saved-mobile.png"],
+    "checks": [
+      "Rendered 1280x736 and checked widths of 320, 390, 700, 768 and 1024 pixels plus an interactive 1100x619 iframe.",
+      "Switched days and applied stage filters by touch, saved sets out of time order, verified chronological grouping and persistence after reload, removed entries and dismissed the dialog with Escape.",
+      "Verified the empty state, keyboard toggle, and in-memory schedule with an explicit warning when browser storage is unavailable."
+    ]
+  },
+  "limitations": [
+    "All event details and performers are fictional. The schedule is local to the current browser and origin; storage policies for file URLs or sandboxed frames can prevent persistence.",
+    "No remote assets, references, account service or device synchronization. Other browser engines and physical touch devices were not tested."
+  ]
+}

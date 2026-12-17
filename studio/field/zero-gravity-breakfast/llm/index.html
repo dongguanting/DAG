@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zero-Gravity Breakfast</title>
+<style>
+body{margin:0;background:#202219;color:#faf3dc;font:16px system-ui}main{max-width:1280px;margin:auto}canvas{display:block;width:100%;height:auto}section{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:18px}input{accent-color:#e89242}button{background:#f5efd9;border:0;padding:8px 18px;border-radius:8px;font:inherit;cursor:pointer}#time{flex:1}output{font-variant-numeric:tabular-nums}body.clean section{display:none}
+</style>
+<main><canvas width="1280" height="720"></canvas>
+<section><button id="play">Play</button><button id="reset">Reset</button>
+<input id="time" type="range" aria-label="Time" min="0" max="5" step=".001" value="0">
+<output>0.00 / 5.00 s</output><label><input id="delay" type="checkbox"> Delay orange +0.50 s</label></section></main>
+<script src="../../vendor/three.min.js"></script><script src="breakfast.js"></script></html>

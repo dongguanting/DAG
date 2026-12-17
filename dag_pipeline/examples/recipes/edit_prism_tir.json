@@ -1,0 +1,14 @@
+{
+  "case_id": "prism",
+  "mode": "image",
+  "title": "SF10 Optical Prism Dispersion & Total Internal Reflection (0 deg -> -14 deg)",
+  "source_in_repo": "studio/ext/app/prism_dag.html",
+  "edit_instruction": "Rotate ONLY the central equilateral SF10 flint-glass prism (n_red = 1.588, n_blue = 1.655) 14 deg CCW. Re-solve the laser path via Snell's law & wavelength-dependent critical angle while keeping the laser housing, bolts, clamps, and M6 breadboard fixed.",
+  "minimal_code_diff": "angle = 0.0 -> angle = -14.0 (warm rays refract right; cyan-violet rays exceed critical angle and TIR out bottom face)",
+  "measured_results": {
+    "dag": "Bottom TIR beam = 709 px (B/R 2.12); bench drift = 0.00% raw (0.05% WebP)",
+    "llm_only": "Bottom TIR beam = 189 px (B/R 1.76); flat schematic",
+    "diffusion_only": "Bottom TIR beam = 0 px (completely misses total internal reflection)",
+    "gad": "Bottom TIR beam = 281 px (monochrome white, B/R 1.19); 22.78% bench drift"
+  }
+}

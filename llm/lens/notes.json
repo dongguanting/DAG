@@ -1,0 +1,37 @@
+{
+  "id": "lens",
+  "title": "Aperture No. 8",
+  "received_instructions": {
+    "brief": "An exploded CAD study of a vintage photographic prime lens, seen obliquely. Show the optical axis, knurled focus barrel, separate coated glass elements, nested spacers, eight iris blades, retaining rings, mount and tiny mounting screws. Dramatic studio reflections.",
+    "target": "Orbit and zoom a true 3D assembly of at least 20 individually named solid parts. Explode and reassemble continuously, isolate a selected part, adjust the aperture, export a grouped OBJ and editable parametric OpenSCAD source. Illustrative, not a calibrated optical instrument.",
+    "constraints": "Original English, text-only baseline using only the lens task in extension.json. No references, remote assets, services or external runtime dependencies. Write only to llm/lens. Start exploded, fit a 1000x600 iframe and mobile, inspect and refine. Save an actual 1280x736 clean preview, WebP at quality 89, rerunnable local Playwright tests that preserve the preview, and notes."
+  },
+  "implementation": "Self-contained WebGL 2 renderer with procedural surface finishes and canvas-generated inscription textures. Four coated elements, a chamfered eight-leaf diaphragm, two faceted grips, six threaded screw profiles and a drilled flange are modeled in millimetres. OBJ and OpenSCAD export the full assembly at the current slider settings. View rotation, highlighting and isolation do not alter exported coordinates.",
+  "iterations": [
+    "Inspected oblique projections at several viewing angles. Reduced bezel foreshortening and separated the iris group from the focus drum.",
+    "Replaced uniform highlights on flat end faces with angular brushed reflections. Balanced cyan, violet and warm highlights on the separate glass elements and added machining marks, enamel datums and chamfer highlights.",
+    "Added a grooved front sleeve to close the visible gap when assembled. Increased front group separation after the sleeve obscured the crown in the exploded render.",
+    "Inspected clean, assembled, iframe and portrait captures. Adjusted responsive framing, scaled the optical guide with explosion and refined glass spacing.",
+    "Corrected test locators to account for numbered inventory buttons; reran the final checks after capture."
+  ],
+  "art": {
+    "capture": "Chromium, local index.html?clean, 1280x736 CSS pixels, default 100% explosion and f/5. UI hidden without altering geometry or materials. No post-processing.",
+    "preview_sha256": "ece8a20da20e26f7cc3c177573d9d01bae75914583b9a6da8f710566f43b5a57",
+    "cover": "Pillow WebP conversion from preview.png at quality 89, original dimensions."
+  },
+  "tests": {
+    "command": "python3 -B checks.py",
+    "working_directory": "llm/lens",
+    "result": "Passed in local Playwright Chromium. Preview SHA-256 was identical before and after the final run.",
+    "desktop": "1000x600 iframe: pointer orbit, wheel and button zoom, mesh picking, numbered inventory, isolation and restoration, reassembly and intermediate explosion, all eight aperture transforms, reset, both actual downloads and WebGL errors.",
+    "mobile": "390x844 touch emulation: fit, part selection, isolation, reset, both sliders and export menu.",
+    "obj": "67 named groups, 67686 vertices, 135272 triangles. Checked finite coordinates, group-local indices, nondegenerate triangles, opposite oriented edge pairs and positive signed volume for every group.",
+    "scad": "Checked downloaded settings at 37% explosion and f/16, all module references and part selectors, blade transforms and balanced delimiters."
+  },
+  "limitations": [
+    "Requires WebGL 2. The browser checks used Chromium and emulated touch, not physical mobile hardware.",
+    "Illustrative mechanical geometry. Tolerances, inter-part interference and optical performance are not certified. Glass uses stylized environment reflections, not ray-traced refraction.",
+    "The OBJ is grouped geometry only. Shader finishes, printed scales and the optical guide are viewport features. OpenSCAD carries approximate solid colors and editable parameters.",
+    "The OpenSCAD executable was unavailable, so the downloaded source was structurally checked but not compiled or rendered."
+  ]
+}

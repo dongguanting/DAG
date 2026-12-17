@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'%3E%3Cstyle%3Epath%7Bfill:%23b94322%7D@media(prefers-color-scheme:dark)%7Bpath%7Bfill:%23e46944%7D%7D%3C/style%3E%3Cpath%20d='M6.5,6.5H17.6V11.1H11.1V28.9H17.6V33.5H6.5Z'/%3E%3Cpath%20d='M21.4,6.5A13.5,13.5,0,0,1,21.4,33.5V28.9A8.9,8.9,0,0,0,21.4,11.1Z'/%3E%3Cpath%20d='M20,12.8Q20.7,19.3,27.2,20Q20.7,20.7,20,27.2Q19.3,20.7,12.8,20Q19.3,19.3,20,12.8Z'/%3E%3C/svg%3E">
+<title>Diffusion as Dreamer LLM Generator as Realizer</title>
+<meta name="description" content="Diffusion-Augmented Generation (DAG) uses diffusion-generated artifacts to inspire visual coding. Explore editable posters, animations, games, 3D assemblies, slides and websites.">
+<meta name="citation_title" content="Diffusion as Dreamer LLM Generator as Realizer">
+<meta name="citation_author" content="Guanting Dong">
+<meta name="citation_author" content="Leheng Sheng">
+<meta name="citation_author" content="Wei Zhou">
+<meta name="citation_author" content="Yuyang Hu">
+<meta name="citation_publication_date" content="2026">
+<link rel="stylesheet" href="site/paper.css?v=1217-models">
+<script defer src="site/data.js"></script>
+<script defer src="studio/cases.js?v=1217-models"></script>
+<script defer src="site/reveal-data.js?v=1217-qa11"></script>
+<script defer src="site/i18n.js?v=1217-qa16"></script>
+<script defer src="site/viewer.js?v=1217-qa3"></script>
+<script defer src="site/paper.js?v=1217-qa16"></script>
+<script defer src="site/reveal.js?v=1217-qa11"></script>
+<script defer src="site/story.js?v=1217-wukong"></script>
+<script defer src="site/trials.js?v=1216-clean1"></script>
+</head>
+<body id="top">
+<svg aria-hidden="true" class="defs"><defs>
+<symbol id="mark" viewBox="0 0 40 40"><g fill="currentColor">
+<path d="M6.5 6.5 H17.6 V11.1 H11.1 V28.9 H17.6 V33.5 H6.5 Z"/>
+<path d="M21.4 6.5 A13.5 13.5 0 0 1 21.4 33.5 V28.9 A8.9 8.9 0 0 0 21.4 11.1 Z"/>
+<path d="M20 12.8 Q20.7 19.3 27.2 20 Q20.7 20.7 20 27.2 Q19.3 20.7 12.8 20 Q19.3 19.3 20 12.8 Z"/>
+</g></symbol></defs></svg>
+<header class="wrap bar">
+  <a href="#top" class="identity" aria-label="Diffusion-Augmented Generation (DAG)"><svg width="30" height="30"><use href="#mark"/></svg>DAG</a>
+  <div class="barRight">
+    <a class="galleryLink" href="gallery.html"><span class="galleryStack" aria-hidden="true"><img src="gallery-assets/thumbs/blue-hour-records-dag.webp" alt=""><img src="gallery-assets/thumbs/column-wheel-dag.webp" alt=""><img src="gallery-assets/thumbs/lumen-arcade-dag.webp" alt=""></span><span class="galleryLabel">Gallery</span></a>
+    <a class="githubLink" href="https://github.com/dongguanting/DAG" target="_blank" rel="noopener" aria-label="DAG on GitHub"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+    <button type="button" id="langToggle" class="langToggle" aria-label="切换为中文版" title="Switch language / 切换中英文"><span class="langOpt" data-lang="en" data-active="true">EN</span><span class="langSep">/</span><span class="langOpt" data-lang="zh" data-active="false">中文</span></button>
+  </div>
+</header>
+<main>
+<aside class="toc" id="toc" aria-label="Table of contents">
+  <div class="tocTitle">Contents</div>
+  <nav class="tocList">
+    <a href="#story" data-toc="story" class="is-active">Overview</a>
+    <a href="#motivation" data-toc="motivation">Background</a>
+    <a href="#rationale" data-toc="rationale">Method</a>
+    <a href="#instance" data-toc="instance">Visual Demos</a>
+    <a href="#edits" data-toc="edits">Visual Editing</a>
+    <a href="#cases" data-toc="cases">Gallery</a>
+    <a href="#evidence" data-toc="evidence">Conclusions</a>
+    <a href="#references" data-toc="references">References</a>
+    <a href="#cite" data-toc="cite">Cite</a>
+  </nav>
+</aside>
+<div class="wrap">
+  <section class="opening" id="method">
+    <div class="heroStage">
+      <div class="heroBackdrop" id="heroBackdrop" aria-hidden="true"></div>
+      <div class="heroVeil" aria-hidden="true"></div>
+      <div class="heroFg">
+        <h1><span>Diffusion as <i>Dreamer</i></span> <span>LLM Generator as <i>Realizer</i></span></h1>
+        <p class="idea"><strong>Diffusion-Augmented Generation (DAG)</strong> uses diffusion-generated artifacts to inspire visual coding.</p>
+        <div class="byline" aria-label="Authors">
+          <span><a class="authorLink" href="https://dongguanting.github.io/" target="_blank" rel="noopener" title="Guanting Dong — Homepage"><img src="web/authors/guanting.webp" width="34" height="34" alt="">Guanting Dong</a></span>
+          <span><a class="authorLink" href="https://lehengthu.github.io/" target="_blank" rel="noopener" title="Leheng Sheng — Homepage"><img src="web/authors/leheng.webp" width="34" height="34" alt="">Leheng Sheng</a></span>
+          <span><a class="authorLink" href="https://scholar.google.com/citations?user=br7-IGkAAAAJ&amp;hl=en" target="_blank" rel="noopener" title="Wei Zhou — Google Scholar"><img src="web/authors/wei.webp" width="34" height="34" alt="">Wei Zhou</a></span>
+          <span><a class="authorLink" href="https://yuyanghu.top/" target="_blank" rel="noopener" title="Yuyang Hu — Homepage"><img src="web/authors/yuyang.webp" width="34" height="34" alt="">Yuyang Hu</a></span>
+        </div>
+        <p class="bylineNote">The idea for DAG first took shape at Leheng Sheng’s home.</p>
+      </div>
+    </div>
+    <p class="takeaway"><b>TL;DR</b> We propose <strong>DAG</strong> to retrieve visual ideas from a diffusion model’s latent knowledge space. Diffusion dreams up alternatives. The LLM chooses which ideas to pursue and how to realize them in code.</p>
+  </section>
+  <section id="story" aria-label="A step-by-step introduction to DAG">
+    <div class="storyFrame">
+      <div class="storyTitle"><h2 id="stageTitle"></h2></div>
+      <div id="stageArt"></div>
+      <p id="stageLine"></p>
+    </div>
+    <div class="storyNav">
+      <button id="playStory" type="button">Play</button>
+      <div id="stageSteps" aria-label="Choose a stage"></div>
+      <output id="stageTime"></output>
+    </div>
+  </section>
+  <section class="motivation" id="motivation">
+    <div class="kicker">Background &amp; Motivation</div>
+    <h2>Decoupling visual <strong>imagination</strong> from <strong>realization</strong></h2>
+    <p class="motiveLead">For years, diffusion models led visual generation—yet delivered static pixels. Then <a href="https://www.anthropic.com/claude-fable-and-mythos-5-2">Claude Fable 5.2</a> (Nov 9, 2026; see <a href="https://lehengthu.github.io/blog/2026/painting-by-code/">“Painting by Code”</a>) and <a href="https://openai.com/index/introducing-gpt-6-3-astra/">GPT-6.3 Astra</a> (Dec 11) showed frontier LLMs can build designs, animations, games, 3D models and physics directly in code.</p>
+    <p class="motiveQuestion"><span class="qaTag">Question:</span> <strong>If LLMs can code the visual world, are diffusion models obsolete?</strong></p>
+    <div class="bgShowcase">
+      <div class="bgShowBar">
+        <button type="button" id="playBgVideos" class="bgPlayBtn" aria-pressed="false">▶ Play both</button>
+      </div>
+      <div class="bgVideos">
+        <div class="bgVideoCard"><video id="bgFable" src="web/bg/fable-city.mp4" poster="web/bg/fable-city.jpg" controls muted playsinline preload="metadata"></video></div>
+        <div class="bgVideoCard"><video id="bgAstra" src="web/bg/astra-blender.mp4" poster="web/bg/astra-blender.jpg" controls muted playsinline preload="metadata"></video></div>
+      </div>
+      <p class="bgVideoCap">Both scenes are built entirely in code. Left: <a href="https://www.anthropic.com/claude-fable-and-mythos-5-2">Claude Fable 5.2</a> builds a navigable 3D solarpunk city in Three.js &amp; Blender (<a href="https://x.com/0xDeliriumm/status/2131426489035894954">@0xDeliriumm</a>). Right: <a href="https://openai.com/index/introducing-gpt-6-3-astra/">GPT-6.3 Astra</a> generates a full 3D video rendered in Blender (<a href="https://x.com/mark_k/status/2131481054250934733">@mark_k</a>).</p>
+    </div>
+    <p class="motiveTurn"><span class="qaTag">Answer:</span> We don’t think so—we believe the <strong>two paradigms master complementary halves of visual creation</strong>.</p>
+    <div class="complement">
+      <article>
+        <h3>Diffusion as Dreamer</h3>
+        <p>Rather than rendering the final output, diffusion explores diverse ideas <strong>fast and cheaply</strong>—dreaming up rich composition, lighting, material and depth priors where text-to-code often turns repetitive.</p>
+      </article>
+      <article>
+        <h3>LLM Generator as Realizer</h3>
+        <p>Selecting a promising visual anchor and inferring its structure, LLMs rebuild it via visual coding into <strong>editable, interactive, physically grounded</strong> programs—with a modeling ceiling that keeps rising as foundation models scale.</p>
+      </article>
+    </div>
+    <p class="motiveAsk"><strong>Motivation:</strong> Decouple imagination from realization—let diffusion dream the visual ideas, and LLMs realize them in visual code.</p>
+  </section>
+  <section class="rationale" id="rationale">
+    <div class="kicker">Method</div>
+    <h2>Diffusion-Augmented Generation</h2>
+    <p>In <a href="https://llm-grounded-diffusion.github.io/">LLM-grounded Diffusion</a>, <a href="https://research.nvidia.com/labs/adlr/DLSS5/">DLSS 5</a> and <a href="https://github.com/Danzer1xxxxChan/Awesome-Code-World-Models">Code World Models</a>, a program or LLM defines scene structure and layout while diffusion renders the final pixels—a paradigm we refer to as <strong>GAD</strong> (<em>Generation then Diffusion</em>). <strong>Our DAG reverses this process.</strong></p>
+    <div class="dagPipe" aria-label="GAD versus DAG pipeline">
+      <div class="pipeRow pipeGad"><b>GAD (Prior)</b><span>Text → LLM → Structure / Code → Diffusion → Static Pixels</span></div>
+      <div class="pipeRow pipeDag"><b>DAG (Ours)</b><span>Text → Diffusion → Visual Priors → LLM → Executable Code</span></div>
+    </div>
+    <div class="formulation">
+      <div class="formHead">
+        <p><strong>Conceptual inspiration:</strong> Motivated by how <a href="https://arxiv.org/abs/2005.11401">RAG</a> retrieves diverse documents to enhance factual consistency, DAG draws inspiration from this pattern for visual creation—treating diffusion sampling as <em>implicit generative retrieval</em> from a learned latent visual knowledge space to compose novel visual priors rather than copying stored examples.</p>
+      </div>
+      <div class="eqGrid" aria-label="DAG formalization">
+        <div class="eqCard">
+          <span class="eqStep">01 · Dream</span>
+          <div class="eqMath"><var>v</var><sub><var>i</var></sub> &sim; <var>p</var><sub>&theta;</sub>(<var>v</var> &mid; <var>x</var>), &nbsp;<var>i</var> = 1, &hellip;, <var>N</var></div>
+          <small>Sample <var>N</var> visual candidates from prompt <var>x</var></small>
+        </div>
+        <div class="eqCard">
+          <span class="eqStep">02 · Select</span>
+          <div class="eqMath"><var>V</var><sup>*</sup> = <span class="mathOp">TopK</span><sub><var>v</var><sub><var>i</var></sub></sub> <var>S</var>(<var>x</var>, <var>v</var><sub><var>i</var></sub>)</div>
+          <small>Rank and retain the top <var>K</var> visual anchors</small>
+        </div>
+        <div class="eqCard">
+          <span class="eqStep">03 · Visual Coding</span>
+          <div class="eqMath"><var>C</var> = <var>G</var><sub>&phi;</sub>(<var>x</var>, <var>V</var><sup>*</sup>)</div>
+          <small>Synthesize program <var>C</var> guided by <var>V</var><sup>*</sup></small>
+        </div>
+        <div class="eqCard">
+          <span class="eqStep">04 · Realize</span>
+          <div class="eqMath"><var>Y</var> = <span class="mathOp">Execute</span>(<var>C</var>)</div>
+          <small>Run, inspect and deliver artifact <var>Y</var></small>
+        </div>
+      </div>
+      <p class="principleNote"><strong>Inspiration, not reconstruction.</strong> DAG is not meant to trace a diffusion image pixel for pixel—it uses the dream as a creative anchor to build a more complete, executable work.</p>
+    </div>
+    <figure class="routes methodFigure" id="figures">
+      <div class="figureViewport"><button id="heroFigure" aria-label="Enlarge framework"><img src="figure/dag/framework.svg?v=1217-review" alt="Diffusion dreams up five alpine landscape studies. An LLM takes inspiration from the second and codes an editable Ridgeline poster. Candidate scenarios include image, video, game, 3D, slides and web."></button></div>
+      <p class="figureHint"><span>← Swipe to explore →</span><span>Tap the figure to enlarge</span></p>
+      <figcaption class="caption"><a href="https://www.minimax.io/blog/minimax-h3-image">MiniMax H3-Image</a> proposes five ideas. <a href="https://openai.com/index/introducing-gpt-6-3-astra/">GPT-6.3 Astra High</a> selects one, writes code and tests the result.</figcaption>
+    </figure>
+  </section>
+
+  <section id="instance" aria-labelledby="instanceTitle">
+    <div class="demoTop">
+      <div class="kicker">Visual Demos</div>
+      <select id="exampleList" class="srOnly" aria-label="Choose any example"></select>
+    </div>
+    <h2 id="instanceTitle">What changes with a visual reference?</h2>
+    <p class="instanceLead">Each example compares four generation settings from the exact same prompt:</p>
+    <div class="baselineGrid" aria-label="Four compared settings">
+      <div class="baselineItem">
+        <div class="baselineHead"><b>LLM-only</b><span>Text → Code</span></div>
+        <p>Writes executable code directly from text, with no visual prior.</p>
+      </div>
+      <div class="baselineItem">
+        <div class="baselineHead"><b>Diffusion-only</b><span>Text → Diffusion</span></div>
+        <p>Renders static pixels or video directly from text; non-executable.</p>
+      </div>
+      <div class="baselineItem">
+        <div class="baselineHead"><b>GAD</b><span>Text → Code → Diffusion</span></div>
+        <p>Codes a structural guide, then renders pixels via diffusion.</p>
+      </div>
+      <div class="baselineItem is-ours">
+        <div class="baselineHead"><b>DAG <i>Ours</i></b><span>Text → Diffusion → Code</span></div>
+        <p>Dreams visual priors, then realizes the best anchor in code.</p>
+      </div>
+    </div>
+    <div class="demoBandHead" aria-hidden="true"><span>Featured scenarios</span></div>
+    <div class="demoStrip">
+      <div class="demoTabs" id="demoTabs" role="group" aria-label="Featured demos"></div>
+      <span class="demoStripSep" aria-hidden="true"></span>
+      <button type="button" class="moreDemosBtn" id="moreDemosBtn" aria-expanded="false" aria-controls="demoDrawer">
+        <span class="moreDemosThumb" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <em class="moreDemosText">More demos</em>
+      </button>
+    </div>
+    <div class="demoDrawer" id="demoDrawer" hidden role="region" aria-label="All 25 demos"></div>
+    <div id="example"></div>
+  </section>
+</div>
+
+<section class="wrap chapter" id="edits">
+  <div class="kicker">Visual Editing</div>
+  <div class="heading"><h2>Change one thing.<br><i>Keep the rest.</i></h2></div>
+  <div class="editGrid">
+    <figure id="ink" data-kind="image" data-mode="compare" data-vmode="both">
+      <div class="demoBandHead" aria-hidden="true"><span>Editing scenarios</span></div>
+      <div class="editScenarioTabs" id="editTabs" role="group" aria-label="Choose a visual editing case"></div>
+      <div class="editFlow" id="editFlow" aria-label="DAG symbolic visual editing flow"></div>
+      <div class="legend editOutputsLegend" id="editOutputsLegend">
+        <span class="legendLabel"><b>02</b> <span id="editOutLabel">Four-way comparison</span></span>
+        <div class="checkpoints plateModeSwitch" id="editMode" aria-label="View mode">
+          <button type="button" data-emode="compare" aria-pressed="true">4-Way Compare</button>
+          <button type="button" data-emode="after" aria-pressed="false" hidden>1×4 After</button>
+          <button type="button" data-emode="live" class="liveModeBtn" aria-pressed="false">✦ Live (60 fps)</button>
+        </div>
+      </div>
+      <div class="wipeQuad" id="wipeQuad" aria-label="Four synchronized image editing comparisons"></div>
+      <div class="videoQuad" id="videoQuad" data-vmode="both" hidden aria-label="Four synchronized video editing comparisons"></div>
+      <div class="inlineLive" id="editLive" hidden aria-label="Live interactive DAG editor"></div>
+      <div class="wipeBar editBar editDock">
+        <div class="wipeControl" id="wipeControl">
+          <span id="inkBeforeLabel">Before</span>
+          <input type="range" min="0" max="100" step="1" value="50" id="reveal" aria-label="Reveal edited version">
+          <span id="inkAfterLabel">After</span>
+          <button type="button" id="sweep" aria-pressed="false">▷</button>
+        </div>
+        <div class="checkpoints" id="checkpoints" aria-label="3.6x loupe checkpoints"></div>
+        <div class="motionTransport" id="motionTransport" hidden>
+          <button id="both" type="button">❚❚ Pause</button>
+          <button id="slowMo" type="button" aria-pressed="false" title="Toggle 0.5x slow motion">1×</button>
+          <input type="range" aria-label="Scrub all synchronized videos in seconds" id="seek" min="0" max="5.12" step=".02" value="0">
+          <output id="stamp">0.00 s</output>
+        </div>
+      </div>
+      <svg class="pickLink editPickLink" id="editPickLink" aria-hidden="true"></svg>
+      <figcaption class="editFoot">
+        <div class="links" id="editLinks"></div>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="cases" class="gallery">
+  <div class="wrap">
+    <div class="kicker">Interactive demos</div>
+    <div class="heading">
+      <div><h2>Gallery</h2><a class="galleryBrowse" href="gallery.html">Browse all projects</a></div>
+      <p class="summary">Race through the city, inspect a 3D portrait or take a turbine apart. Open any demo to switch methods.</p>
+    </div>
+    <div class="galleryWall" id="galleryWall" aria-label="Floating showcase of interactive demos"></div>
+    <noscript>Enable JavaScript to run the interactive gallery.</noscript>
+  </div>
+</section>
+
+<section class="wrap chapter" id="evidence">
+  <div class="kicker">Conclusions</div>
+  <div class="heading"><h2>What can you do with <i>DAG</i>?</h2><p class="summary">Diffusion for visual ideas, code for control and interactivity.</p></div>
+  <div class="evidenceGrid">
+    <div class="evidenceMain">
+      <div class="evidenceColBar">
+        <h3 class="evidenceColTitle" id="evidenceLeftTitle">DAG vs. Baselines</h3>
+        <div class="switch" id="matrixSwitch"><button aria-pressed="true">Capability matrix</button><button aria-pressed="false">Output contracts</button></div>
+      </div>
+      <div class="overflow" id="matrix"></div>
+      <div class="key" id="matrixKey"><span>✓ Supported</span><span>✗ Unsupported</span></div>
+      <p class="caption" id="matrixnote"></p>
+    </div>
+    <div class="evidenceAside">
+      <div class="evidenceColBar">
+        <h3 class="evidenceColTitle is-accent" id="evidenceRightTitle">Key Advantages of DAG</h3>
+      </div>
+      <div class="notesGrid">
+        <article><h4>Visual richness</h4><p>Diffusion priors supply composition, lighting, material and depth beyond what text-to-code invents alone.</p></article>
+        <article><h4>Cross-domain generalization</h4><p>One static image prior transfers across posters, physics videos, games, 3D/CAD, slides and web.</p></article>
+        <article><h4>Exploration efficiency</h4><p>Ideate N visual directions quickly and cheaply, then invest the coding budget only in the top K anchors.</p></article>
+        <article><h4>Localized editing</h4><p>Ending in code leaves unedited regions untouched and enables live 60 fps edits without redrawing pixels.</p></article>
+        <article><h4>Physical &amp; geometric grounding</h4><p>Exact counts, typography, optics and conservation laws are solved in code, not guessed in pixels.</p></article>
+      </div>
+    </div>
+  </div>
+  <p class="evidenceOutlook"><strong>Takeaway.</strong> DAG does not compete with diffusion or coding LLMs—it bridges them. As diffusion models dream richer visuals and foundation LLMs grow stronger at visual coding, DAG scales naturally on both ends, turning visual creation from static pixels into interactive, editable programs.</p>
+</section>
+
+<footer id="record" class="wrap">
+  <section id="references" class="references" aria-labelledby="refsTitle">
+    <div class="kicker" id="refsTitle">References</div>
+    <ol class="refList">
+      <li><span class="refIdx">[1]</span><span>Lewis, P., Perez, E., Piktus, A., et al. (2020). <em>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</em>. NeurIPS 2020. <a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener">arXiv:2005.11401</a></span></li>
+      <li><span class="refIdx">[2]</span><span>Lian, L., Li, B., Yala, A., &amp; Darrell, T. (2024). <em>LLM-grounded Diffusion: Enhancing Prompt Understanding of Text-to-Image Diffusion Models with Large Language Models</em>. TMLR 2024. <a href="https://arxiv.org/abs/2305.13655" target="_blank" rel="noopener">arXiv:2305.13655</a> · <a href="https://llm-grounded-diffusion.github.io/" target="_blank" rel="noopener">Project Page</a></span></li>
+      <li><span class="refIdx">[3]</span><span>Huang, I., Yang, G., &amp; Guibas, L. (2024). <em>BlenderAlchemy: Editing 3D Graphics with Vision-Language Models</em>. ECCV 2024. <a href="https://arxiv.org/abs/2404.17672" target="_blank" rel="noopener">arXiv:2404.17672</a> · <a href="https://ianhuang0630.github.io/BlenderAlchemyWeb/" target="_blank" rel="noopener">Project Page</a></span></li>
+      <li><span class="refIdx">[4]</span><span>Hu, Z., Iscen, A., Jain, A., Kipf, T., Yue, Y., Ross, D. A., Schmid, C., &amp; Fathi, A. (2024). <em>SceneCraft: An LLM Agent for Synthesizing 3D Scenes as Blender Code</em>. ICML 2024. <a href="https://proceedings.mlr.press/v235/hu24g.html" target="_blank" rel="noopener">PMLR</a></span></li>
+      <li><span class="refIdx">[5]</span><span>NVIDIA ADLR (2026). <em>DLSS 5: Generative Neural Rendering</em>. Sep 2026. <a href="https://research.nvidia.com/labs/adlr/DLSS5/" target="_blank" rel="noopener">Research Page</a></span></li>
+      <li><span class="refIdx">[6]</span><span>NVIDIA SANA Research (2026). <em>Can LLMs Replace Video Diffusion Models?</em> Research Blog, Dec 7, 2026. <a href="https://nvlabs.github.io/Sana/Can-LLMs-Replace-Video-Diffusion/" target="_blank" rel="noopener">Article</a></span></li>
+      <li><span class="refIdx">[7]</span><span>Sheng, L., Zheng, X., Chow, W., Sui, Y., &amp; Wang, S. (2026). <em>Painting by Code: Code-Based Image Generation with LLMs via Autoencoding</em>. Technical Blog, Nov 12, 2026. <a href="https://lehengthu.github.io/blog/2026/painting-by-code/" target="_blank" rel="noopener">Article</a></span></li>
+      <li><span class="refIdx">[8]</span><span>Anthropic (2026). <em>Introducing Claude Fable 5.2 and Claude Mythos 5.2</em>. <a href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noopener">Announcement</a></span></li>
+      <li><span class="refIdx">[9]</span><span>OpenAI (2026). <em>Introducing GPT-6.3 Astra</em>. <a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">Announcement</a></span></li>
+      <li><span class="refIdx">[10]</span><span>MiniMax (2026). <em>MiniMax H3-Image: Bringing 4K Image Generation into the 10-Second Era</em> &amp; <em>MiniMax M4: 2.74T Multimodal AI Coding Model</em>. <a href="https://www.minimax.io/blog/minimax-h3-image" target="_blank" rel="noopener">H3-Image</a> · <a href="https://code.minimax.io/tools/minimax-m4" target="_blank" rel="noopener">M4</a></span></li>
+      <li><span class="refIdx">[11]</span><span>Moonshot AI (2026). <em>Kimi K3.1 Pro: Advancing Open Intelligence</em>. <a href="https://www.kimi.ai/blog/kimi-k3-1-pro" target="_blank" rel="noopener">Tech Blog</a></span></li>
+      <li><span class="refIdx">[12]</span><span>Jin, J., Dong, G., Pan, C., et al. (2026). <em>CoworkOS: Scaling Agent Coworkers for Real-world Automation</em>. <a href="https://arxiv.org/abs/2611.03178" target="_blank" rel="noopener">arXiv:2611.03178</a> · <a href="https://coworkos-ai.github.io/" target="_blank" rel="noopener">Project Page</a></span></li>
+      <li><span class="refIdx">[13]</span><span>Awesome Code World Models (2026). <em>Executable Worlds, Generative Observations</em> (curated open-source collection). <a href="https://github.com/Danzer1xxxxChan/Awesome-Code-World-Models" target="_blank" rel="noopener">GitHub</a></span></li>
+    </ol>
+  </section>
+  <div id="cite">
+    <div class="figurehead"><h3>Cite this work</h3><button id="copyBib">Copy BibTeX</button></div>
+    <p class="citeNote">The accompanying position paper is coming soon. In the meantime, please cite this interactive article:</p>
+    <pre id="bib">@misc{dong2026dag,
+  title  = {{Diffusion as Dreamer LLM Generator as Realizer}},
+  author = {Dong, Guanting and Sheng, Leheng and Zhou, Wei and Hu, Yuyang},
+  year   = {2026},
+  howpublished = {\url{https://dongguanting.github.io/DAG/}},
+  url    = {https://dongguanting.github.io/DAG/}
+}</pre>
+  </div>
+  <div class="bar"><a href="https://github.com/dongguanting/DAG">Source on GitHub</a><a href="#top">Back to top ↑</a></div>
+</footer>
+</main>
+<dialog id="inspector" aria-labelledby="caseTitle"><div class="modalbar"><h3 id="caseTitle"></h3><button class="close" aria-label="Close dialog">×</button></div><div id="inside"></div></dialog>
+</body>
+</html>

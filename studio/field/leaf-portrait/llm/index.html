@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Naruto Uzumaki</title>
+<link href="studio.css" rel="stylesheet">
+</head>
+<body>
+<main id="studio"></main>
+<header><small>SCULPTURE STUDY</small><h1></h1></header>
+<nav aria-label="View">
+<button data-angle="0">Front</button>
+<button data-angle="40">¾ View</button>
+<button data-angle="90">Side</button>
+<button data-angle="180">Back</button>
+</nav>
+<footer>
+<select aria-label="Isolate part" id="part"><option value="">Complete model</option></select>
+<button id="clay" aria-pressed="false">Clay</button>
+<button id="reset">Reset</button>
+<button id="export">↓ OBJ</button>
+</footer>
+<aside>Drag to orbit · Pinch or scroll to zoom</aside>
+<script src="../../vendor/three.min.js"></script>
+<script src="studio.js"></script>
+<script src="sculpture.js"></script>
+</body>
+</html>

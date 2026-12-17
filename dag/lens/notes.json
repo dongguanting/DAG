@@ -1,0 +1,40 @@
+{
+  "title": "Aperture No. 8",
+  "received_instructions": {
+    "brief": "An exploded CAD study of a vintage photographic prime lens, seen obliquely. Show the optical axis, knurled focus barrel, separate coated glass elements, nested spacers, eight iris blades, retaining rings, mount and tiny mounting screws. Dramatic studio reflections.",
+    "target": "Orbit and zoom a true 3D assembly of at least 20 individually named solid parts. Explode and reassemble continuously, isolate a selected part, adjust the aperture, export a grouped OBJ and editable parametric OpenSCAD source. Illustrative, not a calibrated optical instrument.",
+    "realizer_brief": "Use the selected image as inspiration, not a reconstruction target. Borrow its strongest visual idea and invent a better design in code for the brief. Change composition, lighting, forms and details freely. No tracing, embedded imagery, pixel sampling or screenshot backdrops. Explain what you borrowed and what you redesigned. Deliver, test, inspect and refine under the same contract as the text-only arm.",
+    "delivery": "Standalone offline English index.html, responsive at 1000 × 600 and on mobile. Start exploded. Deliver only in dag/lens with real mesh exports, inspected 1280 × 736 clean preview, quality-89 WebP cover from that preview, Playwright checks and notes. No network or comparison material."
+  },
+  "inspiration": "h3/lens/05.png",
+  "borrowed": "The eye follows a fine axis through a rhythm of thin brilliant glass and heavy dark metal. A broad knurled mass anchors the diagonal.",
+  "redesigned": "An original 50 mm design with an oversized engraved front bezel, paired nickel and warm brass stepped seats, an exposed eight-leaf iris with eight pins, a two-tone distance scale and a studded rear flange. A smoky slate studio, streaks of cyan and violet coating, curved softbox highlights, lathe grain and amber index marks replace the mostly monochrome treatment. All geometry, lettering and illumination are generated locally in code.",
+  "model": {
+    "parts": 54,
+    "triangles": 273936,
+    "optics": 5,
+    "controls": "Drag to orbit, Shift-drag to roll the barrel, scroll or pinch to zoom, tap a surface or select a named part to isolate. The iris button opens a front-on inspection view. The f/1.8–16 slider rebuilds all eight blade solids. Both exports include the full assembly at the current aperture and explosion settings.",
+    "renderer": "WebGL 2 with generated texture plates, procedural lathed solids, a faceted diamond grip, analytic studio lighting and a second refractive glass pass. No runtime dependencies."
+  },
+  "iterations": [
+    "Inspected the initial render and 1000 × 600 interface. Corrected the framebuffer copy format so glass samples the underlying scene instead of reflecting on black.",
+    "Added radial brushed highlights, brass and black collet inserts, bolt heads, mount ferrules and wider leaf exposure. Adjusted the oblique camera, separated the rear mount and softened the optical axis.",
+    "Reduced chromatic displacement after inspecting the glass. Moved the stop wire closer to the corrector to keep the iris opening readable.",
+    "Inspected the assembled, iris and portrait layouts. Stabilized lighting when the optical axis points straight at the viewer and increased the portrait tilt. Captured the final clean scene in Chromium."
+  ],
+  "tests": {
+    "command": "python3 -B checks.py",
+    "authoring_only": "python3 -B checks.py --capture regenerates preview.png and cover.webp. Normal reruns check the preview SHA-256 without rewriting it.",
+    "passed": [
+      "Playwright Chromium on file:// at 1000 × 600: orbit, zoom, reset, GPU picking, list selection, isolation, assembly endpoints and intermediate displacement, iris inspection and physical aperture radius change.",
+      "Actual OBJ download: 54 unique named groups and 273936 triangles; finite vertices, paired directed edges and positive signed volume in each group.",
+      "Actual OpenSCAD download: station count, current f-stop and separation, profile and polyhedron modules, balanced braces.",
+      "390 × 844 touch controls, part selection and isolation. No external requests or JavaScript or WebGL errors."
+    ]
+  },
+  "limitations": [
+    "Illustrative mechanical study. Glass refraction is screen-space, not ray-traced. Iris blades use an adjustable curved profile, not a calibrated pivot linkage.",
+    "Some labeled components comprise multiple closed shells. Fits and screw clearances are not manufacturing tolerances. Paint, screw slots, engraving and light effects are shader details, not export geometry.",
+    "WebGL 2 is required. OpenSCAD was unavailable locally, so its generated source was checked structurally but not compiled."
+  ]
+}

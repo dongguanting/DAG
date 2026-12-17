@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Thousand Sunny</title>
+<style>
+body{margin:0;background:#8fdcff;font:14px system-ui;color:#123}
+#scene,canvas{width:100%;height:100dvh;display:block;touch-action:none;cursor:grab;outline-offset:-4px}
+canvas:active{cursor:grabbing}
+nav{box-sizing:border-box;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;width:max-content;max-width:94%;padding:6px;border-radius:20px;background:#fffff5ed}
+.render nav{display:none}
+button{font:inherit;background:#164358;color:white;border:0;border-radius:15px;padding:6px 14px;cursor:pointer}
+label{padding-inline:8px}input{vertical-align:middle;accent-color:#ce3020}
+</style>
+<div id=scene tabindex=0 aria-label="Orbit ship with arrow keys or drag"></div>
+<nav><button id=deck>Deck view</button><button id=reset>Reset camera</button><label>Main sail <input id=furl type=range min=0 max=100 value=0></label></nav>
+<script src="../../vendor/three.min.js"></script><script src=ship.js></script>
+</html>

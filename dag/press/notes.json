@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {
+      "slide": 1,
+      "texts": 8,
+      "vectors": 4
+    },
+    {
+      "slide": 2,
+      "texts": 14,
+      "vectors": 17
+    },
+    {
+      "slide": 3,
+      "texts": 8,
+      "vectors": 4
+    }
+  ],
+  "decomposition": [
+    "Repeat a diagonal at two scales and contrast display type with close-reading copy.",
+    "Align a four-column graphic and two-column explanation on six equal columns.",
+    "Balance the right-aligned headline with a compact upper-left text block."
+  ],
+  "limitations": [
+    "The column guides are editable printed lines, not PowerPoint editor guides.",
+    "The display type uses Arial Bold; substitute fonts may change line lengths."
+  ]
+}

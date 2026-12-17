@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Folio · In Transit</title>
+<link rel=stylesheet href=style.css>
+<header>
+ <div class=brand><i></i>Folio</div>
+ <span class=project>In Transit <small>Photo zine</small></span>
+ <button id=undo disabled title="Undo (⌘/Ctrl Z)" data-icon=undo>Undo</button>
+ <button id=export data-icon=download>Export PDF</button>
+</header>
+<main>
+ <aside>
+  <h2>Contact sheet <span>12</span></h2>
+  <div id=photos></div>
+  <button id=insert data-icon=plus>Insert selected photo</button>
+ </aside>
+ <section>
+  <div class=tools>
+   <strong id=pageLabel></strong>
+   <div class=crop>
+    <label for=zoom data-icon=crop>Crop</label>
+    <input type=range min=100 max=250 step=5 id=zoom aria-label="Crop zoom">
+    <output for=zoom></output>
+    <button id=reset title="Reset crop" data-icon=reset></button>
+   </div>
+  </div>
+  <div class=desk>
+   <div id=paper><canvas id=proof width=1200 height=1500></canvas><div id=slots></div></div>
+  </div>
+  <footer>
+   <button id=earlier data-icon=left title="Move page earlier"></button>
+   <div id=pages></div>
+   <button id=later data-icon=right title="Move page later"></button>
+  </footer>
+ </section>
+</main>
+<div role=status></div>
+<script src=atlas.js></script>
+<script src=editor.js></script>
+</html>

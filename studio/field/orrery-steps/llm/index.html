@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orrery Steps</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#ffe1bd;color:#363953;font:14px Georgia;touch-action:none;user-select:none}
+canvas{position:absolute;width:100%;height:100%}header,footer,#tools,#toast{position:absolute;display:flex;align-items:center;gap:8px}
+header{left:4%;top:6%;display:block}small{font:600 10px Arial;letter-spacing:.26em;color:#8a573d}
+h1{font:normal clamp(19px,2.6vw,40px) Georgia;margin:6px 0 12px;letter-spacing:-.04em}
+button{cursor:pointer;color:inherit;background:#fff9eaad;border:1px solid #fff6e3;border-radius:50%;width:43px;height:43px;font:22px Georgia;box-shadow:0 4px 16px #76432915}
+button:hover,button:focus-visible{background:white;color:#ad5824}#tools{right:4%;top:6%}footer{bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap}
+#turn{border-radius:25px;width:auto;font:15px Georgia;padding:0 19px;background:#263656;color:#fff0c8;border-color:#344568}
+#toast{left:50%;transform:translateX(-50%);bottom:15%;border-radius:30px;padding:10px 21px;background:#253254e8;color:#fff6dd;text-align:center;pointer-events:none}
+#toast:empty{display:none}#end{position:absolute;top:40%;width:100%;text-align:center;background:#fff5def2;padding:22px}#end button{border-radius:24px;width:auto;padding:0 18px;font-size:16px}
+@media(max-width:650px){button{width:34px;height:34px}#tools{top:3%}header{top:3%}#toast{width:85%;justify-content:center}}
+</style>
+<canvas id="sky"></canvas><canvas id="game"></canvas>
+<header><small id="chapter"></small><h1 id="nameplate"></h1><span id="cargo"></span></header>
+<div id="tools"><button id="hint" title="Hint (H)">?</button><button id="undo" title="Undo (U)">↶</button><button id="restart" title="Restart (R)">↻</button><button id="mute" title="Sound (M)">♫</button></div>
+<footer><button id="left" title="Previous view (Q)">‹</button><button id="turn" title="Turn bridge (Space)">✧　Turn bridge</button><button id="right" title="Next view (E)">›</button></footer>
+<div id="toast"></div><section hidden id="end"><small>THE THREE BEACONS</small><h1>Dawn returns to the observatory</h1><button id="again">Play again</button></section>
+<script src="../../vendor/three.min.js"></script><script src="game.js"></script></html>

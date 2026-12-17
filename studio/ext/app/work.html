@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAG · Interactive Canvas</title>
+<link rel="icon" href="data:,">
+<style>
+html,body,canvas{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;overflow:hidden;touch-action:none;background:#0e1014}
+canvas{cursor:crosshair;outline:none}
+</style>
+</head>
+<body>
+<canvas id="v" width="1280" height="720" tabindex="0"></canvas>
+<script src="base.js"></script>
+<script src="direct.js"></script>
+<script src="material.js"></script>
+<script src="atelier.js"></script>
+<script>
+(async()=>{
+  const astraIds=[0,3,4,5,6,7,11];
+  if(dag&&astraIds.includes(id)){
+    try{
+      await new Promise((ok,err)=>{
+        const sc=document.createElement('script');
+        sc.src='astra/case'+id+'.js';sc.onload=ok;sc.onerror=err;
+        document.body.appendChild(sc);
+      });
+    }catch{}
+  }
+  await new Promise((ok,err)=>{
+    const sc=document.createElement('script');
+    sc.src='run.js';sc.onload=ok;sc.onerror=err;
+    document.body.appendChild(sc);
+  });
+  if(!Q.has('sync')){
+    const cv=document.getElementById('v');
+    const pt=e=>{
+      const r=cv.getBoundingClientRect();
+      return [(e.clientX-r.left)*1280/Math.max(1,r.width),(e.clientY-r.top)*720/Math.max(1,r.height)];
+    };
+    cv.addEventListener('pointerdown',e=>{
+      cv.focus({preventScroll:true});
+      try{cv.setPointerCapture(e.pointerId);}catch{}
+      const [x,y]=pt(e);pointer('down',x,y);
+    });
+    cv.addEventListener('pointermove',e=>{
+      if(!e.buttons&&!down)return;
+      const [x,y]=pt(e);pointer('move',x,y);
+    });
+    cv.addEventListener('pointerup',e=>{const [x,y]=pt(e);pointer('up',x,y);});
+    cv.addEventListener('pointercancel',e=>{const [x,y]=pt(e);pointer('up',x,y);});
+    window.addEventListener('keydown',e=>{
+      if(e.code==='KeyR'){e.preventDefault();action(-1);}
+      else if(e.code==='Space'){e.preventDefault();action(0);}
+    });
+  }
+})();
+</script>
+</body>
+</html>

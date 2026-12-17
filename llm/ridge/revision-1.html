@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ridgeline · Trails of the Aster Range</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f38;--paper:#faf9f3;--orange:#ed5226}
+body{margin:0;background:var(--paper);font:16px Arial,Helvetica,sans-serif;color:var(--ink)}
+button{background:none;border:0;padding:0;color:inherit;cursor:pointer;font:inherit;display:flex;align-items:center;justify-content:center}
+button:focus-visible{outline:3px solid #c43812;outline-offset:4px}
+button:hover{filter:brightness(.92)}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hero{isolation:isolate;position:relative;height:max(466px,43vw);overflow:hidden;background:#f6f1df}
+#scene{position:absolute;bottom:0;right:0;width:100%;height:100%;z-index:-1}
+header,.guide{margin:0 5.6vw}
+header,.brand,.units,.region,.eyebrow,.stats,.route,.label,.guide-title,.compass,dialog header{display:flex;align-items:center}
+header{height:max(72px,6.8vw);justify-content:space-between;border-bottom:1px solid #18384138}
+.brand{font-size:max(23px,2.05vw);font-weight:700;letter-spacing:-.055em;gap:9px}
+.brand svg{width:1.55em;height:1.55em;fill:var(--ink);stroke:none}
+.region{margin-left:auto;margin-right:2.2vw;font-size:max(14px,1.17vw);gap:7px;font-weight:500}
+.region svg{width:18px}
+.units{background:#ffffff60;padding:3px;border:1px solid #21373847;border-radius:32px}
+.units button{border-radius:30px;width:max(42px,3.8vw);height:max(27px,2.3vw);font-size:max(13px,1.08vw);font-weight:600}
+.units button[aria-pressed="true"]{background:var(--ink);color:white}
+.copy{margin-left:5.6vw;position:absolute;top:55%;transform:translateY(-50%)}
+.eyebrow,.guide-title,.label,dt{font:bold max(11px,.89vw)/1.2 'Courier New',monospace;text-transform:uppercase;letter-spacing:.105em}
+.eyebrow{gap:13px}
+.eyebrow i{background:var(--orange);display:inline-block;width:9px;height:9px;border-radius:50%}
+.eyebrow:before{content:"";width:32px;height:2px;background:var(--orange)}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:max(75px,7.5vw);font-weight:700;letter-spacing:-.075em;line-height:.89;margin:max(18px,1.6vw) 0 max(24px,2.35vw) -.045em}
+h1 span{display:block}
+.stats{gap:max(19px,1.9vw)}
+.stats div{display:grid;grid-template-columns:auto 1fr;gap:4px 8px}
+.stats svg{grid-row:span 2;align-self:center;width:max(23px,2vw);height:auto}
+dt{font-size:max(10px,.8vw);color:#4c5b59}
+dd{font-size:max(16px,1.38vw);font-weight:600;letter-spacing:-.035em}
+#notes{height:max(43px,3.95vw);padding:0 max(19px,1.8vw);gap:max(19px,1.7vw);border-radius:60px;color:#fff;font-weight:600;background:var(--ink);font-size:max(14px,1.18vw);margin-top:max(22px,2.2vw)}
+#notes:hover{background:#205269}
+#notes svg{width:18px}
+.guide{padding:max(19px,1.9vw) 0 2.2vw}
+.guide-title{gap:15px;font-size:max(12px,1vw)}
+.guide-title:after{content:"";height:1px;flex:1;background:#ccd1c7}
+.guide-title svg{width:19px;height:19px}
+#trails{display:grid;grid-template-columns:repeat(3,1fr);gap:3vw;margin-top:max(14px,1.25vw)}
+.route{justify-content:start;text-align:left;gap:1.25vw;position:relative;padding-bottom:max(15px,1.4vw);border-bottom:2px solid #d3d7ce}
+.route[aria-pressed=true]{border-color:var(--orange)}
+.route:hover{border-color:#60817f}
+.route canvas{width:7.6vw;height:5.45vw;min-height:60px;object-fit:cover;border-radius:5px}
+.route h3{font-size:max(18px,1.62vw);letter-spacing:-.048em;line-height:1.3;margin-bottom:.4vw}
+.route p{font-size:max(13px,1.09vw);color:#51635f}
+.route svg{margin-left:auto;width:20px}
+.route[aria-pressed=true] svg{color:var(--orange)}
+dialog{background:var(--paper);color:inherit;width:min(510px,92%);padding:27px;border:none;border-radius:10px;box-shadow:0 20px 100px #10272f44}
+dialog::backdrop{background:#0d2e36a6}
+dialog header{height:36px;margin:0;padding-bottom:13px}
+dialog h2{margin:24px 0 10px;font-size:38px;letter-spacing:-.05em}
+dialog p{margin:12px 0;line-height:1.5}
+dialog .stats{gap:20px;margin:22px 0}
+dialog .stats svg{display:none}
+dialog .stats div{display:block}
+dialog small{display:block;font-size:13px;line-height:1.4;color:#5f6f71}
+@media(max-width:940px){
+.hero{height:465px}#scene{width:105%;right:-4%}
+.stats{gap:16px}.stats div{display:block}.stats svg,.route svg{display:none}
+.copy{top:54%}h1{font-size:68px}.route canvas{width:7vw}.route h3{font-size:17px}.route p{font-size:12px}
+}
+@media(max-width:730px){
+.hero{height:calc(300px + 63vw)}
+#scene{width:152%;height:67vw;bottom:0;right:-3%;mask-image:linear-gradient(transparent,#000 18%)}
+header{height:65px}.region{display:none}
+.copy{position:static;margin:22px 5.6vw 0;transform:none}
+h1{font-size:10vw;line-height:1;margin:13px 0 18px}h1 span{display:inline}
+.stats{gap:5vw}.stats div{display:grid;gap:3px 5px}.stats svg{display:block;width:20px}
+#notes{margin-top:16px;font-size:13px;height:37px}
+#trails{display:block;margin:4px 0}
+.route{width:100%;gap:16px;padding:12px 0}
+.route svg{display:block}.route h3{font-size:20px}.route p{font-size:14px}
+.route canvas{width:84px;height:57px;min-height:0}
+}
+@media(max-width:365px){.stats svg{display:none}.stats div{display:block}.stats{gap:23px}.route h3{font-size:18px}.route p{font-size:13px}}
+</style>
+<main>
+ <section class="hero">
+  <canvas id="scene" role="img" aria-label="An illustrated path among the peaks of the Aster Range"></canvas>
+  <header>
+   <div class="brand"><svg viewBox="0 0 44 34"><path d="M0 29 17 3l5 8-4 6-1-3-10 15zm11 0L29 1l15 28H26l4-6h4l-5-10-10 16z"/></svg>Ridgeline</div>
+   <div class="region"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>Aster Range</div>
+   <div class="units" role="group" aria-label="Distance units"><button data-unit="km">km</button><button data-unit="mi">mi</button></div>
+  </header>
+  <div class="copy" aria-live="polite">
+   <div class="eyebrow"></div>
+   <h1></h1>
+   <dl class="stats">
+    <div><svg viewBox="0 0 24 24"><circle cx="5" cy="19" r="3"/><circle cx="19" cy="5" r="3"/><path d="M8 19h9a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h9"/></svg><dt>Distance</dt><dd id="distance"></dd></div>
+    <div><svg viewBox="0 0 24 24"><path d="M1 20 8 8l3 4 4-9 8 17zM11 12l-2 4m4-8 2 2 2-2"/></svg><dt>Ascent</dt><dd id="ascent"></dd></div>
+    <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg><dt>Time</dt><dd id="time"></dd></div>
+   </dl>
+   <button id="notes">Trail notes <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+  </div>
+ </section>
+ <section class="guide">
+  <h2 class="guide-title"><svg viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg>Trail guide</h2>
+  <div id="trails"></div>
+ </section>
+</main>
+<dialog aria-labelledby="name">
+ <header><span class="label">Aster Range · Field notes</span><button aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></header>
+ <h2 id="name"></h2><div id="summary"></div>
+ <p></p>
+ <small>These trails are fictional. The illustration is not a navigation map.</small>
+</dialog>
+<script>
+const $=s=>document.querySelector(s);
+const routes=[
+ {name:'Kestrel Ridge',km:12.8,m:860,time:'4h 30m',grade:'Moderate',note:'From Juniper Gate, climb through stands of silver fir. At the old cairn the trees fall away, opening a long traverse to the ridge. Look for kestrels riding the warm air above the southern bowl. Return by the same trail.',
+  peak:[982,139],sun:[1140,204,92],tones:['#92c4c8','#ffe6b6','#ff8646','#c6b397','#83a5a3','#466d7a','#254b60','#fcebd2','#a4bbc1','#366065','#1d474e','#0e3039'],
+  path:'M755 557 Q799 542 831 526 T925 501 Q991 486 930 476 C859 465 918 446 990 439 S1092 408 1052 390 S973 374 1036 347 S1114 308 1074 290 S1006 267 1031 238 L982 139'},
+ {name:'Lumen Lake',km:6.4,m:240,time:'2h 10m',grade:'Easy',note:'Follow the low boardwalk from Alder Mill to a sheltered blue lake. The loop passes a stand of larches and rounds the reed beds on the western shore. The far bank has the clearest view of the reflected peaks.',
+  peak:[1154,205],sun:[890,206,74],tones:['#83bdd5','#eae7bc','#ffbd56','#97b0a2','#88aeb0','#457884','#295663','#ffffeb','#b4d4cf','#3c8377','#205b51','#123c40'],
+  path:'M694 564 C900 500 860 517 967 505 Q1189 498 1247 442 Q1277 408 1118 399 T838 432 Q781 464 916 473 L988 444'},
+ {name:'Ember Pass',km:18.6,m:1340,time:'7h 15m',grade:'Hard',note:'The trail begins among copper-colored scree at the end of the valley. A staircase of slate leads up to Ember Pass, between two pale rock towers. The high crossing gives way to a series of bends above the pines of Moss Glen.',
+  peak:[886,152],sun:[1230,182,108],tones:['#cb9397','#ffd9ac','#ffee9e','#cd8b78','#a1848c','#735e7a','#463f5d','#ffe5cb','#d89d93','#695574','#463657','#28233b'],
+  path:'M1271 556 C1179 503 1112 527 1136 492 S1280 424 1105 422 S863 378 900 355 S1039 335 969 302 S874 281 925 252 Q949 236 886 152'}
+];
+let selected=0,metric=true;
+// Draw a small edition of alpine prints, sharing the same geographical vocabulary.
+function landscape(canvas,index,mini=false){
+ const r=routes[index],c=canvas.getContext('2d'),pal=r.tones;
+ const scale=mini?.44:1.5;
+ canvas.width=1440*scale;canvas.height=640*scale;c.scale(scale,scale);
+ let seed=591+index*41;
+ function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ function grad(x1,y1,x2,y2,...colors){
+  const g=c.createLinearGradient(x1,y1,x2,y2);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g
+ }
+ function disk(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
+ function poly(points,color,rough=0){
+  c.beginPath();c.moveTo(...points[0]);
+  function edge([x,y],[u,v],depth){
+   if(!depth){c.lineTo(u,v);return}
+   const drift=(rand()-.5)*rough;
+   const middle=[(x+u)*.5+(v-y)*drift,(y+v)*.5+(x-u)*drift];
+   edge([x,y],middle,depth-1);edge(middle,[u,v],depth-1)
+  }
+  if(rough)points=[...points,points[0]];
+  for(let i=1;i<points.length;i++)edge(points[i-1],points[i],rough?5:0);
+  c.closePath();c.fillStyle=color;c.fill()
+ }
+ c.fillStyle=grad(0,0,0,480,pal[0],pal[1]);c.fillRect(0,0,1440,640);
+ const [sx,sy,sr]=r.sun;
+ disk(sx,sy,sr,pal[2]);
+ // Fine concentric altitude contours.
+ for(let j=0;j<45;j++){
+  c.beginPath();
+  for(let a=0;a<=6.31;a+=.025){
+   const d=(20+10*j)*(1+.08*Math.sin(3*a+j*.08)+.06*Math.cos(6*a-.05*j)+.026*Math.sin(9*a));
+   c.lineTo(1430+d*Math.cos(a),-16+d*.71*Math.sin(a))
+  }
+  c.strokeStyle='#203b481f';c.lineWidth=j%5===0?1.25:.7;c.stroke()
+ }
+ for(let j=0;j<31;j++){
+  const x=335+rand()*1170,y=135+rand()*250,w=30+rand()*250;
+  c.globalAlpha=.14+rand()*.35;
+  poly([[x-w,y],[x-w*.25,y-4],[x,y-9],[x+w*.5,y-4],[x+w,y],[x,y+3]],'#fff8df',.036)
+ }
+ c.globalAlpha=1;
+ for(let j=0;j<3;j++){
+  let line=[[0,655]];
+  for(let x=-20;x<1500;x+=32)line.push([x,292+j*68+Math.sin(x*.018)*26+Math.cos(x*.008+j*4)*45+rand()*49]);
+  line.push([1500,680]);
+  poly(line,pal[3+j],.13);
+ }
+ function mountain(x,y,w,h,far=false){
+  const pt=(a,b)=>[x+a*w,y+b*h];
+  const base=far?pal[5]:pal[6],ice=pal[7],shade=pal[8];
+  c.save();
+  poly([pt(-1,1),pt(-.8,.68),pt(-.61,.62),pt(-.53,.42),pt(-.43,.46),pt(-.28,.24),pt(-.20,.26),pt(-.1,.08),pt(0,0),pt(.12,.16),pt(.21,.21),pt(.35,.45),pt(.53,.36),pt(.76,.75),pt(1,1)],base,.15);
+  c.clip();
+  poly([pt(0,-.08),pt(-.04,.3),pt(.06,.51),pt(-.14,.66),pt(-.7,1.3),pt(-1.6,1),pt(-1,-.1)],shade,.14);
+  for(let j=0;j<38;j++){
+   const side=j%2?1:-1,u=rand()*.85*side,v=Math.abs(u)*.95+rand()*.3-.17;
+   poly([pt(u,v),pt(u+side*.18,v+.4),pt(u+side*.39,v+.54),pt(u+side*.11,v+.26)],rand()<.48?pal[5]:base,.21)
+  }
+  const caps=[[0,-.04,.5],[-.26,.20,.31],[-.49,.36,.16],[.53,.31,.15]];
+  for(const [a,b,size] of caps){
+   poly([pt(a-.3,b-.25),pt(a+.23,b-.3),pt(a+.28,b+.15),pt(a+.16,b+.13),pt(a+.09,b+.18),pt(a,b+.11),pt(a-.04,b+.23),pt(a-.09,b+.22),pt(a-.27,b+.32),pt(a-.2,b+.1)],a===0?ice:shade,.12);
+   for(let k=0;k<58;k++){
+    const s=(rand()-.54)*size*.78,t=b+Math.abs(s)*1.12+rand()*.062;
+    const length=size*(.12+rand()*.7);
+    const dx=length*(s<0?-1.13:.49);
+    poly([pt(a+s,t),pt(a+s+dx,t+length),pt(a+s+.045,t+.03)],s<0?ice:(rand()<.76?shade:base),.19)
+   }
+  }
+  for(let k=0;k<340;k++){
+   const u=rand()*1.55-.8,v=rand()*.77+Math.abs(u)*.44+.05,d=rand()*.12;
+   const dx=(u<0?-1:.65)*d;
+   poly([pt(u,v),pt(u+dx,v+d),pt(u+dx*.4+.012,v+d*.4)],rand()<.48?base:shade,.22)
+  }
+  c.restore()
+ }
+ mountain(694,245,340,270,true);mountain(1390,187,358,332,true);
+ const [px,py]=r.peak;
+ mountain(px,py,446,421);
+ function ridge(top,color,size){
+  const bottom=[[1530,800],[-90,800]];
+  poly([...top,...bottom],color);
+  c.fillStyle=color;c.beginPath();
+  for(let a=1;a<top.length;a++){
+   let [x,y]=top[a-1],[u,v]=top[a];
+   for(let t=x;t<u;t+=Math.max(1,size*.055)*(.45+rand())){
+    const b=y+(v-y)*(t-x)/(u-x)+size*.08;
+    const h=size*(.21+rand()**2),w=h*(.09+rand()*.07);
+    c.moveTo(t,b-h);
+    for(let j=1;j<=8;j++){c.lineTo(t+w*j/8,b-h+j*h/8);c.lineTo(t+w*j/16,b-h+j*h/8-h*.04)}
+    c.lineTo(t,b);c.lineTo(t-w,b);
+    for(let j=7;j>=1;j--){c.lineTo(t-w*j/17,b-h+j*h/8);c.lineTo(t-w*j/8,b-h+j*h/8)}
+    c.closePath()
+   }
+  }
+  c.fill()
+ }
+ ridge([[-20,365],[424,421],[688,460],[862,431],[1083,387],[1228,420],[1450,361]],pal[9],23);
+ if(index===1)poly([[630,448],[840,433],[1000,421],[1200,433],[1300,480],[1045,509],[771,500]],grad(0,420,0,500,'#cdf0df','#53999d'),.04);
+ ridge([[-20,440],[436,491],[624,458],[746,483],[844,516],[1032,553],[1300,445],[1450,403]],pal[10],45);
+ ridge([[-20,490],[494,531],[634,571],[877,600],[1131,545],[1292,489],[1460,456]],pal[11],80);
+ ridge([[-20,570],[664,636],[1045,686],[1315,571],[1460,499]],'#0a2633',169);
+ // A soft paper reserve for the typesetting.
+ c.fillStyle=grad(255,0,766,0,'#f6f1df','#f6f1dfea','#f6f1df00');c.fillRect(0,0,850,645);
+ if(mini)return;
+ for(let j=0;j<7;j++){
+  let x=583+rand()*205,y=120+rand()*86,w=3+rand()*9;
+  c.beginPath();c.moveTo(x-w,y);c.quadraticCurveTo(x-3,y-1,x,y+4);
+  c.quadraticCurveTo(x+3,y-2,x+w,y-3);c.strokeStyle=pal[6];c.lineWidth=1.8;c.stroke()
+ }
+ const print=c.getImageData(0,0,canvas.width,canvas.height);
+ for(let i=0;i<print.data.length;i+=4){
+  const v=(rand()-.5)*15;
+  print.data[i]+=v;print.data[i+1]+=v;print.data[i+2]+=v
+ }
+ c.putImageData(print,0,0);
+ const path=new Path2D(r.path);
+ c.lineWidth=7;c.strokeStyle='#fff8e8';c.lineCap='round';c.stroke(path);
+ c.lineWidth=4.5;c.strokeStyle='#f35123';c.setLineDash([9,8]);c.stroke(path);c.setLineDash([]);
+ const [x,y]=r.path.match(/\d+/g).map(Number);
+ const end=index===1?[988,444]:r.peak;
+ disk(x,y,12,'white');disk(x,y,7,'#f35123');
+ disk(...end,22,'#ed522649');disk(...end,13,'#fff');disk(...end,9,'#ef4d1b')
+}
+function distance(r){return (metric?r.km:r.km/1.609344).toFixed(1)+(metric?' km':' mi')}
+function render(redraw=true){
+ const r=routes[selected];
+ if(redraw)landscape($('#scene'),selected);
+ $('.eyebrow').innerHTML=`Trail 0${selected+1} <i></i> ${r.grade}`;
+ const [a,b]=r.name.split(' ');
+ $('h1').innerHTML=a+' <span>'+b+'</span>';
+ $('#distance').textContent=distance(r);
+ $('#ascent').textContent=metric?r.m+' m':Math.round(r.m/.3048).toLocaleString('en-US')+' ft';
+ $('#time').textContent=r.time;
+ document.querySelectorAll('[data-unit]').forEach(b=>b.setAttribute('aria-pressed',metric===(b.dataset.unit==='km')));
+ document.querySelectorAll('.route').forEach((b,i)=>{
+  b.setAttribute('aria-pressed',selected===i);
+  b.querySelector('p').textContent=distance(routes[i])+'  ·  '+routes[i].grade;
+  b.querySelector('path').setAttribute('d',i===selected?'M4 12l5 5L20 6':'M5 12h14m-6-6 6 6-6 6')
+ });
+}
+routes.forEach((r,i)=>{
+ const b=document.createElement('button');b.className='route';
+ b.innerHTML=`<canvas aria-hidden="true"></canvas><div><h3>${r.name}</h3><p></p></div><svg viewBox="0 0 24 24"><path/></svg>`;
+ b.onclick=()=>{selected=i;render();if(innerWidth<=730)window.scrollTo(0,0)};
+ $('#trails').append(b);landscape(b.querySelector('canvas'),i,true);
+});
+document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{metric=b.dataset.unit==='km';render(false)});
+$('#notes').onclick=()=>{
+ const r=routes[selected];
+ $('#name').textContent=r.name;
+ const summary=$('.copy dl').cloneNode(true);
+ summary.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+ $('#summary').replaceChildren(summary);
+ $('dialog p').textContent=r.note;
+ $('dialog').showModal()
+};
+$('dialog button').onclick=()=>$('dialog').close();
+render();
+</script>
+</html>

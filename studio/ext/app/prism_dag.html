@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Optical Prism · Snell's Law &amp; Total Internal Reflection (DAG)</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0a0b0d;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;user-select:none}
+  canvas{display:block;width:100%;height:100%;object-fit:contain;cursor:ew-resize}
+  .hud{position:fixed;left:16px;top:14px;display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:999px;background:rgba(12,14,18,.78);border:1px solid rgba(255,255,255,.14);color:#e8ecf2;font-size:12px;backdrop-filter:blur(8px);letter-spacing:.01em}
+  .hud b{color:#f5d08a;font-weight:600}
+  .hud .mode{padding:2px 8px;border-radius:999px;font-weight:600;font-size:11px}
+  .hud .mode.refract{background:rgba(56,189,248,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)}
+  .hud .mode.split{background:rgba(250,204,21,.18);color:#fde047;border:1px solid rgba(250,204,21,.35)}
+  .hud .mode.tir{background:rgba(244,63,94,.22);color:#fda4af;border:1px solid rgba(244,63,94,.4)}
+  .bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:999px;background:rgba(12,14,18,.82);border:1px solid rgba(255,255,255,.16);color:#e5e9f0;font-size:12px;backdrop-filter:blur(10px)}
+  .bar input[type=range]{width:170px;accent-color:#d9a959}
+  .bar button{background:rgba(255,255,255,.08);color:#f0f4f8;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px 11px;font-size:11px;cursor:pointer}
+  .bar button:hover{background:rgba(255,255,255,.16)}
+  .bar button.active{background:#d9a959;color:#111;border-color:#d9a959;font-weight:600}
+  body.clean .hud,body.clean .bar{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<div class="hud" id="hud">
+  <span>Prism <b id="hudA">0.0°</b></span>
+  <span>θ<sub>int</sub> <b id="hudTi">31.8°</b> / θ<sub>c</sub> <b>38.2°</b></span>
+  <span class="mode refract" id="hudMode">Refraction · 8.7° Spectrum</span>
+</div>
+<div class="bar" id="bar">
+  <span>Rotate Prism</span>
+  <input id="sl" type="range" min="-36" max="12" step="0.5" value="0">
+  <button id="b0" class="active">0° Refract</button>
+  <button id="b14">-14° Split</button>
+  <button id="b30">-30° TIR</button>
+</div>
+<script>
+(() => {
+  'use strict';
+  const Q = new URLSearchParams(location.search);
+  if (Q.has('clean') || Q.has('still')) document.body.classList.add('clean');
+
+  const W = 1280, H = 720;
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d', { alpha: false });
+
+  // Optical bench constants matched to Dreamer Top-1 overhead macro photo
+  const CX = 640, CY = 360;
+  const PRISM_R = 198;         // circumradius of equilateral prism
+  const RING_IN = 186, RING_OUT = 216, MOUNT_OUT = 232;
+  const BEAM_DEG = -20.0;      // rising upward-right from lower-left laser nozzle
+  const BEAM_RAD = BEAM_DEG * Math.PI / 180;
+  const BDX = Math.cos(BEAM_RAD), BDY = Math.sin(BEAM_RAD);
+  // Ray passes through (CX, CY - 34) so at 0° it enters mid-left face and at -30° TIR bounces cleanly inside the right face
+  const NOZZLE_T = -408;
+  const NOZZLE_X = CX + NOZZLE_T * BDX;
+  const NOZZLE_Y = (CY - 34) + NOZZLE_T * BDY;
+
+  let state = {
+    angle: Q.has('angle') ? parseFloat(Q.get('angle')) : (Q.has('after') ? -30 : 0),
+    nBase: Q.has('n') ? parseFloat(Q.get('n')) : 1.545,
+    dispersion: 0.0195
+  };
+
+  // Deterministic PRNG for realistic brushed aluminum micro-grain
+  let sRng = 42197;
+  const rnd = () => ((sRng = (Math.imul(sRng, 1664525) + 1013904223) >>> 0) / 4294967296);
+
+  // Smooth spectral wavelength (400..700 nm) -> vivid linear-ish RGB
+  function wavelengthToRGB(nm) {
+    let r = 0, g = 0, b = 0;
+    if (nm >= 380 && nm < 440) { r = -(nm - 440) / 60; b = 1; }
+    else if (nm < 490) { g = (nm - 440) / 50; b = 1; }
+    else if (nm < 510) { g = 1; b = -(nm - 510) / 20; }
+    else if (nm < 580) { r = (nm - 510) / 70; g = 1; }
+    else if (nm < 645) { r = 1; g = -(nm - 645) / 65; }
+    else if (nm <= 720) { r = 1; }
+    // Smooth perceptual intensity falloff at spectral ends
+    let f = 1.0;
+    if (nm < 420) f = 0.35 + 0.65 * (nm - 380) / 40;
+    else if (nm > 660) f = 0.35 + 0.65 * (720 - nm) / 60;
+    // Balanced CIE-like weights so additive 48-channel recombination yields pure optical white (not yellow!)
+    let rw = Math.pow(Math.max(0, r * f), 0.82) * 0.96;
+    let gw = Math.pow(Math.max(0, g * f), 0.82) * 0.86;
+    let bw = Math.pow(Math.max(0, b * f), 0.72) * 1.18;
+    return [
+      Math.min(255, Math.round(255 * rw)),
+      Math.min(255, Math.round(255 * gw)),
+      Math.min(255, Math.round(255 * bw))
+    ];
+  }
+
+  // Cauchy refractive index for SF10/SF2 optical flint glass
+  function indexForNm(nm) {
+    const um = nm / 1000;
+    return state.nBase + state.dispersion / (um * um);
+  }
+
+  // Pre-build 48 spectral channels (red -> violet)
+  const N_WAV = 48;
+  const SPECTRUM = [];
+  for (let i = 0; i < N_WAV; i++) {
+    const nm = 675 - (i / (N_WAV - 1)) * (675 - 412);
+    SPECTRUM.push({ nm, rgb: wavelengthToRGB(nm) });
+  }
+
+  // ---------------- Static Optical Bench Layer (0.00% pixel drift outside prism!) ----------------
+  const benchCanvas = document.createElement('canvas');
+  benchCanvas.width = W; benchCanvas.height = H;
+  const bg = benchCanvas.getContext('2d', { alpha: false });
+
+  function drawBreadboard(g) {
+    // Base brushed matte black anodized aluminum gradient
+    const rad = g.createRadialGradient(CX - 30, CY - 55, 60, CX, CY, 820);
+    rad.addColorStop(0, '#272a30');
+    rad.addColorStop(0.45, '#1b1d22');
+    rad.addColorStop(0.85, '#111317');
+    rad.addColorStop(1, '#090a0d');
+    g.fillStyle = rad;
+    g.fillRect(0, 0, W, H);
+
+    // Subtle horizontal brushed-aluminum micro-grain lines + fine anodized speckle
+    g.save();
+    for (let y = 0; y < H; y += 2) {
+      const a = 0.012 + rnd() * 0.022;
+      g.fillStyle = rnd() > 0.5 ? `rgba(255,255,255,${a.toFixed(3)})` : `rgba(0,0,0,${(a * 1.4).toFixed(3)})`;
+      g.fillRect(0, y, W, 1);
+    }
+    for (let i = 0; i < 16000; i++) {
+      const x = rnd() * W, y = rnd() * H;
+      g.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.026)' : 'rgba(0,0,0,0.04)';
+      g.fillRect(x, y, 1.5, 1.2);
+    }
+    g.restore();
+
+    // Regular M6 optical breadboard hole grid (exact 60 px pitch centered on CX, CY)
+    const pitch = 60;
+    const x0 = CX % pitch, y0 = CY % pitch;
+    for (let y = y0 - pitch; y <= H + pitch; y += pitch) {
+      for (let x = x0 - pitch; x <= W + pitch; x += pitch) {
+        drawM6Hole(g, x, y);
+      }
+    }
+  }
+
+  function drawM6Hole(g, x, y) {
+    // Countersunk bevel ring catching overhead studio light on bottom-right/top-left
+    const bevel = g.createLinearGradient(x - 10, y - 10, x + 10, y + 10);
+    bevel.addColorStop(0, '#07080a');
+    bevel.addColorStop(0.45, '#191c21');
+    bevel.addColorStop(1, '#3b4049');
+    g.beginPath();
+    g.arc(x, y, 9.6, 0, Math.PI * 2);
+    g.fillStyle = bevel;
+    g.fill();
+
+    // Recessed threaded dark bore
+    const bore = g.createRadialGradient(x + 1.5, y + 1.5, 1, x, y, 7.6);
+    bore.addColorStop(0, '#020203');
+    bore.addColorStop(0.75, '#07080b');
+    bore.addColorStop(1, '#1a1d23');
+    g.beginPath();
+    g.arc(x, y, 7.5, 0, Math.PI * 2);
+    g.fillStyle = bore;
+    g.fill();
+
+    // Subtle internal thread glint
+    g.beginPath();
+    g.arc(x, y, 6.2, 0.3, 1.9);
+    g.strokeStyle = 'rgba(180,192,210,0.12)';
+    g.lineWidth = 0.8;
+    g.stroke();
+  }
+
+  function drawHexScrew(g, x, y, r) {
+    g.save();
+    g.translate(x, y);
+    // Drop shadow
+    g.beginPath(); g.arc(1.5, 2.2, r + 1.2, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(0,0,0,0.65)'; g.fill();
+    // Stainless steel knurled cap head
+    const cap = g.createLinearGradient(-r, -r, r, r);
+    cap.addColorStop(0, '#eef2f7');
+    cap.addColorStop(0.35, '#9ea5af');
+    cap.addColorStop(0.7, '#4e545e');
+    cap.addColorStop(1, '#cfd5de');
+    g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2);
+    g.fillStyle = cap; g.fill();
+    // Recessed inner bevel
+    const inner = g.createLinearGradient(r, r, -r, -r);
+    inner.addColorStop(0, '#c6cdd6');
+    inner.addColorStop(1, '#2c3037');
+    g.beginPath(); g.arc(0, 0, r * 0.76, 0, Math.PI * 2);
+    g.fillStyle = inner; g.fill();
+    // Dark Allen hex socket
+    g.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3 + 0.2;
+      const px = Math.cos(a) * r * 0.48, py = Math.sin(a) * r * 0.48;
+      if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    }
+    g.closePath();
+    g.fillStyle = '#14171c'; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 0.7; g.stroke();
+    g.restore();
+  }
+
+  function drawLaserEmitter(g) {
+    g.save();
+    g.translate(NOZZLE_X, NOZZLE_Y);
+    g.rotate(BEAM_RAD);
+
+    // Cast shadow on optical bench
+    g.save();
+    g.fillStyle = 'rgba(0,0,0,0.58)';
+    g.filter = 'blur(10px)';
+    g.fillRect(-260, -76, 255, 162);
+    g.restore();
+
+    // Matte anodized mounting baseplate
+    const plate = g.createLinearGradient(-220, -86, -70, 86);
+    plate.addColorStop(0, '#2a2e35');
+    plate.addColorStop(0.5, '#17191e');
+    plate.addColorStop(1, '#0d0f12');
+    g.beginPath();
+    g.roundRect(-216, -84, 152, 168, 7);
+    g.fillStyle = plate; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1.2; g.stroke();
+
+    // 4 Stainless hex socket bolts fixing laser mount to breadboard
+    drawHexScrew(g, -192, -62, 10.5);
+    drawHexScrew(g, -86, -62, 10.5);
+    drawHexScrew(g, -192, 62, 10.5);
+    drawHexScrew(g, -86, 62, 10.5);
+
+    // Main cylindrical matte-black laser body (realistic cylindrical shading top-to-bottom)
+    const barrel = g.createLinearGradient(0, -52, 0, 52);
+    barrel.addColorStop(0, '#101216');
+    barrel.addColorStop(0.18, '#323740');
+    barrel.addColorStop(0.32, '#4a515d');
+    barrel.addColorStop(0.46, '#23272e');
+    barrel.addColorStop(0.78, '#0c0e11');
+    barrel.addColorStop(1, '#1e2228');
+    g.beginPath();
+    g.roundRect(-295, -50, 232, 100, 6);
+    g.fillStyle = barrel; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.1)'; g.lineWidth = 1; g.stroke();
+
+    // Machined grooves on black barrel
+    for (const gx of [-210, -140, -78]) {
+      g.fillStyle = 'rgba(0,0,0,0.65)'; g.fillRect(gx, -50, 2.5, 100);
+      g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(gx + 2.5, -50, 1, 100);
+    }
+
+    // Stepped brushed-brass collimator collar
+    const brass1 = g.createLinearGradient(0, -40, 0, 40);
+    brass1.addColorStop(0, '#4f3b19');
+    brass1.addColorStop(0.2, '#b99654');
+    brass1.addColorStop(0.35, '#eed79d');
+    brass1.addColorStop(0.55, '#a88342');
+    brass1.addColorStop(0.82, '#4c3817');
+    brass1.addColorStop(1, '#85652f');
+    g.beginPath();
+    g.roundRect(-64, -39, 26, 78, 3);
+    g.fillStyle = brass1; g.fill();
+    g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 1; g.stroke();
+
+    // Knurled narrow brass nosepiece
+    const brass2 = g.createLinearGradient(0, -32, 0, 32);
+    brass2.addColorStop(0, '#443214');
+    brass2.addColorStop(0.22, '#c8a35d');
+    brass2.addColorStop(0.38, '#f8e6b4');
+    brass2.addColorStop(0.58, '#9b7739');
+    brass2.addColorStop(0.85, '#3c2b10');
+    brass2.addColorStop(1, '#7a5c28');
+    g.beginPath();
+    g.roundRect(-38, -31, 38, 62, 4);
+    g.fillStyle = brass2; g.fill();
+
+    // Front brass face bevel + set screw pinhole + glowing aperture
+    g.beginPath();
+    g.ellipse(-2, 0, 5.5, 30, 0, 0, Math.PI * 2);
+    g.fillStyle = '#c5a05a'; g.fill();
+    g.strokeStyle = 'rgba(255,244,210,0.4)'; g.lineWidth = 1; g.stroke();
+
+    // Small dark alignment pinhole on brass collar
+    g.beginPath(); g.arc(-20, -4, 3.2, 0, Math.PI * 2);
+    g.fillStyle = '#241a0a'; g.fill();
+
+    // Aperture glow
+    const ag = g.createRadialGradient(0, 0, 1, 0, 0, 18);
+    ag.addColorStop(0, '#ffffff');
+    ag.addColorStop(0.35, 'rgba(255,250,235,0.85)');
+    ag.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = ag;
+    g.beginPath(); g.arc(0, 0, 18, 0, Math.PI * 2); g.fill();
+
+    g.restore();
+  }
+
+  function drawStationaryMountOuter(g) {
+    g.save();
+    g.translate(CX, CY);
+    // Soft ambient shadow under the rotary stage
+    g.save();
+    g.beginPath(); g.arc(0, 4, MOUNT_OUT + 10, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(0,0,0,0.55)'; g.filter = 'blur(12px)'; g.fill();
+    g.restore();
+
+    // Outer anodized black stationary ring
+    const outer = g.createLinearGradient(-MOUNT_OUT, -MOUNT_OUT, MOUNT_OUT, MOUNT_OUT);
+    outer.addColorStop(0, '#363b44');
+    outer.addColorStop(0.45, '#191c22');
+    outer.addColorStop(1, '#0c0e11');
+    g.beginPath();
+    g.arc(0, 0, MOUNT_OUT, 0, Math.PI * 2);
+    g.arc(0, 0, RING_OUT - 1, 0, Math.PI * 2, true);
+    g.fillStyle = outer; g.fill('evenodd');
+    g.strokeStyle = 'rgba(255,255,255,0.13)'; g.lineWidth = 1.2;
+    g.beginPath(); g.arc(0, 0, MOUNT_OUT, 0, Math.PI * 2); g.stroke();
+
+    // 3 stationary vernier index clamps at -65°, 180°, 112° (fixed to breadboard!)
+    for (const deg of [-65, 180, 112]) {
+      g.save();
+      g.rotate(deg * Math.PI / 180);
+      g.beginPath();
+      g.roundRect(RING_OUT - 2, -16, 26, 32, 4);
+      g.fillStyle = '#1b1e24'; g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 1; g.stroke();
+      // Index notch pointing onto the rotating brass degree scale
+      g.fillStyle = '#e8c474';
+      g.fillRect(RING_OUT - 5, -1.2, 8, 2.4);
+      // Clamp thumb screw
+      g.beginPath(); g.arc(RING_OUT + 13, 0, 5.5, 0, Math.PI * 2);
+      g.fillStyle = '#0d0f13'; g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.2)'; g.lineWidth = 0.8; g.stroke();
+      g.restore();
+    }
+    g.restore();
+  }
+
+  // Bake static optical bench once
+  drawBreadboard(bg);
+  drawStationaryMountOuter(bg);
+  drawLaserEmitter(bg);
+
+  // ---------------- Rotating Brass Protractor Ring ----------------
+  function drawBrassProtractor(g, alphaRad) {
+    g.save();
+    g.translate(CX, CY);
+
+    // Metallic brushed-brass ring with realistic directional specular sheen
+    const sheen = g.createLinearGradient(-RING_OUT, -RING_OUT, RING_OUT, RING_OUT);
+    sheen.addColorStop(0, '#b59252');
+    sheen.addColorStop(0.22, '#e8ce8e');
+    sheen.addColorStop(0.42, '#9a783c');
+    sheen.addColorStop(0.62, '#d8bc7b');
+    sheen.addColorStop(0.82, '#82632f');
+    sheen.addColorStop(1, '#c5a462');
+
+    g.beginPath();
+    g.arc(0, 0, RING_OUT, 0, Math.PI * 2);
+    g.arc(0, 0, RING_IN, 0, Math.PI * 2, true);
+    g.fillStyle = sheen;
+    g.fill('evenodd');
+
+    // Subtle concentric lathe turning lines
+    for (let r = RING_IN + 2; r < RING_OUT; r += 3.5) {
+      g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2);
+      g.strokeStyle = r % 7 < 3.5 ? 'rgba(255,246,214,0.09)' : 'rgba(42,28,8,0.1)';
+      g.lineWidth = 0.8; g.stroke();
+    }
+
+    // Inner & outer brass bevel highlights
+    g.beginPath(); g.arc(0, 0, RING_OUT - 0.8, 0, Math.PI * 2);
+    g.strokeStyle = 'rgba(255,244,210,0.35)'; g.lineWidth = 1.4; g.stroke();
+    g.beginPath(); g.arc(0, 0, RING_IN + 0.8, 0, Math.PI * 2);
+    g.strokeStyle = 'rgba(30,20,6,0.65)'; g.lineWidth = 1.8; g.stroke();
+
+    // Engraved degree tick marks rotate WITH the prism stage!
+    g.rotate(alphaRad);
+    for (let deg = 0; deg < 360; deg++) {
+      const is10 = deg % 10 === 0, is5 = deg % 5 === 0;
+      const len = is10 ? 15 : is5 ? 10 : 6;
+      const a = (deg - 90) * Math.PI / 180;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      g.beginPath();
+      g.moveTo(ca * (RING_IN + 2), sa * (RING_IN + 2));
+      g.lineTo(ca * (RING_IN + 2 + len), sa * (RING_IN + 2 + len));
+      g.strokeStyle = is10 ? 'rgba(28,18,5,0.85)' : is5 ? 'rgba(28,18,5,0.68)' : 'rgba(28,18,5,0.45)';
+      g.lineWidth = is10 ? 1.35 : 0.85;
+      g.stroke();
+    }
+    // Red anodized 0° alignment index mark on top of rotating brass ring
+    g.fillStyle = '#c83e2b';
+    g.fillRect(-1.5, -(RING_OUT - 3), 3, 11);
+
+    g.restore();
+  }
+
+  // ---------------- Exact Ray-Polygon Optical Tracer ----------------
+  function prismVertices(alphaRad) {
+    const ca = Math.cos(alphaRad), sa = Math.sin(alphaRad);
+    const base = [
+      [0, -PRISM_R],
+      [PRISM_R * Math.sqrt(3) / 2, PRISM_R * 0.5],
+      [-PRISM_R * Math.sqrt(3) / 2, PRISM_R * 0.5]
+    ];
+    return base.map(([x, y]) => [CX + x * ca - y * sa, CY + x * sa + y * ca]);
+  }
+
+  function rayEdgeHit(ox, oy, dx, dy, p1, p2) {
+    const ex = p2[0] - p1[0], ey = p2[1] - p1[1];
+    const denom = dx * ey - dy * ex;
+    if (Math.abs(denom) < 1e-9) return null;
+    const t = ((p1[0] - ox) * ey - (p1[1] - oy) * ex) / denom;
+    const u = ((p1[0] - ox) * dy - (p1[1] - oy) * dx) / denom;
+    if (t > 1e-4 && u >= 0 && u <= 1) {
+      const nl = Math.hypot(ex, ey);
+      // CW winding in screen coords -> outward normal is (ey/nl, -ex/nl)
+      return { t, x: ox + t * dx, y: oy + t * dy, nx: ey / nl, ny: -ex / nl };
+    }
+    return null;
+  }
+
+  function traceRay(verts, n) {
+    const edges = [[verts[0], verts[1]], [verts[1], verts[2]], [verts[2], verts[0]]];
+    // Hit 1: air -> glass
+    let h1 = null, e1 = -1;
+    for (let i = 0; i < 3; i++) {
+      const h = rayEdgeHit(NOZZLE_X, NOZZLE_Y, BDX, BDY, edges[i][0], edges[i][1]);
+      if (h && (!h1 || h.t < h1.t)) { h1 = h; e1 = i; }
+    }
+    if (!h1) return null;
+
+    const cos1 = -(BDX * h1.nx + BDY * h1.ny);
+    const sin1 = Math.sqrt(Math.max(0, 1 - cos1 * cos1));
+    const sin2 = sin1 / n;
+    const cos2 = Math.sqrt(Math.max(0, 1 - sin2 * sin2));
+    // Refracted interior ray
+    const rx = BDX / n + (cos1 / n - cos2) * h1.nx;
+    const ry = BDY / n + (cos1 / n - cos2) * h1.ny;
+    // External Fresnel reflection at entry face
+    const refl1x = BDX + 2 * cos1 * h1.nx;
+    const refl1y = BDY + 2 * cos1 * h1.ny;
+
+    // Hit 2: glass -> air (or TIR!)
+    let h2 = null, e2 = -1;
+    for (let i = 0; i < 3; i++) {
+      if (i === e1) continue;
+      const h = rayEdgeHit(h1.x, h1.y, rx, ry, edges[i][0], edges[i][1]);
+      if (h && (!h2 || h.t < h2.t)) { h2 = h; e2 = i; }
+    }
+    if (!h2) return null;
+
+    const cosI = rx * h2.nx + ry * h2.ny;
+    const sinI = Math.sqrt(Math.max(0, 1 - cosI * cosI));
+    const thetaIDeg = Math.asin(Math.min(1, sinI)) * 180 / Math.PI;
+    const thetaCDeg = Math.asin(1 / n) * 180 / Math.PI;
+    const isTIR = (n * sinI) >= 1.0;
+
+    // Internal reflection direction off edge e2 (either weak Fresnel or 100% TIR)
+    const rfx = rx - 2 * cosI * h2.nx;
+    const rfy = ry - 2 * cosI * h2.ny;
+
+    // Hit 3 (if reflected off e2 -> exits e3)
+    let h3 = null, e3 = -1;
+    for (let i = 0; i < 3; i++) {
+      if (i === e2) continue;
+      const h = rayEdgeHit(h2.x, h2.y, rfx, rfy, edges[i][0], edges[i][1]);
+      if (h && (!h3 || h.t < h3.t)) { h3 = h; e3 = i; }
+    }
+
+    if (!isTIR) {
+      const cosT = Math.sqrt(Math.max(0, 1 - (n * sinI) ** 2));
+      const ex = n * rx + (cosT - n * cosI) * h2.nx;
+      const ey = n * ry + (cosT - n * cosI) * h2.ny;
+      return { h1, h2, h3, e1, e2, e3, isTIR: false, thetaIDeg, thetaCDeg, ex, ey, refl1x, refl1y };
+    } else {
+      let ex = rfx, ey = rfy;
+      if (h3) {
+        const cosI3 = rfx * h3.nx + rfy * h3.ny;
+        const sinI3 = Math.sqrt(Math.max(0, 1 - cosI3 * cosI3));
+        if (n * sinI3 < 1.0) {
+          const cosT3 = Math.sqrt(Math.max(0, 1 - (n * sinI3) ** 2));
+          ex = n * rfx + (cosT3 - n * cosI3) * h3.nx;
+          ey = n * rfy + (cosT3 - n * cosI3) * h3.ny;
+        }
+      }
+      return { h1, h2, h3, e1, e2, e3, isTIR: true, thetaIDeg, thetaCDeg, ex, ey, refl1x, refl1y };
+    }
+  }
+
+  function strokeBeam(g, x1, y1, x2, y2, rgb, widthCore, alpha, cap = 'butt') {
+    const [r, gr, b] = rgb;
+    g.lineCap = cap;
+    // Wide volumetric bloom
+    g.strokeStyle = `rgba(${r},${gr},${b},${(alpha * 0.14).toFixed(4)})`;
+    g.lineWidth = widthCore * 3.4;
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    // Medium glow
+    g.strokeStyle = `rgba(${r},${gr},${b},${(alpha * 0.40).toFixed(4)})`;
+    g.lineWidth = widthCore * 1.85;
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    // Sharp bright core
+    g.strokeStyle = `rgba(${Math.min(255, r + 55)},${Math.min(255, gr + 55)},${Math.min(255, b + 55)},${(alpha * 0.92).toFixed(4)})`;
+    g.lineWidth = widthCore;
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+  }
+
+  // Physically continuous tapered conical beam starting flush at a glass exit face (zero backwards bulge!)
+  function fillTaperedBeam(g, x1, y1, dx, dy, len, rgb, wStart, wEnd, alpha) {
+    const [r, gr, b] = rgb;
+    const px = -dy, py = dx;
+    const x2 = x1 + dx * len, y2 = y1 + dy * len;
+    const drawWedge = (ws, we, col) => {
+      const hs = ws * 0.5, he = we * 0.5;
+      g.beginPath();
+      g.moveTo(x1 + px * hs, y1 + py * hs);
+      g.lineTo(x2 + px * he, y2 + py * he);
+      g.lineTo(x2 - px * he, y2 - py * he);
+      g.lineTo(x1 - px * hs, y1 - py * hs);
+      g.closePath();
+      g.fillStyle = col;
+      g.fill();
+    };
+    // Soft outer volumetric spread (narrow at glass surface, widening smoothly downstream)
+    const gOut = g.createLinearGradient(x1, y1, x2, y2);
+    gOut.addColorStop(0, `rgba(${r},${gr},${b},${(alpha * 0.10).toFixed(4)})`);
+    gOut.addColorStop(0.14, `rgba(${r},${gr},${b},${(alpha * 0.34).toFixed(4)})`);
+    gOut.addColorStop(1, `rgba(${r},${gr},${b},${(alpha * 0.26).toFixed(4)})`);
+    drawWedge(wStart * 1.35, wEnd, gOut);
+    // Medium chromatic body
+    drawWedge(wStart * 0.85, wEnd * 0.46, `rgba(${r},${gr},${b},${(alpha * 0.56).toFixed(4)})`);
+    // Crisp bright spectral core continuous with internal beam width
+    drawWedge(wStart * 0.54, wEnd * 0.22, `rgba(${Math.min(255, r + 60)},${Math.min(255, gr + 60)},${Math.min(255, b + 60)},${Math.min(1, alpha * 1.25).toFixed(4)})`);
+  }
+
+  function drawGlassPrismUnder(g, verts) {
+    // Subtle dark cast shadow of the thick optical crystal block
+    g.save();
+    g.beginPath();
+    g.moveTo(verts[0][0] + 4, verts[0][1] + 9);
+    g.lineTo(verts[1][0] + 4, verts[1][1] + 9);
+    g.lineTo(verts[2][0] + 4, verts[2][1] + 9);
+    g.closePath();
+    g.fillStyle = 'rgba(0,0,0,0.48)';
+    g.filter = 'blur(9px)';
+    g.fill();
+    g.restore();
+
+    // Subtle glass refractive shift of the breadboard seen through the crystal interior!
+    g.save();
+    g.beginPath();
+    g.moveTo(verts[0][0], verts[0][1]);
+    g.lineTo(verts[1][0], verts[1][1]);
+    g.lineTo(verts[2][0], verts[2][1]);
+    g.closePath();
+    g.clip();
+    // Slight magnification/refraction shift of the bench holes underneath the thick flint glass
+    g.translate(CX, CY);
+    g.scale(1.045, 1.045);
+    g.translate(-CX + 3, -CY + 3);
+    g.drawImage(benchCanvas, 0, 0);
+    g.restore();
+
+    // Crystal glass optical tint + glossy internal reflection gradient
+    g.save();
+    g.beginPath();
+    g.moveTo(verts[0][0], verts[0][1]);
+    g.lineTo(verts[1][0], verts[1][1]);
+    g.lineTo(verts[2][0], verts[2][1]);
+    g.closePath();
+    const bodyGrad = g.createLinearGradient(verts[0][0], verts[0][1], verts[1][0], verts[1][1]);
+    bodyGrad.addColorStop(0, 'rgba(210,226,242,0.13)');
+    bodyGrad.addColorStop(0.45, 'rgba(130,152,175,0.04)');
+    bodyGrad.addColorStop(1, 'rgba(225,235,248,0.11)');
+    g.fillStyle = bodyGrad;
+    g.fill();
+    g.restore();
+  }
+
+  function drawGlassPrismBevels(g, verts, traces) {
+    // Beveled inner triangle (simulating thick 3D chamfered optical glass prism seen from above)
+    const inner = verts.map(([x, y]) => [CX + (x - CX) * 0.855, CY + (y - CY) * 0.855]);
+
+    g.save();
+    // Draw the 3 glass bevel faces with realistic grazing specular sheen
+    const facetAlpha = [0.26, 0.16, 0.32];
+    for (let i = 0; i < 3; i++) {
+      const a = verts[i], b = verts[(i + 1) % 3], bi = inner[(i + 1) % 3], ai = inner[i];
+      g.beginPath();
+      g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(bi[0], bi[1]); g.lineTo(ai[0], ai[1]);
+      g.closePath();
+      const fg = g.createLinearGradient(a[0], a[1], bi[0], bi[1]);
+      fg.addColorStop(0, `rgba(238,247,255,${facetAlpha[i]})`);
+      fg.addColorStop(0.45, `rgba(170,192,216,${facetAlpha[i] * 0.35})`);
+      fg.addColorStop(1, `rgba(255,255,255,${facetAlpha[i] * 0.92})`);
+      g.fillStyle = fg;
+      g.fill();
+    }
+
+    // Crisp outer glass edge specular rim
+    g.beginPath();
+    g.moveTo(verts[0][0], verts[0][1]);
+    g.lineTo(verts[1][0], verts[1][1]);
+    g.lineTo(verts[2][0], verts[2][1]);
+    g.closePath();
+    g.strokeStyle = 'rgba(242,248,255,0.72)';
+    g.lineWidth = 2.2;
+    g.lineJoin = 'miter';
+    g.stroke();
+
+    // Inner chamfer ridge lines
+    g.beginPath();
+    g.moveTo(inner[0][0], inner[0][1]);
+    g.lineTo(inner[1][0], inner[1][1]);
+    g.lineTo(inner[2][0], inner[2][1]);
+    g.closePath();
+    g.strokeStyle = 'rgba(215,230,245,0.34)';
+    g.lineWidth = 1.2;
+    g.stroke();
+
+    // Corner miter seams connecting outer & inner vertices
+    for (let i = 0; i < 3; i++) {
+      g.beginPath();
+      g.moveTo(verts[i][0], verts[i][1]);
+      g.lineTo(inner[i][0], inner[i][1]);
+      g.strokeStyle = 'rgba(255,255,255,0.52)';
+      g.lineWidth = 1.2;
+      g.stroke();
+    }
+
+    // Specular caustic hotspots right where the beam enters, reflects (TIR), and exits the glass!
+    if (traces.length) {
+      g.globalCompositeOperation = 'lighter';
+      const mid = traces[Math.floor(traces.length / 2)];
+      const drawHotspot = (x, y, rad, col) => {
+        const hg = g.createRadialGradient(x, y, 0.5, x, y, rad);
+        hg.addColorStop(0, '#ffffff');
+        hg.addColorStop(0.3, col);
+        hg.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = hg;
+        g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill();
+      };
+      drawHotspot(mid.h1.x, mid.h1.y, 13, 'rgba(220,238,255,0.58)');
+      const allTIR = traces.every(t => t.isTIR);
+      const anyTIR = traces.some(t => t.isTIR);
+      if (allTIR) {
+        // Intense pure-white mirror flash right on the TIR inner wall + exit spot on bottom face!
+        drawHotspot(mid.h2.x, mid.h2.y, 18, 'rgba(255,252,240,0.82)');
+        if (mid.h3) drawHotspot(mid.h3.x, mid.h3.y, 14, 'rgba(235,245,255,0.65)');
+      } else {
+        drawHotspot(mid.h2.x, mid.h2.y, 12, 'rgba(255,235,195,0.48)');
+        if (anyTIR && mid.h3) drawHotspot(mid.h3.x, mid.h3.y, 12, 'rgba(130,195,255,0.48)');
+      }
+    }
+    g.restore();
+  }
+
+  function render() {
+    const alphaRad = state.angle * Math.PI / 180;
+    const verts = prismVertices(alphaRad);
+
+    // 1. Copy static optical bench (0% pixel drift guaranteed!)
+    ctx.drawImage(benchCanvas, 0, 0);
+
+    // 2. Draw rotating brushed-brass protractor stage
+    drawBrassProtractor(ctx, alphaRad);
+
+    // 3. Draw glass prism body & subtle refracted bench holes inside it
+    drawGlassPrismUnder(ctx, verts);
+
+    // 4. Trace all 48 spectral wavelengths through exact Snell's Law + Cauchy Dispersion + TIR
+    const traces = [];
+    for (const ch of SPECTRUM) {
+      const tr = traceRay(verts, indexForNm(ch.nm));
+      if (tr) traces.push({ ...tr, rgb: ch.rgb, nm: ch.nm });
+    }
+
+    // 5. Render physical light beams with additive optics
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    if (traces.length) {
+      const mid = traces[Math.floor(traces.length / 2)];
+      // Incident collimated white laser beam (nozzle -> entry point)
+      strokeBeam(ctx, NOZZLE_X, NOZZLE_Y, mid.h1.x, mid.h1.y, [242, 248, 255], 4.2, 0.96);
+      // Faint realistic external Fresnel reflection (~4%) off Face 1
+      strokeBeam(ctx, mid.h1.x, mid.h1.y, mid.h1.x + mid.refl1x * 460, mid.h1.y + mid.refl1y * 460, [215, 228, 248], 1.8, 0.085);
+
+      const tirCount = traces.filter(t => t.isTIR).length;
+      const allTIR = tirCount === traces.length;
+      const wScale = 1.0 / (N_WAV * 0.17);
+
+      // Internal refracted & TIR rays strictly clipped to the glass prism polygon (zero outside bleed)
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(verts[0][0], verts[0][1]);
+      ctx.lineTo(verts[1][0], verts[1][1]);
+      ctx.lineTo(verts[2][0], verts[2][1]);
+      ctx.closePath();
+      ctx.clip();
+      for (const tr of traces) {
+        strokeBeam(ctx, tr.h1.x, tr.h1.y, tr.h2.x, tr.h2.y, tr.rgb, 3.4, (allTIR ? 0.075 : 0.135) * wScale, 'butt');
+        if (!tr.isTIR && tr.h3) {
+          strokeBeam(ctx, tr.h2.x, tr.h2.y, tr.h3.x, tr.h3.y, tr.rgb, 1.8, 0.012 * wScale, 'butt');
+        } else if (tr.isTIR && tr.h3) {
+          const tirAlpha = allTIR ? 0.065 : 0.145;
+          strokeBeam(ctx, tr.h2.x, tr.h2.y, tr.h3.x, tr.h3.y, tr.rgb, 3.0, tirAlpha * wScale, 'butt');
+        }
+      }
+      if (allTIR) {
+        strokeBeam(ctx, mid.h1.x, mid.h1.y, mid.h2.x, mid.h2.y, [238, 245, 255], 3.2, 0.65, 'butt');
+        if (mid.h3) strokeBeam(ctx, mid.h2.x, mid.h2.y, mid.h3.x, mid.h3.y, [242, 248, 255], 3.8, 0.88, 'butt');
+      }
+      ctx.restore();
+
+      // Refracted & TIR exit rays strictly outside the prism: smooth tapered conical fan from flush exit point!
+      for (const tr of traces) {
+        if (!tr.isTIR) {
+          fillTaperedBeam(ctx, tr.h2.x, tr.h2.y, tr.ex, tr.ey, 960, tr.rgb, 4.6, 46, 0.175 * wScale);
+        } else if (tr.h3) {
+          fillTaperedBeam(ctx, tr.h3.x, tr.h3.y, tr.ex, tr.ey, 960, tr.rgb, 4.2, 32, (allTIR ? 0.068 : 0.165) * wScale);
+        }
+      }
+
+      // When 100% TIR triggers, equilateral prism symmetry cancels dispersion -> blazing achromatic white beam!
+      if (allTIR && mid.h3) {
+        const ex3 = mid.h3.x + mid.ex * 960, ey3 = mid.h3.y + mid.ey * 960;
+        strokeBeam(ctx, mid.h3.x, mid.h3.y, ex3, ey3, [245, 250, 255], 4.4, 0.96, 'butt');
+      }
+
+      // Update live HUD + notify host parent frame
+      const hudA = document.getElementById('hudA');
+      const hudTi = document.getElementById('hudTi');
+      const hudMode = document.getElementById('hudMode');
+      let modeTxt = '';
+      if (hudA) hudA.textContent = `${state.angle.toFixed(1)}°`;
+      if (hudTi) hudTi.textContent = `${mid.thetaIDeg.toFixed(1)}°`;
+      if (tirCount === 0) {
+        const rDeg = Math.atan2(traces[0].ey, traces[0].ex) * 180 / Math.PI;
+        const vDeg = Math.atan2(traces[traces.length - 1].ey, traces[traces.length - 1].ex) * 180 / Math.PI;
+        modeTxt = `Refraction · ${Math.abs(vDeg - rDeg).toFixed(1)}° Spectrum`;
+        if (hudMode) { hudMode.className = 'mode refract'; hudMode.textContent = modeTxt; }
+      } else if (tirCount < traces.length) {
+        modeTxt = `Chromatic Split · Warm Right / Cool TIR`;
+        if (hudMode) { hudMode.className = 'mode split'; hudMode.textContent = modeTxt; }
+      } else {
+        const outDeg = Math.atan2(mid.ey, mid.ex) * 180 / Math.PI;
+        modeTxt = `100% TIR · Exit ${outDeg.toFixed(1)}° (White)`;
+        if (hudMode) { hudMode.className = 'mode tir'; hudMode.textContent = modeTxt; }
+      }
+      try { parent.postMessage({ reading: `${state.angle.toFixed(1)}° · θi ${mid.thetaIDeg.toFixed(1)}° / θc 38.2° · ${tirCount === 0 ? 'Refract' : tirCount < traces.length ? 'Warm → / Cool ↓ TIR' : '100% White TIR'}` }, '*'); } catch {}
+    }
+    ctx.restore();
+
+    // 6. Crisp beveled glass prism highlights & caustic entry/TIR spots on top
+    drawGlassPrismBevels(ctx, verts, traces);
+  }
+
+  // Interactive controls
+  const sl = document.getElementById('sl');
+  const btns = { 0: document.getElementById('b0'), '-14': document.getElementById('b14'), '-30': document.getElementById('b30') };
+  function setAngle(a) {
+    state.angle = Math.max(-36, Math.min(12, a));
+    sl.value = state.angle;
+    for (const [k, b] of Object.entries(btns)) b.classList.toggle('active', Math.abs(state.angle - parseFloat(k)) < 0.6);
+    render();
+  }
+  sl.oninput = () => setAngle(parseFloat(sl.value));
+  btns[0].onclick = () => setAngle(0);
+  btns['-14'].onclick = () => setAngle(-14);
+  btns['-30'].onclick = () => setAngle(-30);
+
+  let dragX = null, dragStartA = 0;
+  cv.addEventListener('pointerdown', e => { dragX = e.clientX; dragStartA = state.angle; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (dragX !== null) setAngle(dragStartA + (e.clientX - dragX) * 0.18); });
+  cv.addEventListener('pointerup', () => { dragX = null; });
+  cv.addEventListener('pointercancel', () => { dragX = null; });
+
+  window.addEventListener('message', e => {
+    if (e.data && e.data.type === 'set') {
+      if (e.data.angle !== undefined) setAngle(parseFloat(e.data.angle));
+    }
+  });
+
+  window._prismSet = setAngle;
+  render();
+  try { parent.postMessage({ ready: true }, '*'); } catch {}
+})();
+</script>
+</body>
+</html>

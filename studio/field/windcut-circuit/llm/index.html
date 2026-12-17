@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Windcut Circuit · Karst Isles</title>
+<style>
+* { box-sizing:border-box; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent }
+body { margin:0; overflow:hidden; background:#8fd2d8; color:white; font:600 16px Arial,sans-serif; touch-action:none }
+#flight { display:block; width:100vw; height:100dvh }
+#hud { position:absolute; inset:0; --pad:clamp(12px,3.3vw,48px); pointer-events:none; font-size:clamp(10px,1.2vw,19px); text-shadow:0 1px 5px #112d344d }
+.strip { position:absolute; left:var(--pad); top:var(--pad); display:flex; background:rgba(12,44,54,.82); border-radius:.68em; align-items:center; padding:.9em 0; box-shadow:0 6px 24px #12384218; backdrop-filter:blur(10px) }
+.item { padding:0 1.32em; border-right:1px solid #b8e8ef4f; font-variant-numeric:tabular-nums }
+.item:last-child { border:0 }
+small { text-transform:uppercase; font-size:.67em; letter-spacing:.18em; color:#b8dedf; display:block; margin-bottom:.35em; line-height:1.1 }
+.item b { font-size:1.65em; font-weight:700; letter-spacing:-.04em; line-height:1 }
+.item span { color:#b8dedf; font-size:1em; margin-left:.25em }
+#place { color:#ffdb75 }
+#clock { display:inline-block; width:4.11em }
+#map { width:12em; height:12em; filter:drop-shadow(0 2px 6px #12353b66) }
+.route { position:absolute; right:var(--pad); top:var(--pad); text-align:center; color:white; text-shadow:0 2px 5px #113438aa; font-size:.95em }
+#gate { letter-spacing:.15em; font-size:.76em }
+#speedbox { position:absolute; left:var(--pad); bottom:var(--pad); display:flex; align-items:baseline; gap:.5em; font-style:italic; text-shadow:0 2px 7px #0a394494 }
+#speed { font-size:3.35em; line-height:1; letter-spacing:-.065em }
+#speedbox span { font-size:.74em; letter-spacing:.14em }
+#power { position:absolute; top:110%; height:.27em; width:8.2em; background:#16424c55; transform:skew(-25deg) }
+#power i { display:block; background:#ffde77; height:100% }
+button { pointer-events:auto; border:none; padding:0; cursor:pointer; background:#122f3ccc; color:white; font:inherit; border-radius:.62em; touch-action:none }
+button:active,.held { color:#163642; background:#ffdc79 }
+#controls { position:absolute; right:var(--pad); bottom:var(--pad); display:flex; gap:.55em }
+#controls button { width:2.7em; height:2.7em; display:grid; place-items:center }
+svg { width:1.3em; height:1.3em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+#touch { display:none }
+.prompt { position:absolute; left:50%; bottom:var(--pad); transform:translateX(-50%); white-space:nowrap; background:#12333dd9; border-radius:2em; padding:.84em 1.35em; font-size:.85em; font-weight:500 }
+.prompt b { color:#ffe49c; margin-right:.23em }
+#message { position:absolute; top:21%; left:50%; transform:translateX(-50%); text-align:center; color:#fff; text-shadow:0 2px 8px #174859; font-size:.95em; letter-spacing:.13em; font-weight:800; white-space:nowrap }
+#panel { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); padding:2.3em 3.3em; text-align:center; background:#0e323eeb; border-radius:1em; backdrop-filter:blur(18px) }
+h1 { margin:.25em 0; font-size:2.45em; letter-spacing:-.05em; white-space:nowrap }
+#detail { font-weight:400; color:#c4e1e6; margin:.5em 0 1.5em; white-space:nowrap }
+#resume { background:#ffdb7c; color:#193542; font-weight:700; padding:.9em 2em }
+.mobile { display:none }
+@media(pointer:coarse),(max-width:750px) {
+ #touch { display:flex; position:absolute; left:var(--pad); right:var(--pad); bottom:max(16px,env(safe-area-inset-bottom)); gap:8px }
+ #touch button { width:clamp(48px,10vw,72px); height:clamp(48px,10vw,72px); font-size:24px }
+ #brake { margin-left:auto }
+ #controls { right:var(--pad); bottom:104px }
+ #controls button { width:34px; height:34px }
+ #speedbox { bottom:110px }
+ .prompt { bottom:24%; font-size:11px }
+ .mobile { display:inline }
+ .desktop { display:none }
+ .item { padding:0 .9em }
+ #map { width:9em; height:9em }
+}
+@media(max-height:480px) { #controls { bottom:90px } #speedbox { bottom:94px } .prompt { bottom:8% } }
+</style>
+</head>
+<body>
+<canvas id="flight" aria-label="Windcut Circuit glider race"></canvas>
+<div id="hud">
+ <div class="strip">
+  <div class="item"><small>Place</small><b id="place">5</b><span>/ 5</span></div>
+  <div class="item"><small>Lap</small><b id="lap">1</b><span>/ 3</span></div>
+  <div class="item"><small>Time</small><b id="clock">0:00.00</b></div>
+ </div>
+ <div class="route"><canvas id="map" width="440" height="440"></canvas><div id="gate"></div></div>
+ <div id="speedbox"><b id="speed">0</b><span>KM/H</span><div id="power"><i></i></div></div>
+ <div id="controls">
+  <button id="reset" aria-label="Restart (R)" title="Restart (R)"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+  <button id="pause" aria-label="Pause (P)" title="Pause (P)"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 6v12M16 6v12"/></svg></button>
+ </div>
+ <div id="touch">
+  <button id="left" aria-label="Steer left">←</button><button id="right" aria-label="Steer right">→</button>
+  <button id="brake" aria-label="Brake">↓</button><button id="gas" aria-label="Accelerate">↑</button>
+ </div>
+ <div class="prompt" id="prompt"><span class="desktop"><b>↑</b> Accelerate　 <b>← →</b> Steer　 <b>↓</b> Brake</span><span class="mobile">Hold ↑ to launch</span></div>
+ <div id="message"></div>
+ <div id="panel" hidden><small>Windcut Circuit</small><h1 id="heading"></h1><div id="detail"></div><button id="resume">Resume</button></div>
+</div>
+<script src="../../vendor/three.min.js"></script><script src="course.js"></script><script src="race.js"></script>
+</body>
+</html>

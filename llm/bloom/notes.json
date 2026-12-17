@@ -1,0 +1,81 @@
+{
+  "protocol": "DAG-14 / pilot 01",
+  "case": "bloom",
+  "generator": "GPT-6.3 Astra, text only",
+  "prompt": {
+    "llm_brief": "From the task text alone, implement an original polished, functional artifact in English, with no generated reference or remote dependency. Execute, inspect and refine it. Meet the delivery contract. Save the source.",
+    "task": "A vertical art print for NIGHT BLOOM, a nocturnal botanical exhibition. One monumental flower constructed from intricate filaments, a dramatically dark ground, the date 21 JUN and a clear typographic hierarchy.",
+    "target": "Editable poster with high-resolution export. Recolor only the flower, preserving lettering and background.",
+    "size": "896x1152",
+    "assignment": "You are the text-only GPT-6.3 Astra generator. Work only in pilot/llm/bloom/ create index.html, checks.py (deterministic Playwright test + exports), notes.json, before.png and after.png (actual high-resolution matching poster exports). Read pilot/cases.json task bloom and llm_brief. Design an exceptionally beautiful fine-art exhibition poster, premium typography, high-detail ethereal almost photographic enormous generative filament flower of cream/coral/orange on midnight black, with gradients, detail, grain, richly layered generative contours. Very polished, design festival quality. Have user change flower color only (a dramatic teal/purple second edition), edit title/date, download HD PNG. Responsive immersive layout in 16:9 iframe, full standalone HTML offline. Check recoloring keeps non-flower pixels, lettering and background intact with a real before/after measured check, measure edit redraw time; no fabricated numbers. Preserve first revision if substantive changes. Inspect and refine using Chromium Playwright and PIL. No paid calls, other work, or secrets. Store actual prompt+evidence and limitations in notes.json. ReadLints. Return concise checks and paths."
+  },
+  "design": "Original offline Canvas 2D artwork. Seed 8261 drives finely varied threads along hand-placed cubic ribs, ruffled rims, pollen, stamens, soft exposure halo and grain. Hand-drawn high-contrast vector capitals and numerals. Fixed stem, airborne dust, ground and type; the flower exposure alone feeds five color maps. Ember is the default. Aurora is the teal/violet edit. No input imagery, remote resources or paid services.",
+  "revision": "revision-01.zip preserves the first HTML, scaled Chromium export and studio screenshot. The initial proof clipped too much central detail. Subsequent passes reduced filament intensity, separated stamens with shadow, reshaped the foreground folds, adjusted tilt and framing, improved preview resampling, isolated the stem and dust, and expanded the hand-lettered alphabet.",
+  "verification": "Run python3 checks.py in this folder with Playwright Chromium, Pillow and NumPy. Exports are actual PNG downloads at three times the brief dimensions per axis. The fixed-seed check compares every decoded RGB pixel with a pre-lookup flower mask and a separately rendered text-on-black mask (including antialiasing). It also tests full header/footer strips independently, changes title and date, compares reset and reload to the original export, and checks viewport overflow. The script updates evidence after passing. Timings are five real alternating color clicks, beginning with Aurora; synchronous event capture through bubble includes the HD recolor and preview redraw. The second measure waits for two animation frames.",
+  "limitations": [
+    "Raster RGB PNG, no vector or CMYK output, bleed or print calibration. The flower is a procedural interpretation, not a photograph or a botanically exact specimen.",
+    "Five designed palettes; no arbitrary hue selection or structural editing. Titles and dates use capitals, with a local serif fallback for unsupported characters. Venue and time are fictional exhibition copy and are fixed.",
+    "Flower mask includes filament tips, stamens and their soft halo. It comes from the renderer, not an independent manual segmentation.",
+    "The offline tests exercise local Chromium at iframe-sized viewports; a host sandbox must permit JavaScript and downloads. Timing varies by hardware and excludes PNG encoding, initial generation and monitor latency. System fonts and rasterizers can differ across platforms."
+  ],
+  "evidence": {
+    "chromium": "148.0.7778.96",
+    "offline": true,
+    "page_errors": [],
+    "dimensions": [
+      2688,
+      3456
+    ],
+    "viewports": [
+      [
+        1280,
+        720
+      ],
+      [
+        960,
+        540
+      ],
+      [
+        640,
+        360
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "rgb_comparison": {
+      "flower_pixels": 4328295,
+      "flower_pixels_changed": 4326489,
+      "pixels_max_channel_change_over_40": 2841130,
+      "lettering_pixels": 412172,
+      "lettering_changed": 0,
+      "background_pixels": 4549261,
+      "background_changed": 0,
+      "nonflower_max_channel_change": 0,
+      "full_header_and_footer_unchanged": true
+    },
+    "edited_title_date_verified_in_download": true,
+    "reset_and_reload_rgb_match": true,
+    "click_redraw_ms": [
+      39,
+      37.6,
+      60.6,
+      64.3,
+      27.8
+    ],
+    "median_click_redraw_ms": 39,
+    "click_through_two_animation_frames_ms": [
+      44.7,
+      43.4,
+      66.6,
+      70.3,
+      33.7
+    ],
+    "sha256": {
+      "index.html": "81d52270a336327e646cdca5d25139b706146b22d395a9b72ad20cc5e1aa5bf1",
+      "before.png": "e08075c304a804a4e9ef49ba4ac2fab6ea87cb8b80537053e008228cb770ca54",
+      "after.png": "75c633929c77519d852624d8398cb0830053e6ec02fa080e25cf17656cada943"
+    }
+  }
+}

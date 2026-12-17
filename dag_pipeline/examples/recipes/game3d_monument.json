@@ -1,0 +1,17 @@
+{
+  "case_id": "monument",
+  "mode": "game3d",
+  "title": "Monument Sanctuary Impossible-Geometry 3D Puzzle",
+  "prompt": "Isometric sunlit Monument Valley sandstone temple floating above tranquil teal sea with terraced stairs, arches, a rotating brass crank wheel that aligns a floating sandstone bridge to a glowing beacon tower, and a small white-robed traveler.",
+  "step1_dream": {
+    "model": "MiniMax-H3-Image",
+    "n_proposals": 5,
+    "size": "1280x736",
+    "selected_anchor_in_repo": "studio/ext/media/diff-monument.webp"
+  },
+  "step3_4_realize_and_refine": {
+    "model": "gpt-6.3-astra",
+    "key_architecture": "Interactive isometric 3D architectural puzzle with rotatable perspective, animated brass crank docking sequence, autonomous pathfinding traveler, beacon illumination, and procedural Web Audio chimes.",
+    "artifact_in_repo": "studio/ext/app/showcase.html?i=16&m=dag"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "title": "Diffusion-Augmented Generation",
+  "canvas": [
+    1600,
+    900
+  ],
+  "svg_bytes": 1282586,
+  "brief_checks": {
+    "stages": [
+      "Text prompt",
+      "Dream (5 static images)",
+      "Select (1 image)",
+      "Realize (code)",
+      "Execute"
+    ],
+    "feedback": "Vermilion arrow from execution back up into the code glyph.",
+    "proposals": "Four different petal profiles and the selected fourth study, marked by red corners.",
+    "outputs": [
+      "Image",
+      "Video",
+      "Game",
+      "3D",
+      "Slides",
+      "Web"
+    ],
+    "validation": "Parsed SVG, local references only, no embedded images; 23 SVG text boxes in bounds without mutual overlap in offline Playwright Chromium."
+  },
+  "edit_hooks": [
+    "REAR, MIDDLE, LIPS, STEM, FEELERS: flower control points",
+    "study(): proposal shapes",
+    "realize(), execute(): code, lamp and feedback",
+    "outputs(): six output icons and spacing"
+  ],
+  "limitations": [
+    "System serif and monospace fonts may vary across platforms.",
+    "The code and equations are illustrative excerpts, not a complete renderer.",
+    "SVG paper texture uses native feTurbulence; viewers without filters can omit the grain."
+  ]
+}

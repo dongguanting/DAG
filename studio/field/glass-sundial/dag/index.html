@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass Sundial</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#171531;--paper:#f8f6f1;--accent:#ef581f}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;display:grid;min-height:100svh;place-items:center}
+main{width:min(94vw,1280px,calc((100svh - 175px)*1.73913));min-width:min(640px,94vw);padding:15px 0}
+header,footer,.tools,.time,label,button{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:20px}
+header{padding-bottom:17px}
+h1{margin:0;font:normal clamp(27px,3.1vw,42px)/1.15 Georgia,serif;letter-spacing:-.046em}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1280/736;border-radius:4px}
+footer{padding-top:18px}
+button,input,label{cursor:pointer}
+button{background:transparent;border:0;padding:0;color:inherit;justify-content:center;font:inherit}
+button:hover{color:var(--accent)}
+.tools{gap:16px;font-size:13px}
+label{gap:10px}
+input[type=color]{appearance:none;width:26px;height:26px;padding:0;border:2px solid var(--paper);box-shadow:0 0 0 1px #1917383b;border-radius:50%;background:none;overflow:hidden}
+input::-webkit-color-swatch-wrapper{padding:0}
+input::-webkit-color-swatch{border:none;border-radius:50%}
+input::-moz-color-swatch{border:0;border-radius:50%}
+#reset{border-left:1px solid #d5d2cd;padding-left:15px;gap:5px}
+#play{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;flex:none}
+#play:hover{background:var(--accent)}
+#scrub{appearance:none;background:transparent;margin:0;min-width:60px;flex:1;height:27px;--fraction:0%}
+#scrub::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,var(--accent) var(--fraction),#d6d2ca var(--fraction))}
+#scrub::-webkit-slider-thumb{appearance:none;background:var(--accent);width:13px;height:13px;margin-top:-5px;border-radius:50%}
+#scrub::-moz-range-thumb{background:var(--accent);border:none}
+#scrub::-moz-range-progress{background:var(--accent)}
+#scrub::-moz-range-track{background:#d6d2ca}
+.time{gap:10px;font:13px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.time span{color:#78757e}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.clean{display:block;background:#111}
+.clean main{width:100%;min-width:0;padding:0}
+.clean canvas{border-radius:0}
+.clean header,.clean footer{display:none}
+@media(max-width:540px){header,footer{gap:10px}.tools{gap:10px;font-size:12px}#reset{padding-left:9px}#reset span,.time span{display:none}#play{width:38px;height:38px}.time{font-size:12px}h1{font-size:24px}label{gap:6px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Glass Sundial</h1>
+<div class="tools">
+<label for="color"><input id="color" type="color" value="#05c6d9">Middle pane</label>
+<button id="reset" aria-label="Reset middle color" title="Reset middle color"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10a8.5 8.5 0 1 1 1.5 7M4 3v7h7"/></svg><span>Reset</span></button>
+</div>
+</header>
+<canvas width="1280" height="736" id="scene" aria-label="Three arched panes cast a flower of light beneath a moving sun."></canvas>
+<footer>
+<button id="play" aria-label="Play"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path id="icon" d="M7 4v16l13-8Z"/></svg></button>
+<input aria-label="Film time" id="scrub" type="range" min="0" max="5" step="0.001" value="0">
+<div class="time"><output id="time">0:00.00</output><span>/ 0:05.00</span></div>
+</footer>
+</main>
+<script src="./sundial.js"></script>
+</body>
+</html>

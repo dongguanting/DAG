@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunrooms — A daylight study</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="views"></div>
+<header>
+ <section><h1>Sunrooms</h1><p>Residential daylight study</p></section>
+ <nav><div class="pair"><button id="a" aria-label="Apartment A">A</button><button id="b" aria-label="Apartment B">B</button></div><button id="compare">Compare</button><button id="inside">Interior ↗</button></nav>
+</header>
+<div id="data"></div>
+<div id="hint" role="status"></div>
+<footer>
+<button id="play" aria-label="Play day"></button>
+<output id="time"></output>
+<div class="rail">
+<div class="labels"><span>Dawn</span><span>Midday</span><span>Sunset</span><span>Night</span></div>
+<div class="ticks"></div><div id="needle"></div>
+<input type="range" id="clock" aria-label="Time of day" min="300" max="1320" step="1" value="855">
+</div>
+</footer>
+<script src="../../vendor/three.min.js"></script><script src="model.js"></script><script src="app.js"></script>
+</body></html>

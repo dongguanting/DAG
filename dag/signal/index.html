@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wave Bench — WB-01 Synthesizer</title>
+<style>
+* {box-sizing:border-box}
+:root {--ink:#242422;--ivory:#eee3ca;--gold:#ffb358;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+body {margin:0;display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:26px 0 38px;
+ background:radial-gradient(ellipse at 46% 25%,#f7eed9,#e6d6b9 77%,#d3c1a2);color:var(--ivory);font:14px Arial,Helvetica,sans-serif}
+body::before,.bench::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--grain);mix-blend-mode:multiply}
+body::before{position:fixed;opacity:.22}
+button,input{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button {border:0;padding:0;background:none}
+button:focus-visible,input:focus-visible,.dial:focus-visible {outline:2px solid #ffad45;outline-offset:4px;z-index:6}
+.bench {position:relative;isolation:isolate;width:min(1100px,93vw);padding:0 min(3vw,38px) 32px;border-radius:21px;
+ background:linear-gradient(116deg,#42413c -22%,#302f2b 24%,#252523 69%,#292926);
+ box-shadow:inset 0 1px 2px #ffffff95,inset 0 0 3px 2px #141413,0 1px 0 1px #24231e,0 7px 0 1px #191916,0 9px 2px #171611,
+ 0 12px 9px #251c0db0,0 25px 35px -8px #3b29178f,0 40px 80px -30px #46362186;
+ user-select:none;-webkit-user-select:none}
+.bench::after {border-radius:inherit;opacity:.17;mix-blend-mode:overlay;z-index:10}
+.screw {position:absolute;top:16px;left:16px;width:10px;height:10px;box-shadow:0 1px 1px #ffffff42,0 -1px 1px #000,inset 0 1px 1px #aba595;background:linear-gradient(#605f58,#383733);border-radius:50%}
+.screw::after {content:"";position:absolute;inset:4px 1px;transform:rotate(-40deg);background:#151512;box-shadow:0 1px #ffffff30}
+.right {left:auto;right:16px;transform:rotate(74deg)}
+.bottom {top:auto;bottom:13px;transform:rotate(52deg)}
+.bottom.right {transform:rotate(19deg)}
+header,.brand,.power,.controls,.wave-buttons,.readout,.oct-buttons,.side,.lights,.keybed {display:flex;align-items:center}
+header {height:78px;gap:22px;padding-inline:4px}
+.brand {gap:12px;flex:1}
+.brand svg {width:50px;color:#f3a345;filter:drop-shadow(0 1px 1px #0006)}
+h1 {margin:0;letter-spacing:-1.6px;font-size:32px;font-weight:800;text-shadow:0 1px 2px #141411;white-space:nowrap}
+.model {border:1px solid #b1a993;border-radius:3px;padding:3px 6px 2px;font: bold 12px var(--mono);letter-spacing:1px;color:#d1c7af;margin:4px 0 0 4px}
+.vents {width:152px;height:29px;background:repeating-linear-gradient(90deg,#11110f 0 4px,#ffffff19 4px 5px,transparent 5px 10px);mask:linear-gradient(black 0 0) center/100% calc(100% - 4px) no-repeat,radial-gradient(ellipse 2.5px 2.5px at 2.5px 2.5px,#000 95%,transparent) left top/10px 100% repeat-x,radial-gradient(ellipse 2.5px 2.5px at 2.5px calc(100% - 2.5px),#000 95%,transparent) left bottom/10px 100% repeat-x}
+.label,h2,.power,.hint {font-size:11px;letter-spacing:1.65px;text-transform:uppercase;font-weight:700;line-height:1.2;text-shadow:0 1px 1px #111}
+h2 {margin:0;text-align:center}
+.power {gap:10px;margin-left:13px;font-size:10px}
+.lamp {display:block;width:7px;height:7px;background:#514332;border-radius:50%;box-shadow:0 0 0 2px #161513,0 2px 2px 1px #ffffff31}
+.bench:not(.off) :is([aria-pressed=true] .lamp,.lamp.lit) {background:#ffbc50;box-shadow:0 0 0 2px #181510,inset 0 1px 2px #fff6c5,0 0 9px #ffa431cf,0 0 17px #fc982577}
+.switch {width:47px;height:24px;border-radius:4px;border:2px solid #151512;background:#100f0d;box-shadow:0 1px 1px #fff4,inset 0 2px 2px #000;margin-left:2px}
+.switch::before {content:"";display:block;width:23px;height:19px;border-radius:2px;background:linear-gradient(#fff6d9,#cfbea0);box-shadow:inset 0 1px 1px #fff,0 1px 0 #706756,0 2px 4px #000;transition:transform .1s}
+[aria-pressed=true] .switch::before {transform:translateX(20px)}
+.scope {position:relative;border-radius:14px;padding:9px;height:196px;
+ background:linear-gradient(#151513,#23221f);box-shadow:0 1px 1px 1px #ffffff2b,inset 0 2px 3px 1px #090907,inset 0 -1px 2px #161510}
+.glass {position:relative;overflow:hidden;height:100%;border-radius:8px;background:#121310;box-shadow:0 -1px 0 #ffffff16,0 1px 0 #5a5546}
+.glass::after {position:absolute;content:"";inset:0;background:linear-gradient(167deg,#fff4cb0f 2%,transparent 45%),repeating-linear-gradient(#0b090523 0 1px,transparent 1px 3px);
+ border-radius:inherit;box-shadow:inset 0 3px 13px 4px #000b,inset 0 0 45px #08070466;pointer-events:none}
+canvas {width:100%;height:100%;display:block}
+.readout {position:absolute;inset:12px 21px auto;gap:9px;color:#ffb95e;font:600 12px var(--mono);letter-spacing:1.5px;text-shadow:0 0 8px #ff880d91}
+#status::before {display:inline-block;content:"";width:6px;height:6px;margin-right:9px;background:currentColor;border-radius:50%;box-shadow:0 0 6px currentColor;vertical-align:2px}
+#note {margin-left:auto;font-size:17px;letter-spacing:0}
+#freq {border-left:1px solid #bf8c4a;padding-left:11px;font-size:14px;letter-spacing:.35px}
+.off .readout{visibility:hidden}
+.controls {height:147px;display:grid;grid-template-columns:36% 36% 28%}
+.waves {padding-right:8%}
+.wave-buttons {margin-top:15px;gap:6px}
+.pad {border:1px solid #121210;box-shadow:0 0 0 2px #141411,0 3px 0 1px #11110e,0 5px 2px #ffffff35,0 6px 6px #000b,inset 0 1px 1px #ffffff4b,inset 0 -2px 1px #0003;
+ border-radius:5px;background:linear-gradient(#494943,#373733 94%);color:#f3e8d2;text-shadow:0 1px 1px #191915}
+.pad:hover {filter:brightness(1.13)}
+.pad:active,.wave-buttons .pad[aria-pressed=true] {transform:translateY(2px);box-shadow:0 0 0 2px #121210,0 2px 1px 1px #ffffff1a,0 2px 4px #0006,inset 0 2px 3px #0002}
+.wave-buttons button {height:59px;flex:1;font-size:12px;font-weight:600;letter-spacing:.05px}
+.wave-buttons svg {display:block;width:34px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin:0 auto 6px}
+.wave-buttons .pad[aria-pressed=true] {background:linear-gradient(#ffbc60,#ed9634);color:#271d10;text-shadow:0 1px #ffce87;box-shadow:0 0 0 2px #1b150f,0 2px 1px 1px #ffffff21,inset 0 1px 1px #ffe6ad,0 0 12px #ff9d241a}
+.faders {padding-inline:9%;border-inline:1px solid #131311;box-shadow:1px 0 #ffffff1c,inset 1px 0 #ffffff1c;display:grid;gap:17px}
+.fader {display:block}
+.fader .label {display:flex;align-items:center;justify-content:space-between}
+output {font: bold 13px var(--mono);color:var(--gold);letter-spacing:.2px;text-transform:none}
+.rail {display:block;margin-top:6px;position:relative;height:22px}
+.rail::before {content:"";position:absolute;inset:8px 0;background:linear-gradient(to right,#d08b39 var(--amount),#0f0e0c var(--amount));
+ border-radius:4px;box-shadow:inset 0 1px 2px #000b,0 1px 1px #ffffff3b}
+.rail::after {content:"";pointer-events:none;position:absolute;height:4px;inset:auto 1px -1px;
+ background:repeating-linear-gradient(to right,#bfb59c88 0 1px,transparent 1px 5%)}
+input[type=range] {position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:none;background:none;z-index:2;touch-action:none}
+input[type=range]::-webkit-slider-thumb {appearance:none;width:25px;height:22px;border-radius:3px;border:1px solid #12120f;
+ background:linear-gradient(to right,transparent 45%,#ffeed0 45% 55%,transparent 55%),linear-gradient(#66655d,#43433e 45%,#393a35);
+ box-shadow:0 1px 0 1px #141311,0 3px 3px #000b,inset 0 1px 1px #fff5}
+input[type=range]::-moz-range-thumb {width:25px;height:22px;border-radius:3px;border:1px solid #12120f;background:linear-gradient(to right,#464640 45%,#ffeed0 45% 55%,#464640 55%);box-shadow:0 2px 4px black}
+.dials {display:flex;padding-left:6%;justify-content:space-around}
+.dial {position:relative;cursor:ns-resize;touch-action:none;width:45%;text-align:center}
+.dial .label{display:block;margin-bottom:10px}
+.crown {position:relative;width:78px;height:78px;margin:0 auto}
+.ticks {position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -135.9deg,#ede2ca 0 1.8deg,transparent 1.8deg 15deg);
+ mask:radial-gradient(closest-side,transparent 84%,#000 85%);clip-path:polygon(0 0,100% 0,100% 100%,90% 100%,50% 52%,10% 100%,0 100%)}
+.crown::before,.rotor,.rotor::after {position:absolute;border-radius:50%}
+.crown::before {content:"";inset:9px;background:repeating-conic-gradient(#10100f 0 3deg,#353530 4deg 6deg);box-shadow:0 3px 1px #0b0b08,0 6px 8px #000b,0 -1px 1px #aaa48b}
+.rotor {inset:12px;background:linear-gradient(150deg,#55554f,#32322f 58%,#272724);box-shadow:inset 0 1px 1px #ded6bf80,0 2px 2px #080806}
+.rotor::after {content:"";inset:0;transform:rotate(var(--angle));background:linear-gradient(#ffca79,#ffac46) center top/3px 17px no-repeat}
+.dial output {position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);opacity:0;background:#242420;padding:2px 5px;border-radius:3px;font-size:11px}
+.dial:is(:hover,:focus,.drag) output {opacity:1}
+.keybed {gap:20px;height:170px;align-items:stretch}
+.side {flex-direction:column;justify-content:center;gap:13px;width:103px}
+.lights {gap:11px}
+.lights i {width:5px;height:5px}
+.oct-buttons {gap:7px;width:100%}
+.oct-buttons button {height:34px;flex:1;font-size:21px}
+.oct-buttons button:disabled {opacity:.5;cursor:default}
+.hint {display:flex;align-items:center;justify-content:center;gap:8px;font-size:10px;letter-spacing:1px;width:100%;margin-top:6px;height:33px}
+.hint .lamp {width:5px;height:5px}
+.keyboard {position:relative;border:5px solid #11110f;flex:1;border-radius:8px;background:#141310;box-shadow:0 1px 2px #fff4,0 -1px 2px #11110f;display:flex;touch-action:none}
+.key {touch-action:none;position:relative;color:#756e5f;flex:1;margin:0 1px;font:600 12px var(--mono);border-radius:2px 2px 5px 5px;
+ background:linear-gradient(90deg,#0001,transparent 8%,transparent 90%,#0001),linear-gradient(#aea183,#e4d8be 9%,#f3e9d2 69%,#ede1c8 93%,#d7c7ab 94%,#a49478);
+ box-shadow:inset 1px 0 1px #fff8,inset -1px 0 #30231140,inset 0 -1px 0 #08060088}
+.key:nth-child(3n){filter:brightness(.982)}
+.key span {position:absolute;bottom:14%;left:50%;transform:translateX(-50%)}
+.key.black {position:absolute;z-index:2;height:62%;width:4.25%;left:var(--pos);transform:translateX(-50%);margin:0;color:#c2bba6;border-radius:0 0 5px 5px;
+ background:linear-gradient(90deg,#11110e,#383833 8%,#191916 18%,#1a1a17 80%,#0c0c0a 94%);box-shadow:0 2px 1px #000,1px 4px 4px #271b0eab,2px 7px 8px #281b0c47}
+.black::before {content:"";position:absolute;inset:0 3px 9px;border-radius:0 0 3px 3px;
+ background:linear-gradient(#121210,#292926 28%,#242421 91%,#30302b);
+ box-shadow:inset 1px 0 1px #fff2,inset -1px 0 1px #fff1,0 1px 1px #ffffff5e}
+.black span {bottom:20%;font-size:11px}
+.key:hover {filter:brightness(1.04)}
+.key.down {background:linear-gradient(#d59440,#ffd082 80%,#f9b55e 97%,#a1662a 98%);color:#372511;box-shadow:inset 0 4px 9px #291a0b55}
+.key.black.down {height:64%;background:#452e16;color:#ffe4b4}
+.black.down::before {background:linear-gradient(#261b10,#aa5c1f);box-shadow:0 1px 1px #ffb35b}
+.keyboard.hide span {display:none}
+@media(max-width:970px) {
+ .bench {padding-inline:26px}
+ .controls {grid-template-columns:37% 34% 29%}
+ .waves {padding-right:6%}
+ .faders {padding-inline:7%}
+ .wave-buttons button {font-size:10px}
+ .label,h2 {letter-spacing:1px;font-size:10px}
+ .dials {padding-left:4%}
+ .keybed {height:146px;gap:16px}
+ .side {width:90px;gap:10px}
+ .scope {height:174px}
+}
+@media(max-width:780px) {
+ body {padding:18px 0 28px}
+ .bench {width:min(94vw,560px);padding:0 17px 24px;border-radius:16px}
+ header {height:68px;gap:8px;padding:0 3px}
+ .brand {gap:7px}
+ .brand svg {width:36px}
+ h1 {font-size:24px;letter-spacing:-1.2px}
+ .model,.vents {display:none}
+ .screw {left:9px;top:9px;width:8px;height:8px}
+ .screw::after {inset:3px 1px}
+ .screw.right {left:auto;right:9px}
+ .screw.bottom {top:auto;bottom:8px}
+ .power {font-size:9px;letter-spacing:1px;gap:7px;margin:0}
+ .switch {width:38px;height:21px}
+ .switch::before {width:19px;height:16px}
+ [aria-pressed=true] .switch::before {transform:translateX(15px)}
+ .scope {height:152px;padding:6px;border-radius:11px}
+ .readout {inset:10px 13px auto;font-size:9px;letter-spacing:.7px;gap:6px}
+ #note {font-size:14px}
+ #freq {font-size:11px;padding-left:6px}
+ #status::before {width:5px;height:5px;margin-right:6px;vertical-align:1px}
+ .controls {display:contents}
+ .waves {padding:22px 0 18px}
+ .wave-buttons {margin-top:11px}
+ .wave-buttons button {font-size:11px;height:52px}
+ .wave-buttons svg {height:19px;margin-bottom:4px}
+ .faders {padding:16px 3px 9px;border:0;border-top:1px solid #151512;box-shadow:inset 0 1px #fff1;gap:13px}
+ .label,h2 {font-size:10px;letter-spacing:1.5px}
+ .dials {width:61%;padding:0;margin:14px 0 18px;justify-content:space-between}
+ .dial .label {letter-spacing:.85px;margin-bottom:6px}
+ .keybed {height:150px}
+ .side {position:absolute;bottom:192px;right:17px;gap:6px;width:32%;height:99px;border-left:1px solid #131310;box-shadow:inset 1px 0 #fff2;padding-left:4%}
+ .lights {gap:9px}
+ .oct-buttons button {height:27px;font-size:17px}
+ .hint {height:25px;font-size:9px}
+ .keyboard {border-width:4px}
+ .key.outside {display:none}
+ .key.black {left:var(--small);width:7.8%}
+}
+@media(max-width:360px) {
+ .bench {padding-inline:13px}
+ .power {font-size:0;gap:3px}
+ .wave-buttons button {font-size:10px}
+ .dial .label {font-size:9px;letter-spacing:0}
+ .hint {gap:4px;letter-spacing:.5px}
+ .side {right:13px}
+}
+</style>
+</head>
+<body>
+<main class="bench" aria-label="Wave Bench synthesizer">
+ <i class="screw"></i><i class="screw right"></i><i class="screw bottom"></i><i class="screw bottom right"></i>
+ <header>
+  <div class="brand">
+   <svg aria-hidden="true" viewBox="0 0 54 34" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round">
+    <path d="M3 10Q15 -1 27 8T51 6M3 19Q15 8 27 17T51 15M3 28Q15 17 27 26T51 24"/>
+   </svg>
+   <h1>Wave Bench</h1><span class="model">WB-01</span>
+  </div>
+  <div class="vents" aria-hidden="true"></div>
+  <button class="power" aria-pressed="true"><i class="lamp"></i>Power<span class="switch"></span></button>
+ </header>
+ <section aria-label="Oscilloscope" class="scope">
+  <div class="glass">
+   <canvas aria-label="Filtered waveform"></canvas>
+   <div class="readout"><span id="status">OSCILLOSCOPE</span><span id="note">C4</span><span id="freq">261.63 Hz</span></div>
+  </div>
+ </section>
+ <div class="controls">
+  <section class="waves" aria-label="Waveform">
+   <h2>Waveform</h2>
+   <div class="wave-buttons">
+    <button class="pad" aria-pressed="true"><svg viewBox="0 0 36 22"><path d="M2 11C6 0 14 0 18 11S30 22 34 11"/></svg>Sine</button>
+    <button class="pad" aria-pressed="false"><svg viewBox="0 0 36 22"><path d="M2 11L10 3L26 19L34 11"/></svg>Triangle</button>
+    <button class="pad" aria-pressed="false"><svg viewBox="0 0 36 22"><path d="M2 19L18 3V19L34 3"/></svg>Sawtooth</button>
+    <button class="pad" aria-pressed="false"><svg viewBox="0 0 36 22"><path d="M2 11V3H18V19H34V11"/></svg>Square</button>
+   </div>
+  </section>
+  <section class="faders" aria-label="Timbre">
+   <label class="fader"><span class="label">Harmonics<output id="richValue"></output></span>
+    <span class="rail"><input type="range" id="rich" aria-label="Harmonics" min="0" max="100" value="58"></span>
+   </label>
+   <label class="fader"><span class="label">Filter cutoff<output id="cutValue"></output></span>
+    <span class="rail"><input type="range" id="cut" aria-label="Filter cutoff in Hz" min="80" max="8000" step="10" value="3200"></span>
+   </label>
+  </section>
+  <section class="dials" aria-label="Rotary controls">
+   <div class="dial" id="res" role="slider" tabindex="0" aria-label="Resonance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="28">
+    <span class="label">Resonance</span>
+    <div class="crown"><div class="ticks"></div><div class="rotor"></div></div><output></output>
+   </div>
+   <div class="dial" id="vol" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68">
+    <span class="label">Volume</span>
+    <div class="crown"><div class="ticks"></div><div class="rotor"></div></div><output></output>
+   </div>
+  </section>
+ </div>
+ <div class="keybed">
+  <section class="side" aria-label="Keyboard controls">
+   <h2 id="oct">Octave</h2>
+   <div class="lights" aria-hidden="true"><i class="lamp"></i><i class="lamp"></i><i class="lamp lit"></i><i class="lamp"></i><i class="lamp"></i></div>
+   <div class="oct-buttons">
+    <button id="lower" aria-label="Octave down" class="pad">−</button>
+    <button id="higher" aria-label="Octave up" class="pad">+</button>
+   </div>
+   <button class="pad hint" aria-pressed="true"><i class="lamp"></i>Key hints</button>
+  </section>
+  <section class="keyboard" aria-label="Piano keyboard"></section>
+ </div>
+</main>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi,x));
+const TAU = Math.PI * 2;
+
+// Seeded paper and powder-coat grain; no downloaded assets.
+const tile = document.createElement('canvas');
+tile.width = tile.height = 256;
+const paper = tile.getContext('2d'), noise = paper.createImageData(256,256);
+let seed = 37;
+for (let i = 0; i < noise.data.length; i+=4) {
+ seed = Math.imul(1664525,seed)+1013904223 | 0;
+ noise.data[i] = noise.data[i+1] = noise.data[i+2] = (seed>>>24);
+ noise.data[i+3] = 156;
+}
+paper.putImageData(noise,0,0);
+document.documentElement.style.setProperty('--grain',`url(${tile.toDataURL()})`);
+
+const rich = $('#rich'), cut = $('#cut'), res = $('#res'), vol = $('#vol');
+const dialValue = el => Number(el.getAttribute('aria-valuenow'));
+const resonance = () => -3 + dialValue(res)*.15;
+const gain = () => .34*(dialValue(vol)/100)**1.5;
+let on = true, shape = 0, octave = 0, pitch = 60, hz = 261.625565, audio;
+const held = new Map();
+const names = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const noteName = midi => names[midi%12]+(Math.floor(midi/12)-1);
+const series = new Float32Array(49);
+const preview = new Float32Array(2048);
+const samples = new Float32Array(8192);
+
+// One Fourier series drives both the native oscillator and the idle CRT.
+function buildSeries() {
+ const h = rich.valueAsNumber/100;
+ let sum = 0;
+ for (let n=1; n<series.length; n++) {
+  const odd = n%2, sign = odd ? 1 : -1;
+  const base = [Number(n===1), odd*Math.sin(n*Math.PI/2)/(n*n), sign/n, odd/n][shape];
+  const color = [0,0,-.62,.73,-.18,.20][n] || 0;
+  series[n] = base + h*color;
+  sum += series[n]**2;
+ }
+ for (let n=1; n<series.length; n++) series[n] *= .62/Math.sqrt(sum);
+}
+
+// Match Web Audio lowpass coefficients (Q in dB). Evaluate at each partial;
+// retain phase as well as gain, so the silent trace models the sounding one.
+function modelFilter() {
+ const rate = audio ? audio.ctx.sampleRate : 48000;
+ const omega = TAU*cut.valueAsNumber/rate, c = Math.cos(omega);
+ const alpha = Math.sin(omega)/(2*10**(resonance()/20));
+ preview.fill(0);
+ for (let n=1; n<series.length && n*hz < rate/2; n++) {
+  if (!series[n]) continue;
+  const w = TAU*n*hz/rate, x = Math.cos(w)-c, y = alpha*Math.sin(w);
+  const amp = series[n]*(1-c)*(1+Math.cos(w))/(2*Math.hypot(x,y));
+  const lag = Math.atan2(y,x);
+  for (let i=0; i<preview.length; i++) preview[i] += amp*Math.sin(TAU*n*i/preview.length-lag);
+ }
+}
+function updateTone(rebuild=false) {
+ if (rebuild) buildSeries();
+ if (audio) {
+  const {ctx,osc,filter,master} = audio, t = ctx.currentTime;
+  if (rebuild) osc.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(series.length),series,{disableNormalization:true}));
+  filter.frequency.setTargetAtTime(+cut.value,t,.009);
+  filter.Q.setTargetAtTime(resonance(),t,.01);
+  master.gain.setTargetAtTime(gain(),t,.012);
+ }
+ modelFilter();
+}
+function ensureAudio() {
+ if (!audio) {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = ctx.createOscillator(), filter = ctx.createBiquadFilter(), analyser = ctx.createAnalyser();
+  const env = ctx.createGain(), master = ctx.createGain();
+  env.gain.value = 0;
+  master.gain.value = gain();
+  osc.frequency.value = hz;
+  filter.type='lowpass';
+  filter.frequency.value = +cut.value;
+  filter.Q.value = resonance();
+  analyser.fftSize = samples.length;
+  osc.connect(filter).connect(analyser).connect(env).connect(master).connect(ctx.destination);
+  audio = {ctx,osc,filter,analyser,env,master};
+  updateTone(true);
+  osc.start();
+ }
+ if (audio.ctx.state !== 'running') audio.ctx.resume().catch(()=>$('#status').textContent='TAP TO RESUME');
+}
+
+// Monophonic with last-note priority. A short gate and pitch glide suppress clicks.
+const keyboard = $('.keyboard'), keys = new Map();
+const bindings = 'AWSEDFTGYHUJK';
+for (let midi=53, white=0; midi<=77; midi++) {
+ const black = names[midi%12].length>1;
+ const el = document.createElement('button');
+ el.className = 'key'+(black?' black':'')+(midi<60||midi>72?' outside':'');
+ el.dataset.note = midi;
+ const letter = bindings[midi-60] || '';
+ el.innerHTML = `<span>${letter}</span>`;
+ if (letter) el.setAttribute('aria-keyshortcuts',letter);
+ if (black) {
+  el.style.setProperty('--pos',`${100*white/15}%`);
+  el.style.setProperty('--small',`${100*(white-4)/8}%`);
+ } else white++;
+ keys.set(midi,el);
+ keyboard.append(el);
+}
+function refreshKeys() {
+ for (const [m,el] of keys) {
+  const name = noteName(m+octave*12), shortcut = el.textContent;
+  el.setAttribute('aria-label',name+(shortcut?' ('+shortcut+')':''));
+  el.title = el.getAttribute('aria-label');
+ }
+}
+function syncPitch() {
+ const active = [...held.values()];
+ for (const [m,key] of keys) key.classList.toggle('down',active.includes(m));
+ if (active.length) pitch = active[active.length-1];
+ const midi = pitch+12*octave;
+ hz = 440*2**((midi-69)/12);
+ $('#note').textContent = noteName(midi);
+ $('#freq').textContent = hz.toFixed(2)+' Hz';
+ $('#status').textContent = active.length ? 'LIVE' : 'OSCILLOSCOPE';
+ if (audio) {
+  const {ctx,osc,env} = audio;
+  osc.frequency.setTargetAtTime(hz,ctx.currentTime,.0025);
+  env.gain.setTargetAtTime(active.length ? 1 : 0,ctx.currentTime,active.length ? .006 : .035);
+ }
+ modelFilter();
+}
+function press(id,midi) {
+ if (!on || held.get(id)===midi) return;
+ try {ensureAudio()} catch {$('#status').textContent='AUDIO UNAVAILABLE';return}
+ held.delete(id);
+ held.set(id,midi);
+ syncPitch();
+}
+function release(id) {if(held.delete(id)) syncPitch()}
+function clearKeys() {held.clear();syncPitch()}
+keyboard.addEventListener('pointerdown',e=>{
+ const key = e.target.closest('.key');
+ if (!key || e.button!==0 || !on) return;
+ e.preventDefault();
+ keyboard.setPointerCapture(e.pointerId);
+ press(e.pointerId,+key.dataset.note);
+});
+keyboard.addEventListener('pointermove',e=>{
+ if (!keyboard.hasPointerCapture(e.pointerId)) return;
+ const key = document.elementFromPoint(e.clientX,e.clientY)?.closest('.key');
+ if (key) press(e.pointerId,+key.dataset.note);
+ else release(e.pointerId);
+});
+for(const kind of ['pointerup','pointercancel','lostpointercapture']) keyboard.addEventListener(kind,e=>release(e.pointerId));
+function shortcut(e) {
+ const letter = e.code.startsWith('Key') ? e.code.slice(3) : '';
+ if (letter && bindings.includes(letter)) return bindings.indexOf(letter)+60;
+ if ((e.key===' '||e.key==='Enter') && e.target.matches?.('.key')) return +e.target.dataset.note;
+}
+window.addEventListener('keydown',e=>{
+ const m = shortcut(e);
+ if (!m || e.metaKey || e.ctrlKey || e.altKey) return;
+ e.preventDefault();
+ if (!e.repeat) press(e.code,m);
+});
+window.addEventListener('keyup',e=>release(e.code));
+window.addEventListener('blur',clearKeys);
+document.addEventListener('visibilitychange',()=>{if(document.hidden) clearKeys()});
+
+$('.power').onclick = e=>{
+ on = !on;
+ e.currentTarget.setAttribute('aria-pressed',on);
+ $('.bench').classList.toggle('off',!on);
+ clearKeys();
+ if (!on && audio) audio.env.gain.setTargetAtTime(0,audio.ctx.currentTime,.006);
+};
+$('.hint').onclick = e=>e.currentTarget.setAttribute('aria-pressed',!keyboard.classList.toggle('hide'));
+function shift(delta) {
+ octave = clamp(octave+delta,-2,2);
+ $$('.lights i').forEach((led,i)=>led.classList.toggle('lit',i===octave+2));
+ $('#lower').disabled = octave===-2;
+ $('#higher').disabled = octave===2;
+ refreshKeys();syncPitch();
+}
+$('#lower').onclick = ()=>shift(-1);
+$('#higher').onclick = ()=>shift(1);
+const buttons = $$('.wave-buttons button');
+buttons.forEach((btn,i)=>btn.onclick=()=>{
+ shape=i;
+ buttons.forEach(el=>el.setAttribute('aria-pressed',el===btn));
+ updateTone(true);
+});
+function faders() {
+ $('#richValue').textContent = rich.value+'%';
+ $('#cutValue').textContent = cut.value+' Hz';
+ for (const rail of [rich,cut]) rail.parentElement.style.setProperty('--amount',100*(rail.value-rail.min)/(rail.max-rail.min)+'%');
+}
+for (const rail of [rich,cut]) rail.oninput = ()=>{ faders();updateTone(rail===rich) };
+for (const dial of [vol,res]) {
+ const set = value => {
+  value = clamp(Math.round(value),0,100);
+  dial.setAttribute('aria-valuenow',value);
+  dial.setAttribute('aria-valuetext',value+'%');
+  dial.style.setProperty('--angle',(-135+2.7*value)+'deg');
+  dial.querySelector('output').textContent = value+'%';
+ };
+ const initial = dialValue(dial);
+ set(initial);
+ let start;
+ dial.title='Drag up or down · Arrow keys to adjust · Double-click to reset';
+ dial.onpointerdown = e=>{
+  if (e.button!==0) return;
+  dial.setPointerCapture(e.pointerId);
+  dial.classList.add('drag');
+  start = {x:e.clientX,y:e.clientY,value:dialValue(dial)};
+ };
+ dial.onpointermove = e=>{
+  if (!dial.hasPointerCapture(e.pointerId)) return;
+  set(start.value+(start.y-e.clientY+e.clientX-start.x)*.7);
+  updateTone();
+ };
+ dial.onlostpointercapture = ()=>dial.classList.remove('drag');
+ dial.ondblclick = ()=>{set(initial);updateTone()};
+ dial.onkeydown = e=>{
+  const step = {ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,Home:-100,End:100}[e.key];
+  if (step) {e.preventDefault();set(dialValue(dial)+step);updateTone()}
+ };
+}
+refreshKeys();faders();updateTone(true);
+
+const canvas = $('canvas'), g = canvas.getContext('2d');
+const grid = document.createElement('canvas');
+let w,h,dpr;
+function resize() {
+ w = canvas.clientWidth; h = canvas.clientHeight; dpr = Math.min(2,devicePixelRatio);
+ canvas.width = grid.width = w*dpr;
+ canvas.height = grid.height = h*dpr;
+ const bg = grid.getContext('2d');
+ bg.scale(dpr,dpr);
+ const light = bg.createRadialGradient(w*.5,h*.6,0,w*.5,h*.6,w*.62);
+ light.addColorStop(0,'#241e12');light.addColorStop(1,'#12130f');
+ bg.fillStyle = light;bg.fillRect(0,0,w,h);
+ const dx = w/(w<500?8:24), dy=h/6;
+ bg.fillStyle = '#e2a24a26';
+ for (let x=0; x<w; x+=dx) bg.fillRect(Math.round(x),0,1,h);
+ for (let y=0; y<h; y+=dy) bg.fillRect(0,Math.round(y),w,1);
+ bg.fillStyle='#ffc36542';
+ bg.fillRect(0,h/2,w,1);bg.fillRect(w/2,0,1,h);
+ for(let x=0;x<w;x+=dx/5) bg.fillRect(x,h/2-2,1,5);
+ for(let y=0;y<h;y+=dy/5) bg.fillRect(w/2-2,y,5,1);
+}
+new ResizeObserver(resize).observe(canvas);
+resize();
+function draw(t) {
+ requestAnimationFrame(draw);
+ g.setTransform(1,0,0,1,0,0);
+ if (!on) {g.clearRect(0,0,canvas.width,canvas.height);return}
+ g.drawImage(grid,0,0);
+ g.scale(dpr,dpr);
+ const live = held.size && audio?.ctx.state==='running';
+ const data = live ? samples : preview;
+ const period = live ? audio.ctx.sampleRate/hz : preview.length;
+ const duration = Math.min(w < 500 ? .0105 : .0195,16/hz);
+ const count = duration*hz*period;
+ let origin=0;
+ if (live) {
+  audio.analyser.getFloatTimeDomainData(samples);
+  // Trigger on a rising zero crossing in the most recent complete window.
+  origin = Math.max(1,Math.floor(data.length-count-period-2));
+  const end = Math.min(data.length-count-2,origin+period);
+  for(let i=origin; i<end; i++) {
+   if (data[i]<=0 && data[i+1]>0) {origin=i-data[i]/(data[i+1]-data[i]);break}
+  }
+ }
+ const trace = new Path2D();
+ for(let i=0; i<=w*2; i++) {
+  const idx = origin + i*count/(w*2);
+  const a = Math.floor(idx), b = idx-a;
+  const v = (1-b)*data[a%data.length]+b*data[(a+1)%data.length];
+  // Reserve space for the etched readout, including high-resonance peaks.
+  const y = h*(.555-.355*Math.tanh(1.55*v));
+  trace.lineTo(i/2,y);
+ }
+ g.lineCap='round';g.lineJoin='round';
+ g.shadowColor='#ff7207';
+ g.shadowBlur=15*dpr;
+ g.strokeStyle='#ff650994';g.lineWidth=5.2;g.stroke(trace);
+ g.shadowBlur=6*dpr;
+ g.strokeStyle='#ff8f25';g.lineWidth=3.4;g.stroke(trace);
+ g.shadowBlur=0;
+ g.strokeStyle='#ffe5a3';g.lineWidth=1.75+.1*Math.sin(t/450);g.stroke(trace);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

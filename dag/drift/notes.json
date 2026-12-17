@@ -1,0 +1,78 @@
+{
+  "title": "Lantern Drift",
+  "arm": "formal DAG",
+  "visual_input": "h3/drift/03.png only",
+  "delivery": "Open index.html directly in a browser. The game is one offline document. All scenery, objects and light are Canvas 2D paths, gradients or procedurally painted in-memory layers; no image assets are loaded.",
+  "visual_decomposition": [
+    {
+      "observation": "The still places its warmest object at about 41% of the frame width and 65% of its height, in a calm band below overlapping mountain peaks. A diagonal of small lights leads toward the right.",
+      "decision": "resize() and route start the lantern at 40.5% across and 380/589 down. Portrait shifts it to 28.5% across for advance warning. Collectibles trace the safe line rather than randomly filling the sky."
+    },
+    {
+      "observation": "Blue twilight fades from dark indigo overhead through muted periwinkle to a dusty lavender horizon. With each nearer ridge the blues lose brightness. Few stars break the sky.",
+      "decision": "background() interpolates #293e83, #465798, #656eab, #998db6 and #ccb0bb. Seven layers range from #404e8b to #040728. buildRidges() uses curved mountain profiles and seeded pointed pines, with scroll factors rising from 0.028 to 0.44."
+    },
+    {
+      "observation": "The paper shell has rounded shoulders, a narrow base, bowed ribs, a tiny white-hot flame and a diffuse amber halo. Winged lime-gold lights are its only bright neighbors.",
+      "decision": "lantern() clips warm gradients and curved strokes to a tapered outline, then adds a dark elliptical lip and a velocity-dependent lean. firefly() uses paired moving wings, a pale center and a green-yellow falloff. rock() uses angular indigo facets, with a thin cool edge over the dark valley."
+    },
+    {
+      "observation": "The still has a short left meter, a centered label and number, then three colored ovals beside one large numeral. Its words are unreliable.",
+      "decision": "hud() renders Lantern Drift and course progress at left, Sanctuary and remaining meters in the center, and gold, coral and ice-blue milestone orbs beside the score. The orbs light at 1, 5 and 10 collections; they are not extra lives."
+    }
+  ],
+  "not_specified_by_a_still": [
+    "Input mapping, lift and drag, speed, field boundaries, hit tolerance, score rules and whether the little ovals denote lives or milestones.",
+    "Level length, subsequent obstacle positions, parallax rates, pause behavior, the sanctuary's appearance and the conditions for winning or restarting."
+  ],
+  "implemented_rules": {
+    "input": "Hold Space, ArrowUp, W, a pointer or a touch to rise. Release to descend. P or Pause toggles suspension. R or Restart resets immediately. A fresh hold also launches from the end screen.",
+    "flight": "Fixed 120 Hz updates ease vertical velocity toward -148 or +103 units/s with a 0.205 s time constant. The center is clamped to y=98..499. Horizontal speed is 110 world units/s. The 3300-unit route represents 1300 m over 30 seconds.",
+    "collection": "32 fireflies, +1 each within a 42-unit radius, with an 18-particle burst. Initial lights already behind the player are scenery.",
+    "collision": "The lantern uses a forgiving 29-unit circle against 21 main rock bodies. Contact ends the run. Small companion pebbles, pines and mountain silhouettes are decorative.",
+    "goal": "At the sanctuary, pass within 87 vertical units of y=319. Missing the opening loses the run. Score does not gate completion."
+  },
+  "verification": {
+    "command": "python3 -B checks.py",
+    "environment": "Python 3, Playwright Chromium 148.0.7778.96 in offline contexts, Pillow 11.3.0",
+    "method": "The ?test clock accepts elapsed time and returns snapshots. A feedback controller uses keyboard or Chromium touch events to follow the route. There is no teleport, score setter or forced win. A second load without the hook checks the live animation loop.",
+    "desktop": {
+      "viewport": "1280x720",
+      "controls": ["Space", "ArrowUp", "W"],
+      "y_start_hold_release": [380, 339.8, 352.6],
+      "first_score": 1,
+      "particles_at_sample": 17,
+      "rock_loss_x": 526.2,
+      "gate_win_x": 3300,
+      "final_score": 32,
+      "pause_resume_and_both_restarts": "passed",
+      "live_animation": "passed",
+      "page_errors": 0,
+      "external_requests": 0
+    },
+    "mobile": {
+      "viewport": "390x844",
+      "controls": ["touchStart", "touchEnd", "button taps"],
+      "y_start_hold_release": [380, 339.8, 352.6],
+      "first_score": 1,
+      "particles_at_sample": 18,
+      "rock_loss_x": 533.5,
+      "gate_win_x": 3300,
+      "final_score": 32,
+      "pause_resume_and_both_restarts": "passed",
+      "live_animation": "passed",
+      "page_errors": 0,
+      "external_requests": 0
+    },
+    "captures": "preview.png and cover.webp show a real 1280x720 run at 6.3 seconds with seven fireflies collected."
+  },
+  "revisions": [
+    "First pass: both playthroughs passed. Visual inspection of the cover revealed two vertical ridgeline seams and poor contrast between the low rocks and the valley. Preserved in revisions/first-pass.webp.",
+    "Second pass: matched tile endpoint elevations, adjusted foreground pines, separated low rocks from the valley with darker faces and cool rims, softened light falloff and added tiny sparks. Re-ran the same checks and inspected the final cover: the ridges join smoothly and both lower rock outlines are visible."
+  ],
+  "limitations": [
+    "One authored course; no procedural level selection or saved progression.",
+    "Portrait uses the same course with a narrower camera and different relative sprite scale. Touch was tested in mobile Chromium emulation, not on physical hardware.",
+    "The automated run demonstrates reachability, not a human difficulty study. The live-loop smoke test checks initial rise; complete runs use deterministic frame stepping."
+  ]
+}

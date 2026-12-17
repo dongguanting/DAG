@@ -1,0 +1,30 @@
+{
+  "case_id": "rose",
+  "mode": "image",
+  "title": "Cathedral Rose Window (8 -> 13 Prime Petals)",
+  "prompt": "Frontal view of a circular Gothic cathedral rose window with exactly 8 turquoise lancet petals around an amber center medallion, ruby inlays, gold filigree, and sunlit limestone columns.",
+  "step1_dream": {
+    "model": "MiniMax-H3-Image",
+    "n_proposals": 5,
+    "size": "1280x736",
+    "selected_anchor_in_repo": "studio/ext/media/diff-rose.webp"
+  },
+  "step2_select": {
+    "selected_index": 1,
+    "art_breakdown": "Symmetric frontal cathedral wall with ribbed stone arch bays flanking a circular rose aperture. Inner glazing alternates deep turquoise lancet glass with ruby spandrel wedges, gold lead cames, and a warm-amber center medallion."
+  },
+  "step3_4_realize_and_refine": {
+    "model": "gpt-6.3-astra",
+    "key_architecture": "Procedural cathedral stone background cached independently from the clipped inner rose glazing disc, guaranteeing 0 px stone drift across any petal count N.",
+    "artifact_in_repo": "studio/ext/app/work.html?i=0&m=dag"
+  },
+  "step5_visual_edit": {
+    "instruction": "Change 8 turquoise petals into exactly 13 equal 27.69 deg petals while keeping the cathedral stonework fixed.",
+    "minimal_code_diff": "petals = 8 -> petals = 13",
+    "comparison": {
+      "dag": "13 exact petals (27.69 deg), outer Gothic masonry pixel-locked",
+      "diffusion": "12 petals (fails prime count), 13.4% outer stone drift",
+      "gad": "12 petals (fails prime count), 56.1% outer stone drift"
+    }
+  }
+}

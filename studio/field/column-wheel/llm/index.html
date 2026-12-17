@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Column Wheel | VELIN</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<main id="viewport" aria-label="Orbit watch by dragging, pinch to zoom">
+ <header><b>V E L I N</b><span>HAUTE HORLOGERIE</span></header>
+ <footer><div class="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button></div>Drag to orbit · Scroll to zoom</footer>
+</main>
+<aside>
+ <div class="kicker">CALIBRE &nbsp; V.04 &nbsp; / &nbsp; 36 JEWELS</div>
+ <h1>Column Wheel</h1>
+ <p>Hand-wound chronograph</p>
+ <section>
+  <label>Chronograph <span id="status"></span></label>
+  <output id="time"></output>
+  <div class="row"><button class="primary" id="toggle">Start</button><button id="zero">Zero</button></div>
+ </section>
+ <section>
+  <label>Inspection</label>
+  <div class="row"><button id="face">Dial</button><button id="back">Caseback</button></div>
+  <select id="isolate" aria-label="Isolate assembly"><option value="">All assemblies</option><option>Case &amp; controls</option><option>Bridges</option><option>Gear train</option><option>Escapement</option><option>Dial</option><option>Hands</option><option>Crystal</option></select>
+  <label for="explode">Explode <span id="amount">0%</span></label>
+  <input type="range" id="explode" min="0" max="100" value="0">
+  <button id="slow" aria-pressed="false">Slow motion &nbsp; ×0.2</button>
+ </section>
+ <div class="row bottom"><button id="reset">↺ &nbsp; Reset</button><button id="export">↓ &nbsp; Export OBJ</button></div>
+</aside>
+<script src="../../vendor/three.min.js"></script><script src="studio.js"></script><script src="watch.js"></script>
+</body></html>

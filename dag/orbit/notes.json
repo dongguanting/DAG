@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {
+      "slide": 1,
+      "texts": 13,
+      "vectors": 45
+    },
+    {
+      "slide": 2,
+      "texts": 15,
+      "vectors": 43
+    },
+    {
+      "slide": 3,
+      "texts": 13,
+      "vectors": 47
+    }
+  ],
+  "decomposition": [
+    "Compare an unforced tangent with a circular fall.",
+    "Resolve velocity and gravitational acceleration at a point.",
+    "Compare radii r and 2r at fixed central mass using circular-orbit ratios."
+  ],
+  "limitations": [
+    "Circular two-body model; planet size and vector lengths are illustrative.",
+    "Font substitution can slightly shift text. Printed grain uses compound paths."
+  ]
+}

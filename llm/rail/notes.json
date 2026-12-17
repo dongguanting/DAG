@@ -1,0 +1,21 @@
+{
+  "received_instructions": {
+    "brief": "A vertical retro-futurist travel print titled MIDNIGHT EXPRESS. A streamlined silver train crosses a slender arched viaduct over a sea of clouds toward an immense ringed planet. Tiny luminous windows, dramatic perspective, layered atmospheric depth. No other copy.",
+    "target": "Code-drawn poster. Independently change the planet color and title. Download a clean 1792 x 2304 PNG.",
+    "scope": "Original English text-only baseline from the supplied rail brief. Standalone offline HTML with code-only artwork and responsive controls. No reference assets, remote calls or dependencies in the artwork. Inspect and refine; save an art-only 896x1152 PNG and a WebP at quality 89. Test with local Playwright and preserve the preview on reruns."
+  },
+  "iterations": [
+    "Built a tilted planet with curved atmospheric striations, split orbital bands, a perspective-matched viaduct and a chrome streamliner with individually lit windows.",
+    "The first proof exposed hanging piers, a moon touching the rings and a cab intersecting the planet. Extended the piers into layered clouds, moved both celestial bodies, reworked the cab and connected the livery stripes.",
+    "Replaced the proof's default headline with hand-drawn geometric lettering, adjusted the nose and added a distant landing for the viaduct."
+  ],
+  "tests": [
+    "python3 -B checks.py: offline Chromium, 1000x600 iframe and 390x844 mobile viewport. Canvas and inputs fit both.",
+    "Downloaded three 1792x2304 PNGs through the button. Changed the planet color, then the title. The pixel differences were confined to separate vertical regions, with each input retaining its independent value.",
+    "Only an explicit --publish regenerates preview.png and cover.webp from the baseline download."
+  ],
+  "limitations": [
+    "Edited titles using characters outside the original hand-drawn glyph set fall back to a locally installed sans-serif font.",
+    "The planet tint includes its rings and atmospheric glow. The moon, train and landscape use a fixed palette."
+  ]
+}

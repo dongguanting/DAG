@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAG · 3D First-Person Arena</title>
+<link rel="icon" href="data:,">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body,canvas{width:100%;height:100%;display:block;overflow:hidden;touch-action:none;background:#101823}
+canvas{cursor:crosshair;outline:none}
+</style>
+</head>
+<body>
+<canvas id="v" width="1920" height="1080" tabindex="0"></canvas>
+<script src="three.min.js"></script>
+<script src="base.js"></script>
+<script>
+(async()=>{
+  const files=id===14?['cs.js']:['crew.js','scenery.js','cinema.js','arena.js'];
+  for(const f of files){
+    await new Promise((ok,err)=>{
+      const s=document.createElement('script');
+      s.src=f;s.onload=ok;s.onerror=err;
+      document.body.appendChild(s);
+    });
+  }
+  if(!Q.has('sync')&&typeof window.onmessage==='function'){
+    const dispatch=data=>window.onmessage({source:parent,data});
+    const cv=document.getElementById('v');
+    const pt=e=>{
+      const r=cv.getBoundingClientRect();
+      return {x:(e.clientX-r.left)*1280/Math.max(1,r.width),y:(e.clientY-r.top)*720/Math.max(1,r.height)};
+    };
+    cv.addEventListener('contextmenu',e=>e.preventDefault());
+    cv.addEventListener('pointerdown',e=>{
+      cv.focus({preventScroll:true});
+      try{cv.setPointerCapture(e.pointerId);}catch{}
+      const p=pt(e);
+      dispatch({type:'mouse',k:'down',btn:e.button,x:p.x,y:p.y});
+    });
+    cv.addEventListener('pointermove',e=>{
+      if(!e.buttons)return;
+      const p=pt(e);
+      dispatch({type:'mouse',k:'move',btn:e.button,x:p.x,y:p.y});
+    });
+    cv.addEventListener('pointerup',e=>{
+      const p=pt(e);
+      dispatch({type:'mouse',k:'up',btn:e.button,x:p.x,y:p.y});
+    });
+    cv.addEventListener('pointercancel',e=>{
+      const p=pt(e);
+      dispatch({type:'mouse',k:'up',btn:e.button,x:p.x,y:p.y});
+    });
+    const gameKeys=new Set(['KeyW','KeyA','KeyS','KeyD','KeyE','KeyQ','KeyV','KeyF','Space','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Digit1','Digit2','Digit3']);
+    window.addEventListener('keydown',e=>{
+      if(e.code==='KeyR'){e.preventDefault();dispatch({type:'go',i:-1});return;}
+      if(e.code==='KeyT'){e.preventDefault();dispatch({type:'tour'});return;}
+      if(gameKeys.has(e.code)){e.preventDefault();dispatch({type:'key',key:e.code,down:true});}
+    });
+    window.addEventListener('keyup',e=>{
+      if(gameKeys.has(e.code)){e.preventDefault();dispatch({type:'key',key:e.code,down:false});}
+    });
+    window.addEventListener('blur',()=>dispatch({type:'clear'}));
+    let last=0,seq=0;
+    function tick(now){
+      const dt=last?Math.min(0.05,(now-last)/1000):0;
+      last=now;
+      if(dt>0)dispatch({type:'frame',dt,seq:++seq,hide:false});
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>

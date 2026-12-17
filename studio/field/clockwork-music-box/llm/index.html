@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clockwork Music Box</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Music box. Drag to orbit, scroll or pinch to zoom. Select a component to identify it."></canvas>
+<main>
+<header>
+  <div class="title">Clockwork <span>Music box</span></div>
+  <nav>
+    <button id="reset" title="Reset all" aria-label="Reset"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg><span>Reset</span></button>
+    <button id="export" aria-label="Export OBJ"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Export OBJ</button>
+  </nav>
+</header>
+<section>
+  <div id="parts" aria-label="Identify a component"></div>
+  <div class="dock">
+  <button id="play"><svg viewBox="0 0 24 24"><path id="icon" d="M6 3v18l15-9Z"/></svg><span>Play</span></button>
+  <button id="assembled">Assembled</button>
+  <input id="explode" aria-label="Explode assembly" type="range" min="0" max="100" step="1" value="0">
+  <button id="exploded">Exploded</button>
+  </div>
+</section>
+</main>
+<script src="../../vendor/three.min.js"></script>
+<script src="instrument.js"></script>
+</body>
+</html>

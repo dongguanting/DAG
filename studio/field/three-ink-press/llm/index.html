@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pacific Drift · Three Ink Press</title>
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="show" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+    <symbol id="hide" viewBox="0 0 24 24"><path d="M3 3 21 21M9 5.3Q16 3 22 12L19 15M15 18.5Q8 21 2 12L5.5 8"/></symbol>
+  </svg>
+  <header>
+    <h1><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Three Ink Press</h1>
+    <button id="reset" aria-label="Reset" title="Reset"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .8 6M4 4v6h6"/></svg>Reset</button>
+    <button id="export"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Export PNG</button>
+  </header>
+  <main>
+    <section class="desk" aria-label="Poster preview">
+      <canvas id="print" width="1800" height="2400" tabindex="0" aria-label="Pacific Drift. Drag the selected plate or use the arrow keys to move it."></canvas>
+      <p class="hint">
+        <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>
+        Drag on paper to move the selected plate
+      </p>
+    </section>
+    <aside>
+      <div class="edition">
+        <span class="mono">Coastal series &nbsp;/&nbsp; No. 01</span>
+        <h2>Pacific Drift</h2>
+        <p>Risograph print <span>·</span> 1800 × 2400 px</p>
+      </div>
+      <section aria-labelledby="plates">
+        <h3 id="plates">Ink plates <span id="count" class="mono"></span></h3>
+        <div id="rows"></div>
+      </section>
+      <section aria-labelledby="register">
+        <h3 id="register">Registration <span id="selected"></span></h3>
+        <div id="controls"></div>
+      </section>
+    </aside>
+  </main>
+  <script src="art.js"></script>
+  <script src="press.js"></script>
+</body>
+</html>

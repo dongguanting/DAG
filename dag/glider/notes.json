@@ -1,0 +1,37 @@
+{
+  "id": "glider",
+  "title": "Paper Post",
+  "received_instructions": {
+    "brief": "A paper-plane flight game through a miniature folded-paper coastal city at golden hour. A crisp white paper glider banks through suspended postage-stamp gates above tiled rooftops and winding canals. Layered paper shadows, clear flight path and a compact score display.",
+    "target": "Keyboard and touch flight with inertia and visible banking, gate scoring, obstacle collisions, loss, a reachable finish, pause and restart.",
+    "realizer_brief": "Use the selected image as inspiration, not a reconstruction target. Borrow its strongest visual idea and invent a better design in code for the brief. Change composition, lighting, forms and details freely. No tracing, embedded imagery, pixel sampling or screenshot backdrops. Explain what you borrowed and what you redesigned. Deliver, test, inspect and refine under the same contract as the text-only arm.",
+    "delivery": "Use only the glider task, realizer brief and assigned h3/glider/02.png inspiration. Work exclusively in dag/glider. Standalone offline English game, full-bleed in a 1000x600 iframe and mobile; code-generated art, no start overlay. Inspect and refine gameplay. Deliver index.html, 1280x736 gameplay preview.png, cover.webp from preview at quality 89, non-overwriting python3 -B checks.py and notes.json."
+  },
+  "borrowed_idea": "A clean, large folded sheet reads as airborne against the much smaller rhythm of individual roof tiles. Suspended postal ephemera gives the air itself depth.",
+  "redesign": "The camera looks down a sunlit channel to hazy cut mountains, with parallax quays, a masonry bridge, bell tower, verdigris domes, awnings, flags and sailboats. Cream paper catches warm reflected light beneath a striped mail-plane wing. Teal engraved stamps have punched edges, brass eyelets, real open centers and a floating wax-sealed letter. All shapes, paper fibers, specular flecks, lighting and motion are drawn in Canvas 2D, without source-image data or external assets.",
+  "play": "Focus the game with a click or touch. Use arrows/WASD or hold and drag. Line up the center of the glider with the illuminated opening before the timer ring empties. A mint outline confirms alignment. Dodge red balloons. Misses, rim hits and balloon hits each cost one heart. Survive 12 gates to finish; score one per delivery. P/Escape toggles pause, R resets. Touch controls are at top right.",
+  "tests": {
+    "command": "python3 -B checks.py",
+    "environment": "Playwright offline headless Chromium. Real-time iframe test; controlled animation-frame timestamps for repeatable long routes. Real keyboard, mouse and browser touch events. No writes to gameplay state.",
+    "passed": [
+      "1000x600 iframe click-to-focus followed by real-time keyboard steering.",
+      "Acceleration, visible banking state, drift after key release, pause freeze, resume and R restart.",
+      "Rim collision, missed letters, loss at zero hearts and click restart.",
+      "Direct balloon collision deducts one heart without repeated damage.",
+      "12/12 deliveries with three hearts remaining, completion screen and Enter replay.",
+      "390x844 portrait touch drag, successful delivery, touch pause/resume and restart."
+    ],
+    "preview": "Captured the playing canvas after ArrowRight + ArrowUp at 1280x736. Converted the resulting PNG to WebP at quality 89. The PNG SHA-256 was identical before and after rerunning checks: a01799a717eedec7b68c6da6f0400c52696d33a99c9bb9017d82252ba43e58b7."
+  },
+  "iterations": [
+    "Inspected desktop and portrait renders. Added quay foundations to close gaps, differentiated distant paper layers, brought church silhouettes above the roofline, added a stone arch, lamps, trees and pennants.",
+    "During approach the plane obscured the letter. Added heading changes and perspective shrink near targets, plus a mint alignment indicator. Moved the balloon layer in front of the frame for narrow screens.",
+    "An end-to-end run exposed a post-finish lookup beyond the last obstacle. Guarded the completed route, then verified a perfect run and replay.",
+    "An actual embedding test caught a keyboard focus problem after clicking into an iframe. Explicitly focused the canvas and added a live iframe regression check."
+  ],
+  "limitations": [
+    "The course is a designed 12-gate route through a layered 2.5D diorama, not a free-roaming 3D city. Buildings and boats are scenery.",
+    "Contacts use the glider center at the gate plane and a bounded approach interval for balloons, not pixel-perfect wing collisions.",
+    "Verified in Chromium and with emulated mobile touch, not on physical phones or other browser engines."
+  ]
+}

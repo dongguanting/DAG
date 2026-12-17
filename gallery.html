@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'%3E%3Cstyle%3Epath%7Bfill:%23b94322%7D@media(prefers-color-scheme:dark)%7Bpath%7Bfill:%23e46944%7D%7D%3C/style%3E%3Cpath%20d='M6.5,6.5H17.6V11.1H11.1V28.9H17.6V33.5H6.5Z'/%3E%3Cpath%20d='M21.4,6.5A13.5,13.5,0,0,1,21.4,33.5V28.9A8.9,8.9,0,0,0,21.4,11.1Z'/%3E%3Cpath%20d='M20,12.8Q20.7,19.3,27.2,20Q20.7,20.7,20,27.2Q19.3,20.7,12.8,20Q19.3,19.3,20,12.8Z'/%3E%3C/svg%3E">
+<title>Gallery · DAG</title>
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DAG Gallery">
+<meta property="og:description" content="Play Orrery Steps and explore the interactive work behind Diffusion-Augmented Generation.">
+<meta property="og:url" content="https://dongguanting.github.io/DAG/gallery.html">
+<meta property="og:image" content="https://dongguanting.github.io/DAG/gallery-assets/sun-gate.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Explore DAG games, 3D models, websites, videos, posters and slide decks. Try the programs and compare four ways to create each project.">
+<link rel="stylesheet" href="site/paper.css?v=1217-qa11">
+<link rel="stylesheet" href="site/gallery.css?v=1216-clean1">
+<script defer src="site/data.js"></script>
+<script defer src="studio/cases.js?v=1217-models"></script>
+<script defer src="site/i18n.js?v=1217-qa9"></script>
+<script defer src="site/viewer.js?v=1217-qa3"></script>
+<script defer src="site/gallery.js?v=1216-clean1"></script>
+</head>
+<body class="galleryPage" id="top">
+<svg aria-hidden="true" class="defs"><defs>
+<symbol id="mark" viewBox="0 0 40 40"><g fill="currentColor">
+<path d="M6.5 6.5 H17.6 V11.1 H11.1 V28.9 H17.6 V33.5 H6.5 Z"/>
+<path d="M21.4 6.5 A13.5 13.5 0 0 1 21.4 33.5 V28.9 A8.9 8.9 0 0 0 21.4 11.1 Z"/>
+<path d="M20 12.8 Q20.7 19.3 27.2 20 Q20.7 20.7 20 27.2 Q19.3 20.7 12.8 20 Q19.3 19.3 20 12.8 Z"/>
+</g></symbol></defs></svg>
+<header class="wrap bar nav">
+  <a href="#works" id="skip" class="skip-link">Skip to projects</a>
+  <a href="index.html" class="identity"><svg width="29" height="29" aria-hidden="true"><use href="#mark"/></svg>DAG <span id="wordmark">Gallery</span></a>
+  <div class="barRight">
+    <a href="#works" id="indexLink">Projects</a>
+    <a href="#process" id="processLink">Process</a>
+    <a id="homeLink" class="homePill" href="index.html">Read Blog</a>
+    <button type="button" id="langToggle" class="langToggle" aria-label="切换为中文版"><span class="langOpt" data-lang="en" data-active="true">EN</span><span class="langSep">/</span><span class="langOpt" data-lang="zh" data-active="false">中文</span></button>
+  </div>
+</header>
+<main>
+  <section id="featured" class="hero hero--film" data-enter aria-labelledby="heroTitle">
+    <div class="wrap heroFrame">
+    <div class="hero__media">
+      <div class="heroFilm"><picture><source media="(max-width: 700px), (max-aspect-ratio: 6/5)" srcset="gallery-assets/sun-gate-sm.webp">
+      <img src="gallery-assets/sun-gate.webp" fetchpriority="high" alt=""></picture>
+      <video id="heroVideo" aria-hidden="true" playsinline muted loop preload="none"></video></div>
+      <div class="carouselControls"><div id="featureSteps"></div><button data-motion></button></div>
+      <div class="heroCopy">
+        <div class="genre" id="genre">Featured game</div>
+        <h1 id="heroTitle">Orrery Steps</h1>
+        <p id="introText">Turn the bridges. Align the stairs. Solve three puzzles above the clouds.</p>
+        <div class="heroActions">
+          <a class="btn btn--primary" href="#orrery-steps" data-open aria-haspopup="dialog" id="launch">Play game</a>
+          <button class="btn" id="showFilm" aria-haspopup="dialog"><svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M4 1.8v14.4L16 9z"/></svg><span>Preview</span></button>
+        </div>
+      </div>
+    </div>
+    <a class="heroIndex" href="#works"><span id="jump">Browse projects</span><span aria-hidden="true">↓</span></a>
+    </div>
+  </section>
+  <section id="works" aria-labelledby="worksTitle">
+    <div class="wrap">
+    <div class="catalogTop"><h2 id="worksTitle">Projects</h2><span id="resultCount" role="status"></span>
+      <button data-motion></button>
+      <div class="previewModes" role="group" aria-label="Cover comparison">
+        <button data-mode="dag" aria-pressed="true">DAG</button><button data-mode="llm" aria-pressed="false">LLM-only</button>
+      </div>
+    </div>
+    <div class="browseBar">
+      <div id="categories" role="group" aria-label="Filter by category"></div>
+      <select id="categoryMenu" aria-label="Filter by category"></select>
+      <label class="gallerySearch">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="query" aria-label="Search projects" placeholder="Search projects" autocomplete="off"><kbd>/</kbd>
+      </label>
+    </div>
+    <div id="projectGrid"></div>
+    <div id="noResults" hidden><p></p><button type="button"></button></div>
+    <noscript>Enable JavaScript to explore this gallery.</noscript>
+    </div>
+  </section>
+  <section id="process" class="section" data-moment="pinned-chapters" aria-labelledby="processTitle">
+    <div class="wrap processGrid">
+      <div class="processCopy">
+        <h2 id="processTitle">Inside Sunrooms</h2>
+        <div id="chapters"></div>
+        <a class="btn processCta" href="#sunrooms" data-open aria-haspopup="dialog" id="compareLink">Compare results</a>
+      </div>
+      <div id="processView"></div>
+    </div>
+  </section>
+</main>
+<footer class="closing"><div class="wrap bar"><a href="https://github.com/dongguanting/DAG">GitHub</a><a id="toTop" href="#top">Back to top ↑</a></div></footer>
+<dialog id="inspector" aria-labelledby="caseTitle">
+  <div class="modalbar"><h3 id="caseTitle"></h3>
+    <div id="projectActions"><button id="shareCase">Copy link</button><button id="prevCase" aria-label="Previous project">←</button><button id="nextCase" aria-label="Next project">→</button></div>
+    <button class="close" aria-label="Close dialog">×</button></div><div id="inside"></div>
+</dialog>
+<dialog id="screening" aria-label="Orrery Steps"><button class="closeFilm" aria-label="Close preview">×</button><video src="gallery-assets/orrery.mp4" aria-label="Orrery Steps gameplay" controls playsinline preload="none" muted></video></dialog>
+</body>
+</html>

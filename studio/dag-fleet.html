@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Umbra</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  body{display:grid;place-items:center}
+  canvas{display:block;width:min(100vw,177.777778vh);height:auto}
+</style>
+<canvas width="1280" height="720"></canvas>
+<script>
+'use strict';
+(() => {
+  const screen=document.querySelector('canvas').getContext('2d',{alpha:false});
+  const {PI,sin,cos,sqrt,pow,exp,abs,max,min,floor,hypot}=Math, tau=2*PI;
+  const sat=x=>min(1,max(0,x)), lerp=(a,b,t)=>a+(b-a)*t;
+  function smooth(a,b,v){
+    const t=sat((v-a)/(b-a));
+    return t*t*(3-2*t);
+  }
+  let seed=310995;
+  function random(){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/4294967296;
+  }
+  function surface(w,h){
+    const c=document.createElement('canvas');
+    c.width=w; c.height=h;
+    return c.getContext('2d');
+  }
+  function bloom(ctx,x,y,w,h,rgb,brightness){
+    ctx.save();
+    ctx.translate(x,y); ctx.scale(w,h);
+    const g=ctx.createRadialGradient(0,0,0,0,0,1);
+    for(const [r,p] of [[0,1],[.14,.67],[.33,.26],[.6,.068],[1,0]])
+      g.addColorStop(r,`rgba(${rgb},${brightness*p})`);
+    ctx.fillStyle=g; ctx.fillRect(-1,-1,2,2);
+    ctx.restore();
+  }
+
+  // Static, overscanned plates allow the camera to float independently of the formation.
+  const sky=surface(1408,848), world=surface(868,868);
+  const field=Float32Array.from({length:256*256},random);
+  function noise(x,y){
+    let i=floor(x),j=floor(y),a=x-i,b=y-j;
+    a*=a*(3-2*a); b*=b*(3-2*b);
+    const u=i&255,v=(i+1)&255,r=(j&255)<<8,s=((j+1)&255)<<8;
+    return lerp(lerp(field[r+u],field[r+v],a),lerp(field[s+u],field[s+v],a),b);
+  }
+  function fbm(x,y,n){
+    let f=0,a=.51;
+    for(let i=0;i<n;i++){
+      f+=a*noise(x,y);
+      const z=x*1.66+y*1.21+12.1;
+      y=y*1.66-x*1.21+37.5; x=z; a*=.515;
+    }
+    return f;
+  }
+  function paintSky(){
+    const im=sky.createImageData(1408,848);
+    for(let y=0,i=0;y<848;y++)for(let x=0;x<1408;x++,i+=4){
+      const u=x/152,v=y/152;
+      const a=fbm(u,v,4), b=fbm(u*1.7+a*2,v*1.6+a,6);
+      const w=exp(-abs(y+0.58*x-476+a*185)/164);
+      const f=(.11+w*1.78)*pow(max(.01,1.3*b-.21),2.9)*(.36+a);
+      const dust=random()*2.7;
+      im.data[i]=2+f*22+dust;
+      im.data[i+1]=3+f*44+dust;
+      im.data[i+2]=8+f*87+dust+4*a;
+      im.data[i+3]=255;
+    }
+    sky.putImageData(im,0,0);
+    sky.globalCompositeOperation='lighter';
+    const colors=['158,194,255','202,225,255','255,220,194','239,245,255','129,172,255'];
+    for(let i=0;i<13200;i++){
+      const x=random()*1408,y=random()*848;
+      const b=pow(random(),6), c=colors[floor(random()*colors.length)];
+      const r=.27+random()*.58+b*.78;
+      if(b>.87 && random()>.58){
+        bloom(sky,x,y,3+r*2,3+r*2,c,.12+random()*.26);
+        if(b>.988){
+          bloom(sky,x,y,12,.8,c,.24);
+          bloom(sky,x,y,.8,9,c,.24);
+        }
+      }
+      sky.fillStyle=`rgba(${c},${.13+.83*b})`;
+      sky.fillRect(x-r/2,y-r/2,r,r);
+    }
+  }
+  const radius=360;
+  function paintWorld(){
+    const im=world.createImageData(868,868);
+    for(let j=0,i=0;j<868;j++)for(let k=0;k<868;k++,i+=4){
+      const x=(k-434)/radius,y=(j-434)/radius,d=sqrt(x*x+y*y);
+      const limb=(1-d)*radius;
+      if(limb < -67) continue;
+      const sun=.87*x-.38*y, glow=smooth(-.62,.78,sun);
+      if(limb<0){
+        const h=(.59*exp(limb*.32)+.22*exp(limb*.071)+.09*exp(limb*.038))*glow;
+        im.data[i]=132+90*exp(limb*.55);
+        im.data[i+1]=179+60*exp(limb*.55);
+        im.data[i+2]=255;
+        im.data[i+3]=255*h;
+        continue;
+      }
+      const z=sqrt(max(0,1-d*d));
+      const light=sun+.08*z, day=smooth(-.34,.68,light);
+      // Curl the cloud fronts on the sphere itself, so they foreshorten at the horizon.
+      const u=3.24*x+2.09*z+1.53*y, v=3.63*y-2.07*x+z*.6;
+      const a=fbm(u+7,v,5), b=fbm(u+a,v+8,5);
+      const m=2.15*u+3.8*b+1.55*a, n=2.85*v+3.44*a-b;
+      const shelf=fbm(m,n,7);
+      const rock=smooth(.44,.62,shelf+.13*(b-.5));
+      const cloud=fbm(m*1.67+2.9*shelf,n*2.6+1.1*shelf,6);
+      const ice=smooth(.47,.7,cloud+.16*(a-.5));
+      const relief=(noise(93*m,93*n)-.5)*.14+(noise(23*m,23*n)-.5)*.19;
+      const l=pow(day,1.12)*(.4+.6*smooth(-.18,1.2,light));
+      const fog=pow(1-z,2.25)*glow;
+      const gloss=pow(sat(sun+.3*z),7);
+      const salt=(rock*(.58+relief)+ice*(.75+relief))*l*(1-.55*fog);
+      const rim=(.6*exp(-limb/3)+.28*exp(-limb/17))*glow;
+      const grit=(random()-.5)*(2+7*l);
+      im.data[i]=2.4+grit+78*l+100*salt+93*fog+27*gloss+rim*224;
+      im.data[i+1]=4+grit+111*l+88*salt+100*fog+29*gloss+rim*235;
+      im.data[i+2]=9+grit+155*l+75*salt+105*fog+27*gloss+rim*265;
+      im.data[i+3]=255;
+    }
+    world.putImageData(im,0,0);
+  }
+  paintSky(); paintWorld();
+  const motes=Array.from({length:510},()=>[random()*tau,random(),.4+random()*1.15,random()]);
+
+  // A machined alloy sheet. UV islands on every airframe sample the same physical stock.
+  const sheet=surface(1024,1024);
+  sheet.fillStyle='#bcbcbc'; sheet.fillRect(0,0,1024,1024);
+  for(let x=0;x<1024;){
+    let w=45+floor(random()*126);
+    for(let y=-random()*154;y<1024;){
+      const h=67+floor(random()*184);
+      sheet.fillStyle=`hsl(0 0% ${70+random()*11}%)`;
+      sheet.fillRect(x,y,w,h);
+      sheet.fillStyle='#ececec';
+      sheet.fillRect(x+2,y+2,w-2,1.6); sheet.fillRect(x+2,y+2,1.3,h-2);
+      sheet.fillStyle='#636363';
+      sheet.fillRect(x,y,w,2); sheet.fillRect(x,y,2,h);
+      for(const X of [x+6,x+w-7])for(const Y of [y+6,y+h-7])
+        sheet.fillRect(X,Y,2.3,2.3);
+      if(random()>.48){
+        const q=x+w*.3;
+        sheet.strokeStyle='#777'; sheet.lineWidth=1.5;
+        sheet.strokeRect(q,y+8,w*.39,22);
+        sheet.fillStyle='#474747'; sheet.fillRect(q+4,y+11,9,4);
+      }
+      if(random()>.7)for(let j=0;j<4;j++)sheet.fillRect(x+9,y+h-13-4*j,w*.24,1.6);
+      y+=h;
+    }
+    x+=w;
+  }
+  for(let i=0;i<6500;i++){
+    sheet.fillStyle=random()<.5?'#13182330':'#ffffff45';
+    sheet.fillRect(random()*1024,random()*1024,.5+random()*1.5,pow(random(),6)*54+1);
+  }
+  const alloy=sheet.getImageData(0,0,1024,1024).data;
+  const skin=Float32Array.from({length:1024*1024},(_,i)=>alloy[i*4]/190+(random()-.5)*.103);
+
+  // Hull lofts use clockwise sections viewed from the aft camera.
+  const chalk=[245,246,248], pearl=[208,216,228], gray=[151,166,181],
+        iron=[74,86,102], dark=[37,44,56], graphite=[17,21,30], glass=[24,50,74],
+        amber=[255,101,22], copper=[201,62,9], steel=[117,130,146], red=[161,44,20],
+        plasma=[110,252,255], lamp=[247,255,255], blue=[0,180,254];
+  const points=[], faces=[],thrusters=[];
+  function vertex(p,u,v){
+    points.push([p[0],p[1],p[2],u,v]); return points.length-1;
+  }
+  const diff=(a,b)=>a.map((n,i)=>n-b[i]);
+  const len=p=>hypot(...p);
+  const unit=p=>p.map(v=>v/(len(p)||1));
+  function cross([x,y,z],[a,b,c]){return [y*c-z*b,z*a-x*c,x*b-y*a]}
+  function quad(a,b,c,d,paint,ao=1,flip=1,uv=null){
+    const U=diff(b,a), V=diff(d,a), N=unit(cross(V,U)).map(v=>v*flip);
+    const [x,y,w,h]=uv||[random()*950,random()*950,len(U)*3.1,len(V)*3.1];
+    const base=vertex(a,x,y);
+    vertex(b,x+w,y); vertex(c,x+w,y+h); vertex(d,x,y+h);
+    faces.push({base,N,paint,ao,flip});
+  }
+  const bevel=[[-.62,1],[.62,1],[1,.36],[1,-.44],[.66,-1],[-.66,-1],[-1,-.44],[-1,.36]];
+  const circle=n=>Array.from({length:n},(_,i)=>[sin(tau*i/n),cos(tau*i/n)]);
+  const round=circle(28);
+  function ring(shape,x,y,z,w,h){
+    return shape.map(([u,v])=>[x+u*w,y+v*h,z]);
+  }
+  function band(a,b,mat,ao=1){
+    for(let i=0;i<a.length;i++){
+      const j=(i+1)%a.length;
+      quad(a[i],a[j],b[j],b[i],typeof mat==='function'?mat(i):mat,ao);
+    }
+  }
+  // End caps are fans; the repeated center vertex leaves just one populated triangle.
+  function cap(section,x,y,z,paint,ao=1,facing=-1){
+    for(let i=0;i<section.length;i++){
+      const a=section[i], b=section[(i+1)%section.length], c=[x,y,z];
+      quad(a,b,c,c,paint,ao,facing,[a[0]*3,a[1]*3,(b[0]-a[0])*3,(y-a[1])*3]);
+    }
+  }
+  function loft(shape,sections){
+    let last;
+    for(const [z,x,y,w,h,paint,ao] of sections){
+      const r=ring(shape,x,y,z,w,h);
+      if(last) band(last,r,paint,ao);
+      else cap(r,x,y,z,paint,ao);
+      last=r;
+    }
+    const [z,x,y]=sections[sections.length-1];
+    cap(last,x,y,z,steel,.9,1);
+  }
+  function rail(x,y,z0,z1,w,h,p,ao=1){
+    loft(bevel,[[z0,x,y,w,h,iron,ao],[z1,x,y,w,h,p,ao]]);
+  }
+  const hull=i=>[chalk,pearl,gray,iron,iron,iron,gray,pearl][i];
+  loft(bevel,[
+    [-8,0,0,70,35,iron],[0,0,0,77,41,steel],[15,0,0,77,41,dark],
+    [18,0,0,76,42,chalk],[64,0,1,72,43,hull],[69,0,1,70,42,iron],
+    [76,0,1,70,42,gray],[137,0,1,62,40,hull],[163,0,1,60,39,hull],
+    [199,0,2,53,39,i=>i===0?amber:hull(i)],[263,0,3,44,36,hull],
+    [326,0,3,36,33,hull],[380,0,4,31,28,hull],[406,0,4,29,27,amber],
+    [410,0,4,28,26,copper],[461,0,4,23,22,hull],[469,0,4,22,22,steel],
+    [522,0,4,16,16,hull],[552,0,4,9,11,pearl],[557,0,4,7,9,iron]
+  ]);
+  for(const [z,w,h,p] of [[-9,62,31,graphite],[-11,56,27,steel],[-12,53,24,dark],[-13,39,20,iron],[-14,35,18,graphite]]){
+    cap(ring(bevel,0,0,z,w,h),0,0,z,p);
+  }
+  for(let k=-2;k<=2;k++)rail(0,k*6,-16,-13,29-abs(k)*2,1.55,steel);
+  // A stepped dorsal service bay with ceramic shoulders and canopy ribs.
+  loft(bevel,[
+    [33,0,40,33,6,dark],[55,0,44,34,10,pearl],[72,0,44,33,12,amber],
+    [155,0,43,30,12,pearl],[170,0,42,30,11,gray],[199,0,42,29,11,amber],
+    [211,0,42,28,10,copper],[246,0,42,26,10,pearl],[256,0,42,24,9,iron],
+    [269,0,44,24,12,steel],[278,0,45,23,13,graphite],[318,0,45,21,14,glass],
+    [322,0,45,21,14,steel],[329,0,45,21,14,graphite],[355,0,41,18,12,glass],
+    [384,0,31,13,6,glass],[389,0,29,13,6,steel],[398,0,27,10,4,pearl]
+  ]);
+  rail(0,55,79,148,16,2,iron);
+  for(let k=0;k<8;k++)rail(0,57,82+k*8,87+k*8,13,1.4,k===5?gray:steel);
+  for(const s of [-1,1]){
+    rail(s*44,0,-16,-12,4,11,steel);
+    rail(s*55,1,-15,-12,1.6,5,gray);
+    rail(s*23,55,76,161,4,1.7,amber);
+    rail(s*38,40,34,119,3,3,gray);
+    rail(s*47,35,9,76,6,4,steel);
+    rail(s*61,24,4,64,5,4,iron);
+    loft(bevel,[[21,s*46,30,9,7,iron],[61,s*44,34,10,7,chalk],
+      [151,s*36,35,9,7,amber],[192,s*32,36,8,6,copper],[243,s*27,36,5,5,pearl]]);
+    // Wing chords narrow to a canted blade, with individually skinned control surfaces.
+    function wing(x,v,low=false){
+      const t=(x-46)/230;
+      return [x*s,-2-9*t+sin(v*PI)*5-(low?10-6*t:0),8+18*t+(301-249*t)*v];
+    }
+    const span=[46,88,111,125,147,174,196,212,217,245,268,276];
+    const chord=[0,.036,.165,.18,.35,.72,.91,.975,1];
+    for(let j=1;j<span.length;j++)for(let k=1;k<chord.length;k++){
+      const a=span[j-1],b=span[j],v=chord[k-1],w=chord[k];
+      let p=k===3?iron:k===1?gray:k===8?steel:(j+k)%5===0?pearl:chalk;
+      if((j===7||k===7&&j<8)&&k!==3)p=amber;
+      if(j===8&&k>1)p=k===3?dark:copper;
+      if(j===11)p=gray;
+      const occlusion=[0,.29,.38,.57,.84,.95,1,1,1,1,.97,.8][j];
+      quad(wing(a,v),wing(b,v),wing(b,w),wing(a,w),p,occlusion,s,
+           [a*3,v*620,(b-a)*3,(w-v)*620]);
+      if(k===1)quad(wing(a,0),wing(b,0),wing(b,0,true),wing(a,0,true),steel,.8,-s);
+      if(k===8)quad(wing(a,1),wing(b,1),wing(b,1,true),wing(a,1,true),gray,1,s);
+    }
+    quad(wing(46,0,true),wing(276,0,true),wing(276,1,true),wing(46,1,true),iron,.75,-s);
+    for(const x of [139,166,231,256])rail(x*s,wing(x,0)[1]-2,wing(x,0)[2]-4,wing(x,.18)[2],2.1,3,steel);
+    loft(bevel,[[-28,s*276,-9,3,3,steel],[-3,s*276,-9,6,6,iron],
+      [14,s*276,-9,6,7,chalk],[26,s*276,-9,7,8,amber],[78,s*276,-9,7,8,pearl],
+      [106,s*276,-9,5,5,gray],[142,s*276,-9,2,2,steel]]);
+    for(const dir of [-1,1]){
+      loft(bevel,[[15,276*s,-10+dir*15,2,16,iron],[35,277*s,-10+dir*17,2.5,19,pearl],
+        [85,276*s,-10+dir*7,1.8,9,gray]]);
+    }
+    // Paired independent engines, recessed bells, thrust rings and axial pipe runs.
+    for(const top of [false,true]){
+      const x=(top?100:84)*s, y=top?34:-44, z=top?-47:-39;
+      const r=top?26:22;
+      thrusters.push([x,y,z-4,r]);
+      rail(x*.78,y*.47,z+46,188,22,19,steel,.64);
+      rail(x,y*.54,z+54,154,20,13,gray,.72);
+      const shell=i=>i===5||i===22?gray:i>8&&i<20?steel:chalk;
+      const ribs=i=>i%2?steel:iron;
+      const barrel=[
+        [0,.97,iron],[5,1.04,steel],[10,1.05,ribs],[14,1.01,dark],
+        [24,1.02,gray],[27,.97,graphite],[38,1.04,ribs],[41,1.05,pearl],
+        [44,.99,dark],[64,1.03,steel],[68,1.03,iron],[73,1.07,gray],
+        [93,1.08,shell],[98,1.04,dark],[101,1.08,steel],[154,1.09,shell],
+        [157,1.06,iron],[197,1.04,shell],[207,1.02,amber],[230,1,shell],
+        [239,.96,steel],[248,.93,iron],[258,.9,red],[276,.78,pearl],[286,.64,gray]
+      ];
+      loft(round,barrel.map(([l,f,p])=>[z+l*(top?1:.84),x,y,r*f,r*f,p]));
+      for(let i=0;i<12;i++){
+        const a=i*tau/12;
+        rail(x+sin(a)*r*1.012,y+cos(a)*r*1.012,z+16,z+64,1.42,1.42,i%3?gray:iron);
+      }
+      rail(x,y+r,z+85,z+155,4,2.9,pearl);
+      rail(x,y+r,z+161,z+190,3,2,gray);
+      for(let i=0;i<6;i++)rail(x+s*9,y+r,z+109+i*6,z+112+i*6,3,1,iron);
+      for(const [f,l,p] of [[.98,-1,gray],[.933,-2,dark],[.835,-3,blue],[.77,-4,plasma],[.668,-5,lamp]]){
+        cap(ring(round,x,y,z+l,r*f,r*f),x,y,z+l,p);
+      }
+    }
+  }
+
+  // CPU triangle rasterizer with a depth buffer; this preserves overlapping details
+  // as the wings bank. Each ship is supersampled within its own projected bounds.
+  const W=1380,H=940;
+  const buffer=surface(W,H), image=buffer.createImageData(W,H);
+  const pixels=image.data, depth=new Float32Array(W*H);
+  const projected=points.map(()=>new Float64Array(5));
+  function triangle(a,b,c,R,G,B,kind,flip){
+    const area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+    if(area*flip>-.005)return;
+    // Sweep between the two active edges; many of the projected strips are extremely thin.
+    let swap;
+    if(a[1]>b[1]){swap=a;a=b;b=swap}
+    if(b[1]>c[1]){swap=b;b=c;c=swap}
+    if(a[1]>b[1]){swap=a;a=b;b=swap}
+    const x0=a[0], y0=a[1], dx=b[0]-x0, dy=b[1]-y0, ex=c[0]-x0, ey=c[1]-y0;
+    const det=dx*ey-dy*ex;
+    const top=max(0,Math.ceil(y0)),bottom=min(H,Math.ceil(c[1]));
+    const ab=dx/dy,ac=ex/ey,bc=(ex-dx)/(ey-dy);
+    const ux=ey/det,uy=-ex/det,vx=-dy/det,vy=dx/det;
+    const dz=b[2]-a[2],ez=c[2]-a[2],du=b[3]-a[3],eu=c[3]-a[3],dv=b[4]-a[4],ev=c[4]-a[4];
+    for(let y=top;y<bottom;y++){
+      const xa=x0+(y-y0)*ac, xb=y<b[1]?x0+(y-y0)*ab:b[0]+(y-b[1])*bc;
+      const left=max(0,Math.ceil(min(xa,xb)-.0001)),right=min(W-1,floor(max(xa,xb)+.0001));
+      let u=(left-x0)*ux+(y-y0)*uy,v=(left-x0)*vx+(y-y0)*vy;
+      for(let x=left,j=y*W+left;x<=right;x++,j++,u+=ux,v+=vx){
+        const z=a[2]+u*dz+v*ez;
+        if(z>=depth[j])continue;
+        depth[j]=z;
+        const q=((a[3]+du*u+eu*v)|0)&1023,t=((a[4]+dv*u+ev*v)|0)&1023;
+        const f=kind===1?1:kind===2?.96+skin[q+(t<<10)]*.04:skin[q+(t<<10)];
+        const p=j*4;
+        pixels[p]=R*f;pixels[p+1]=G*f;pixels[p+2]=B*f;pixels[p+3]=255;
+      }
+    }
+  }
+  function ship(X,Y,scale,yaw,pitch,bank,phase){
+    const A=sin(yaw),B=cos(yaw),C=sin(pitch),D=cos(pitch),E=sin(bank),F=cos(bank);
+    const ss=2*scale, distance=1930;
+    function project(point,out){
+      const x=point[0],y=point[1],z=point[2];
+      const a=x*F+y*E,b=y*F-x*E,c=z*B-a*A,d=c*D-b*C;
+      const size=ss/(1+d/distance);
+      out[0]=(a*B+z*A)*size; out[1]=(-b*D-c*C)*size;
+      out[2]=d; out[3]=point[3]; out[4]=point[4];
+      return out;
+    }
+    let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity;
+    for(let i=0;i<points.length;i++){
+      const v=project(points[i],projected[i]);
+      l=min(l,v[0]); t=min(t,v[1]); r=max(r,v[0]); b=max(b,v[1]);
+    }
+    l=floor(l)-2; t=floor(t)-2;
+    const width=min(W,Math.ceil(r-l)+3),height=min(H,Math.ceil(b-t)+3);
+    depth.fill(Infinity,0,W*height); pixels.fill(0,0,W*(height+3)*4);
+    for(const v of projected){v[0]-=l;v[1]-=t}
+    for(const face of faces){
+      const {base,N,paint,ao}=face;
+      const nx=N[0]*F+N[1]*E,ny=N[1]*F-N[0]*E,nz=N[2];
+      const x=nx*B+nz*A,z=nz*B-nx*A;
+      const light=max(0,.44*x+.804*ny+.4*z);
+      const rim=pow(sat(1-abs(z*D-ny*C)),4);
+      const h=pow(max(0,.319*x+.887*ny-.332*z),19);
+      const ambient=.145+.19*max(0,ny)+.045*x+.1*max(0,-z);
+      const spec=(paint===glass?155:paint===steel?112:paint===iron?89:36)*h+rim*17;
+      let R=(paint[0]*(ambient+.805*light)+spec)*ao;
+      let G=(paint[1]*(ambient*1.21+.737*light)+spec*1.09)*ao;
+      let Bl=(paint[2]*(ambient*1.72+.583*light)+spec*1.21)*ao;
+      const kind=paint===plasma||paint===lamp||paint===blue?1:paint===glass?2:0;
+      if(kind===1)[R,G,Bl]=paint;
+      const a=projected[base],b=projected[base+1],c=projected[base+2],d=projected[base+3];
+      triangle(a,b,c,R,G,Bl,kind,face.flip); triangle(a,c,d,R,G,Bl,kind,face.flip);
+    }
+    // Clear the filter footprint too: subpixel downsampling reads beyond the source rect.
+    buffer.putImageData(image,0,0,0,0,width+3,height+3);
+    screen.drawImage(buffer.canvas,0,0,width,height,X+l/2,Y+t/2,width/2,height/2);
+    screen.save();
+    screen.globalCompositeOperation='lighter';
+    let i=0;
+    for(const [x,y,z,r] of thrusters){
+      const [u,v,d]=project([x,y,z],[]);
+      const px=X+u/2,py=Y+v/2,size=r*scale/(1+d/distance);
+      const a=.945+.038*sin(phase*7+i)+.017*sin(phase*15+i++);
+      bloom(screen,px,py,size*3.75,size*3.75,'6,159,255',a*.32);
+      bloom(screen,px,py,size*1.73,size*1.73,'9,209,255',a*.6);
+      bloom(screen,px,py,size*4.9,size*.085,'98,218,255',a*.27);
+      screen.save();
+      screen.translate(px,py); screen.rotate(Math.atan2(C*B,-A));
+      bloom(screen,size*.55,0,size*2.46,size*.84,'43,203,255',a*.32);
+      screen.restore();
+    }
+    screen.restore();
+  }
+
+  window.render=function(t){
+    const a=((t%5)+5)%5*tau/5, dx=sin(a),dy=cos(a);
+    screen.drawImage(sky.canvas,-64-19*dx,-64+9*dy);
+    for(const [angle,start,size,speed] of motes){
+      const p=(start+a/tau)%1, d=110+p*(580+speed*240);
+      const x=676-26*dx+d*cos(angle),y=242+11*dy+d*sin(angle);
+      const length=.7+speed*p*4;
+      screen.strokeStyle=`rgba(187,219,255,${sin(PI*p)**2*.58})`;
+      screen.lineWidth=size*.79;
+      screen.beginPath(); screen.moveTo(x,y);
+      screen.lineTo(x+cos(angle)*length,y+sin(angle)*length);screen.stroke();
+    }
+    screen.save();
+    screen.translate(686-26*dx,-56+10*dy);
+    screen.rotate(-.028*dx);screen.scale(1+.017*dy,1+.017*dy);
+    screen.drawImage(world.canvas,-434,-434);
+    screen.globalCompositeOperation='lighter';
+    bloom(screen,342,104,131,131,'137,191,255',.145);
+    screen.restore();
+    ship(258+21*sin(a+.45),369+16*cos(a+.93),.627+.024*dy,
+      .64-.065*dx,.336+.038*dy,-.075+.285*sin(a+.26),a+.7);
+    ship(1011+22*sin(a-.72),406+22*cos(a-.92),.667-.027*dy,
+      -.55-.066*dx,.406-.026*dy,.129+.291*sin(a-.34),a-.61);
+    ship(555+38*dx,566+9*dy,1+.021*sin(a-.4),
+      .188-.057*dx,.46+.026*cos(a+.7),.092+.246*sin(a-.04),a);
+  };
+  window.render(0);
+  if(!location.search.includes('capture')){
+    const start=performance.now();
+    function animate(now){
+      window.render((now-start)/1000);
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  }
+})();
+</script>
+</html>

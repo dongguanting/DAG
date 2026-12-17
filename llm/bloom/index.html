@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Bloom — Print studio</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:14px Arial,Helvetica,sans-serif;color:#f5f1e8;background:#171819}
+body{margin:0}
+main{min-height:100svh;display:flex;align-items:center;justify-content:center;gap:clamp(32px,7vw,132px);padding:3svh 4vw;background:radial-gradient(ellipse at 33% 37%,#30302e,transparent 62%)}
+canvas{display:block;width:min(73.11svh,57vw);aspect-ratio:7/9;box-shadow:0 14px 50px #0008,0 0 0 1px #ffffff0a;background:#08080a}
+aside{width:min(289px,28vw);display:grid;gap:clamp(16px,4svh,40px)}
+header,footer,.pair{display:flex;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid #ffffff26;padding:0 0 20px}
+h1{font:normal 28px Georgia,'Times New Roman',serif;letter-spacing:-.04em;margin:0}
+button,input{font:inherit;color:inherit;transition:background .15s}
+button{border:0;cursor:pointer;background:none;padding:0}
+button:hover{color:white}
+#reset{padding:6px;color:#b8b6b0;border-radius:50%;display:grid}
+#reset:hover{background:#ffffff14}
+label,section{display:grid;gap:11px}
+label,.pair,footer{font-size:12px;letter-spacing:.02em;color:#cdcbc5}
+input{min-width:0;width:100%;border:1px solid #ffffff24;border-radius:7px;padding:13px 14px;font-size:14px;letter-spacing:.04em;background:#ffffff07;color:#f7f7f3}
+input:hover{border-color:#ffffff50}
+:focus-visible{outline:1px solid #f3eade;outline-offset:3px}
+output,footer{color:#aaa8a4}
+#inks{display:flex;justify-content:space-between;margin:4px}
+#inks button{width:min(38px,4vw);aspect-ratio:1;border-radius:50%;background:linear-gradient(35deg,var(--low) 4%,var(--mid) 50%,var(--high) 96%)}
+#inks button[aria-pressed=true]{box-shadow:0 0 0 3px #171819,0 0 0 4px #fff}
+#inks button:hover{filter:brightness(1.2)}
+#save{background:#f5efe5;border-radius:7px;color:#111;padding:15px;font-weight:600;display:flex;justify-content:center;gap:10px;align-items:center}
+#save:hover{background:white}
+#save:disabled{opacity:.55;cursor:progress}
+footer{font-size:11px}
+@media(min-aspect-ratio:6/5) and (max-height:540px){
+aside{gap:13px}header{padding-bottom:9px}input,#save{padding:9px}section,label{gap:7px}h1{font-size:23px}
+}
+@media(min-aspect-ratio:6/5) and (max-height:405px){
+aside{width:38vw;gap:9px}header{padding-bottom:4px}input,#save{padding:6px}section,label{gap:5px}h1{font-size:20px}footer{display:none}
+}
+@media(max-width:720px) and (max-aspect-ratio:6/5){
+main{flex-direction:column;padding:18px 0 34px;gap:28px}canvas,aside{width:min(92vw,64svh)}aside{gap:19px}#inks button{width:11%}
+}
+</style>
+<main>
+  <canvas width="2688" height="3456" aria-label="Night Bloom exhibition poster"></canvas>
+  <aside aria-label="Print settings">
+    <header><h1>Print studio</h1>
+      <button id="reset" title="Reset print" aria-label="Reset print"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4v6h6M4.5 10a8 8 0 1 1 .7 6"/></svg></button>
+    </header>
+    <section>
+      <div class="pair">Flower color <output id="edition" aria-live="polite"></output></div>
+      <div id="inks" role="group" aria-label="Flower color"></div>
+    </section>
+    <label>Exhibition title<input id="title" maxlength="24" value="NIGHT BLOOM" spellcheck="false" autocomplete="off"></label>
+    <label>Date<input id="date" maxlength="12" value="21 JUN" spellcheck="false" autocomplete="off"></label>
+    <section>
+      <button id="save"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>Download PNG</button>
+      <footer><span>High resolution</span><span>2688 × 3456 px</span></footer>
+    </section>
+  </aside>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), preview=$('canvas'), W=2688,H=3456,S=W/896;
+const print=document.createElement('canvas');print.width=W;print.height=H;
+const ctx=print.getContext('2d',{alpha:false,willReadFrequently:true});
+function showProof(){
+  const width=Math.round(preview.clientWidth*devicePixelRatio);
+  if(!width)return;
+  if(width!==preview.width){preview.width=width;preview.height=Math.round(width*9/7)}
+  const thumb=preview.getContext('2d',{alpha:false,willReadFrequently:true});
+  thumb.imageSmoothingQuality='high';thumb.drawImage(print,0,0,preview.width,preview.height)
+}
+function layer(w=W,h=H){
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const g=c.getContext('2d',{willReadFrequently:true}); g.scale(w/896,h/1152);
+  return g;
+}
+const TAU=2*Math.PI, {sin,cos,pow,abs,min,max}=Math;
+let seed=8261;
+function rnd(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+const r=(a,b)=>a+(b-a)*rnd(),clamp=x=>max(0,min(x,1));
+const grey=(k,a=1)=>`rgba(${k},${k},${k},${a})`;
+function glow(g,x,y,w,h,a){
+  g.save();g.translate(x,y);g.scale(w,h);
+  const f=g.createRadialGradient(0,0,0,0,0,1);
+  f.addColorStop(0,grey(250,a));f.addColorStop(.48,grey(235,a*.38));f.addColorStop(1,grey(185,0));
+  g.fillStyle=f;g.fillRect(-1,-1,2,2);g.restore()
+}
+function dot(g,x,y,rx,ry,a,angle=0){
+  g.fillStyle=grey(255,a);g.beginPath();g.ellipse(x,y,rx,ry,angle,0,TAU);g.fill()
+}
+function cubic(p,t){
+  const s=1-t;
+  return [0,1].map(k=>p[k]*s**3+3*p[k+2]*s*s*t+3*p[k+4]*s*t*t+p[k+6]*t**3)
+}
+// Each petal is a loft through hand-positioned ribs, sampled into silk threads.
+function petal(g,ribs,n,light,opacity,fold=1){
+  const phase=r(0,6.28),m=ribs.length-1;
+  function curve(u){
+    const z=clamp(u)*m,i=min(m-1,Math.floor(z)),v=z-i,
+      a=ribs[max(i-1,0)],b=ribs[i],c=ribs[i+1],d=ribs[min(i+2,m)];
+    return b.map((k,j)=>k+.5*v*((c[j]-a[j])+v*((2*a[j]-5*k+4*c[j]-d[j])+v*(3*(k-c[j])+d[j]-a[j]))))
+  }
+  function thread(u,fly=0){
+    let p=curve(u);
+    const v=u*TAU+phase,w=sin(4*v)+.41*cos(9*v)+.26*sin(18*v)+.11*cos(29*v);
+    p[4]+=fold*14*cos(4*v);p[5]+=12*fold*w;
+    p[6]+=fold*(8*sin(6*v)+4*cos(13*v)+2*sin(27*v))+fly*cos(v);
+    p[7]+=fold*15*w+fly*sin(v);
+    return p
+  }
+  function trace(p,reverse=false){
+    if(reverse)g.bezierCurveTo(p[4],p[5],p[2],p[3],p[0],p[1]);
+    else g.bezierCurveTo(p[2],p[3],p[4],p[5],p[6],p[7])
+  }
+  const a=thread(0),b=thread(1);
+  g.globalCompositeOperation='source-over';g.beginPath();g.moveTo(a[0],a[1]);trace(a);
+  for(let j=1;j<=320;j++){const p=thread(j/320);g.lineTo(p[6],p[7])}
+  trace(b,true);g.closePath();g.fillStyle=grey(3,opacity);g.fill();
+  g.globalCompositeOperation='lighter';
+  for(let j=0;j<n;j++){
+    const u=(j+rnd())/n,v=u*TAU+phase,fly=rnd()<.082?r(-21,34):r(-1.9,1.9);
+    const p=thread(u,fly);
+    const stripe=.53+.21*sin(v*5+.7*cos(v*9))+.13*cos(v*11)+.11*sin(v*22)+.08*sin(v*33);
+    let amp=.57*light*(.033+stripe)*r(.15,.99)*(abs(fly)>2?.66:1);
+    if(rnd()<.052)amp*=2.65;
+    const ink=g.createLinearGradient(p[0],p[1],p[6],p[7]);
+    const crest=.61+.18*cos(v*2)+.045*sin(v*11), sheen=.4+.36*cos(v*3)+.22*sin(v*6);
+    [[0,.007],[.16,.068],[crest-.11,.18],[crest,.33+sheen*.62],[.9,.52],[1,.91]].forEach(([t,k])=>ink.addColorStop(t,grey(255,clamp(amp*k))));
+    g.strokeStyle=ink;g.lineWidth=r(.18,.79);g.beginPath();g.moveTo(p[0],p[1]);trace(p);g.stroke();
+    if(rnd()<.6){
+      const t=r(.54,1),q=cubic(p,t);
+      dot(g,q[0],q[1],r(.14,.66),r(.15,.52),r(.04,.44));
+    }
+  }
+  // Thin cross-grain echoes and the double scalloped selvage.
+  for(let j=0;j<92;j++){
+    const t=j<5?1-j*.002:r(.42,1);
+    const start=j<5?0:Math.floor(n*r(0,.88)),end=j<5?n:min(n,start+Math.floor(n*r(.04,.54)));
+    g.beginPath();
+    for(let i=start;i<end;i+=3){
+      const q=cubic(thread(i/n),t+.003*sin(18*i/n+phase));
+      g.lineTo(...q)
+    }
+    g.lineWidth=j===0?.82:r(.16,.5);g.strokeStyle=grey(255,light*(j<5?.27/(1+j*.65):r(.018,.058)));g.stroke()
+  }
+  const state=seed;
+  for(let j=0;j<38;j++){
+    const u=rnd(),p=thread(u,r(-18,46)),s=r(-53,53);
+    g.beginPath();g.moveTo(...p.slice(0,2));g.bezierCurveTo(p[2],p[3],p[4]+s,p[5]+s,p[6],p[7]);
+    g.lineWidth=r(.2,.51);g.strokeStyle=grey(255,r(.07,.31));g.stroke();
+    if(j%3===0)dot(g,p[6],p[7],.94,.83,r(.28,.69))
+  }
+  seed=state
+}
+function stalk(g){
+  g.globalCompositeOperation='lighter';
+  for(let i=0;i<207;i++){
+    const u=r(-1,1),k=pow((u+1)/2,4);
+    g.beginPath();g.moveTo(445+u*58,732);
+    g.bezierCurveTo(573+u*11,900,395+u*12,1016,452+u*10,1184);
+    g.strokeStyle=grey(255,r(.012,.18)*(.17+.83*k));g.lineWidth=r(.26,.84);g.stroke()
+  }
+  for(let i=0;i<700;i++){
+    const s=rnd()<.5?1:-1,t=r(.28,1);
+    const p=cubic([445+s*58,732,573+s*11,900,395+s*12,1016,452+s*10,1184],t);
+    g.beginPath();g.moveTo(...p);g.lineTo(p[0]+s*r(1,6),p[1]-r(2,10));
+    g.lineWidth=.34;g.strokeStyle=grey(240,r(.03,.32));g.stroke()
+  }
+}
+function stamens(g){
+  g.save();g.globalCompositeOperation='source-over';
+  g.translate(411,636);g.scale(252,189);
+  const shadow=g.createRadialGradient(0,0,0,0,0,1);
+  shadow.addColorStop(0,grey(1,.98));shadow.addColorStop(.65,grey(1,.73));shadow.addColorStop(1,grey(1,0));
+  g.fillStyle=shadow;g.fillRect(-1,-1,2,2);g.restore();
+  g.globalCompositeOperation='lighter';glow(g,414,630,186,121,.11);
+  for(let j=0;j<550;j++){
+    const a=r(0,TAU),l=pow(rnd(),.49),x=400+cos(a)*185*l,y=574+sin(a)*82*l-(x-426)*.15+r(-31,29);
+    const z=(y-439)/236;
+    const p=[424+r(-61,61),733+r(-21,35),404+cos(a)*59,632,x-cos(a)*47+r(-48,45),y-r(3,47),x,y];
+    g.beginPath();g.moveTo(p[0],p[1]);g.bezierCurveTo(...p.slice(2));g.lineWidth=r(.23,.99);
+    const silk=g.createLinearGradient(0,747,0,y);
+    silk.addColorStop(0,grey(255,0));silk.addColorStop(.45,grey(255,.055));silk.addColorStop(1,grey(255,r(.13,.57)));
+    g.strokeStyle=silk;g.stroke();
+    let k=r(.16,1)*(1.31-z*.54),ang=a+r(-.45,.45);
+    dot(g,x,y,4.8*k,1.83*k,r(.25,.76),ang);dot(g,x-1,y-.8,3.3*k,.9*k,.78,ang);
+    for(let i=0;i<8;i++)dot(g,x+r(-4,4),y+r(-3.5,3.5),r(.15,.81),r(.14,.71),r(.22,.8))
+  }
+}
+function blossom(g){
+  g.fillStyle='black';g.fillRect(0,0,896,1152);
+  g.save();g.translate(461,703);g.rotate(-.091);g.scale(.949,.969);g.translate(-444,-703);
+  const leaf=(...args)=>petal(g,...args);
+  leaf([
+    [426,709,358,566,180,389,213,313],
+    [440,710,322,524,158,309,312,291],
+    [440,710,355,532,280,319,367,267],
+    [460,716,430,497,367,325,476,249],
+    [456,695,504,471,600,345,547,298],
+    [462,695,489,568,597,393,539,370]
+  ],1160,1.05,.72);
+  leaf([
+    [453,699,478,488,596,333,553,321],
+    [449,704,475,456,585,284,701,305],
+    [456,710,573,459,710,411,754,359],
+    [467,720,624,572,795,430,736,379],
+    [451,714,570,581,667,445,680,479]
+  ],850,.83,.84);
+  leaf([
+    [448,718,427,617,321,384,209,373],
+    [431,707,414,537,217,326,115,354],
+    [444,711,348,518,136,479,60,400],
+    [445,719,350,624,47,536,68,434],
+    [452,728,293,620,152,562,129,525]
+  ],868,1.08,.88);
+  leaf([
+    [465,741,599,563,573,437,737,457],
+    [447,728,586,550,782,465,830,428],
+    [450,720,637,577,825,547,886,483],
+    [449,727,661,590,863,695,857,527],
+    [450,722,632,621,823,622,830,603]
+  ],1025,1.21,.87);
+  leaf([
+    [445,740,359,598,65,457,39,499],
+    [447,735,245,567,82,625,-4,537],
+    [453,736,222,658,83,713,20,626],
+    [452,751,280,667,172,806,79,675],
+    [460,749,340,757,230,790,169,745]
+  ],960,1.19,.89,.79);
+  leaf([
+    [439,705,401,594,400,453,505,411],
+    [439,713,434,573,507,404,588,430],
+    [448,714,485,524,646,460,651,406],
+    [454,709,526,622,726,493,612,463]
+  ],660,1.04,.73,.68);
+  leaf([
+    [437,715,374,574,202,476,202,441],
+    [434,719,311,530,260,447,319,413],
+    [438,715,383,531,404,467,364,390],
+    [446,709,427,565,443,487,405,472]
+  ],600,.97,.77,.72);
+  stamens(g);
+  const state=seed;
+  leaf([
+    [467,800,501,695,254,709,271,639],
+    [473,802,421,681,334,659,339,675],
+    [450,794,449,630,443,731,458,681],
+    [442,809,470,726,580,611,604,624],
+    [450,791,536,690,641,686,625,632]
+  ],690,.78,.98,.62);
+  seed=state;
+  leaf([
+    [467,755,613,592,702,570,827,606],
+    [473,764,655,541,799,706,877,588],
+    [471,777,672,666,731,833,821,688],
+    [464,777,638,694,723,889,771,758],
+    [468,776,567,720,660,804,724,799]
+  ],1040,1.44,.96,1.14);
+  leaf([
+    [466,752,304,618,160,678,82,660],
+    [463,765,272,544,119,734,85,782],
+    [477,769,330,619,118,798,192,873],
+    [472,779,392,669,230,923,287,905],
+    [471,774,376,721,320,927,386,880]
+  ],1060,1.21,.96,1.12);
+  leaf([
+    [451,784,561,676,622,715,715,728],
+    [460,791,613,603,771,794,693,846],
+    [452,796,530,644,791,924,619,902],
+    [449,796,506,733,603,951,557,932],
+    [455,795,515,754,553,890,517,886]
+  ],990,1.14,.94,.96);
+  leaf([
+    [420,741,391,665,311,698,277,795],
+    [427,737,386,566,139,862,268,889],
+    [437,737,393,534,197,936,327,929],
+    [452,738,430,534,343,979,435,942],
+    [462,746,474,540,589,958,527,916],
+    [479,750,536,617,655,831,574,832]
+  ],1340,1.32,.86,.98);
+  g.restore();
+}
+function motes(g){
+  g.globalCompositeOperation='lighter';
+  for(let i=0;i<4800;i++){
+    const t=r(0,TAU),d=pow(rnd(),1.9),x=434+cos(t)*(238+258*d),y=591+sin(t)*(190+206*d);
+    const k=pow(rnd(),5)*1.54+.15;
+    dot(g,x,y,k*.89,k,r(.13,.76)*(1-d*.45))
+  }
+  for(let i=0;i<1100;i++){
+    const t=r(0,TAU),d=r(.15,1),x=458+cos(t)*484*d,y=590+sin(t)*364*d;
+    const k=pow(rnd(),2)*5+1;
+    glow(g,x,y,k,k,r(.018,.18))
+  }
+}
+const inks=[
+  ['Ember',['070709','291017','7d1e21','da4128','ff7746','ffb681','ffe5b5','fffae5']],
+  ['Aurora',['070709','1a112f','402381','7645dc','6799eb','26e1d7','85ffef','f2fffc']],
+  ['Iris',['070709','2a0f21','6c1a5e','b5358a','ec67c1','f9a4db','f6d3ea','fff9f0']],
+  ['Jade',['070709','051e1b','034442','056953','24ae82','79df93','d7f9ae','ffffda']],
+  ['Pearl',['070709','1c1b1e','434349','6e6e73','a09d98','cbc4b6','efe6d0','fffdf6']]
+];
+const stops=[0,18,43,77,119,164,213,255];
+function palette(colors){
+  const rgb=colors.map(c=>c.match(/../g).map(x=>parseInt(x,16)));
+  return Array.from({length:256},(_,i)=>{
+    const k=max(1,stops.findIndex(x=>x>=i)),f=(i-stops[k-1])/(stops[k]-stops[k-1]);
+    return rgb[k].map((v,j)=>v*f+(1-f)*rgb[k-1][j])
+  })
+}
+let selected=0;
+const master=new Uint8Array(W*H),ground=new Uint8Array(W*H),grain=new Int8Array(W*H),pixels=ctx.createImageData(W,H);
+function expose(){
+  // The fixed plate includes the stem and airborne dust, never the petals.
+  const fixed=layer(),g=layer();
+  fixed.fillStyle='black';fixed.fillRect(0,0,896,1152);
+  fixed.save();fixed.beginPath();fixed.rect(0,930,896,222);fixed.clip();stalk(fixed);fixed.restore();
+  blossom(g);motes(fixed);
+  const haze=layer(448,576);haze.drawImage(g.canvas,0,0,896,1152);
+  const blurred=layer(448,576);
+  blurred.filter='blur(5px)';blurred.drawImage(haze.canvas,0,0,896,1152);
+  g.globalCompositeOperation='lighter';g.globalAlpha=.24;
+  g.drawImage(blurred.canvas,0,0,896,1152);
+  const data=g.getImageData(0,0,W,H).data,staticData=fixed.getImageData(0,0,W,H).data;
+  for(let i=0;i<master.length;i++){
+    master[i]=data[i*4];ground[i]=staticData[i*4];
+    grain[i]=Math.round((rnd()+rnd()+rnd()-1.5)*(5+master[i]*.037))
+  }
+}
+function develop(){
+  const map=palette(inks[selected][1]),data=pixels.data;
+  for(let i=0,j=0;i<master.length;i++,j+=4){
+    const c=map[master[i]],v=grain[i],d=ground[i];
+    data[j]=c[0]+v+d;data[j+1]=c[1]+v+d*.71;data[j+2]=c[2]+v+d*.48;data[j+3]=255
+  }
+}
+// A narrow, high-contrast set of drawn capitals for the exhibition lockup.
+const caps={
+ A:[68,'M0 98Q7 98 10 87L34 -2H37L63 98H69V100H36V98H46L39 69H18L13 87Q10 98 22 98V100H0ZM19 66H38L29 29Z'],
+ C:[66,'M62 0V30H60Q55 0 36 0C21 0 19 22 19 50S22 100 37 100Q58 100 62 68H64V100H62C56 91 50 102 36 102C14 102 1 82 1 51C1 20 15 -2 36 -2C49 -2 54 9 60 0Z'],
+ D:[69,'M0 0H29C56 0 68 20 68 50S55 100 29 100H0V98H8V2H0ZM24 2V98H29C46 98 50 82 50 50S46 2 29 2Z'],
+ E:[61,'M0 0H57L58 27H56Q52 2 36 2H24V47H29Q40 47 42 30H44V67H42Q40 49 29 49H24V98H35Q54 98 58 69H60L59 100H0V98H8V2H0Z'],
+ F:[58,'M0 0H56L57 27H55Q51 2 35 2H24V49H29Q40 49 42 31H44V70H42Q40 51 29 51H24V98H36V100H0V98H8V2H0Z'],
+ K:[71,'M0 0H33V2H24V54L50 13Q57 2 44 2V0H69V2Q62 2 54 13L37 39L68 98H73V100H39V98H49L27 54L24 59V98H33V100H0V98H8V2H0Z'],
+ P:[62,'M0 0H29Q61 0 61 27Q61 56 29 56H24V98H34V100H0V98H8V2H0ZM24 2V54H29Q44 54 44 27Q44 2 29 2Z'],
+ Q:[72,'M36 -2C57 -2 71 19 71 50Q71 96 41 102C48 103 61 122 70 101H72C67 138 37 107 35 102C14 102 1 81 1 50S15 -2 36 -2ZM36 0C21 0 19 20 19 50S21 100 36 100S53 80 53 50S51 0 36 0Z'],
+ R:[69,'M0 0H30Q61 0 61 25Q61 45 38 49C68 54 54 93 64 97Q66 98 69 94L70 96C63 107 44 104 44 81C44 60 42 50 29 50H24V98H33V100H0V98H8V2H0ZM24 2V48H29C41 48 44 39 44 24S40 2 29 2Z'],
+ S:[58,'M52 0V29H50Q46 0 27 0C9 0 6 23 24 34L41 45C69 63 57 102 30 102C15 102 10 91 5 100H3V68H5Q10 100 30 100C48 100 52 76 33 64L16 53C-9 37 2 -2 27 -2C38 -2 46 9 50 0Z'],
+ V:[66,'M0 0H33V2H23L41 73L55 14Q58 2 45 2V0H67V2Q61 2 58 14L36 102H33L6 2H0Z'],
+ W:[96,'M0 0H31V2H23L37 72L48 22L44 2H37V0H68V2H60L74 72L86 13Q88 2 78 2V0H97V2Q91 2 89 13L70 102H67L49 29L33 102H30L6 2H0Z'],
+ X:[68,'M0 0H34V2H24L40 39L53 13Q58 2 46 2V0H67V2Q61 2 56 13L42 42L66 98H71V100H37V98H47L29 56L13 87Q8 98 21 98V100H0V98Q6 98 10 87L27 53L5 2H0Z'],
+ Y:[66,'M0 0H34V2H23L42 50L56 13Q60 2 47 2V0H68V2Q62 2 59 13L43 55V98H53V100H17V98H27V55L5 2H0Z'],
+ Z:[57,'M2 0H56V2L18 98H29Q51 98 55 67H57L56 100H0V98L38 2H26Q8 2 3 30H1Z'],
+ N:[70,'M1 0H21L61 75V13Q61 2 51 2V0H70V2Q64 2 64 13V101H61L11 10V86Q11 98 21 98V100H0V98Q8 98 8 86V6L6 2H1Z'],
+ I:[34,'M1 0H33V2H25V98H33V100H1V98H9V2H1Z'],
+ G:[70,'M62 0V29H60Q55 0 35 0C21 0 19 22 19 51S22 100 37 100Q50 100 50 86V61H39V59H71V61H65V98H63Q61 91 54 96Q46 102 36 102C14 102 1 82 1 51C1 20 15 -2 35 -2C49 -2 54 9 60 0Z'],
+ H:[72,'M0 0H33V2H24V47H48V2H39V0H72V2H64V98H72V100H39V98H48V49H24V98H33V100H0V98H8V2H0Z'],
+ T:[65,'M1 0H64L65 28H63Q59 2 44 2H40V98H51V100H13V98H24V2H21Q6 2 2 28H0Z'],
+ B:[64,'M0 0H30C51 0 60 9 60 24Q60 43 38 47C57 49 63 58 63 73Q63 100 32 100H0V98H8V2H0ZM24 2V46H29C40 46 43 39 43 24S40 2 29 2ZM24 48V98H30Q45 98 45 73T30 48Z'],
+ L:[59,'M0 0H35V2H24V98H31Q52 98 57 68H59L57 100H0V98H8V2H0Z'],
+ O:[72,'M36 -2C57 -2 71 19 71 50S57 102 36 102S1 81 1 50S15 -2 36 -2ZM36 0C21 0 19 20 19 50S21 100 36 100S53 80 53 50S51 0 36 0Z'],
+ M:[91,'M0 0H26L47 73L66 0H91V2H83V98H91V100H58V98H67V7L42 101H40L11 6V86Q11 98 21 98V100H0V98Q8 98 8 86V2H0Z'],
+ '2':[55,'M3 100V94C8 68 37 58 37 25Q37 2 24 2Q12 2 9 13C25 9 26 33 12 33C-3 33 0 -2 27 -2Q53 -2 53 24C53 54 16 61 7 85H40Q50 85 52 71H54L52 100Z'],
+ '1':[41,'M1 100V98H15V10L1 14V12L29 -2H31V98H41V100Z'],
+ '0':[58,'M29 -2C47 -2 57 19 57 50S47 102 29 102S1 81 1 50S11 -2 29 -2ZM29 0C18 0 17 20 17 50S18 100 29 100S41 80 41 50S40 0 29 0Z'],
+ '3':[54,'M5 18Q5 -2 27 -2C56 -2 60 36 31 46C62 48 60 102 25 102Q1 102 1 81C1 67 18 69 18 81Q18 90 8 90Q12 100 24 100C40 100 41 48 24 48H16V46H23C36 46 40 0 25 0Q13 0 10 10C24 9 25 29 13 29Q5 29 5 18Z'],
+ '4':[59,'M1 69L43 -2H47V64H58V72H47V98H55V100H21V98H31V72H1ZM7 64H31V23Z'],
+ '5':[54,'M9 0H51L48 14H10L8 43C28 25 52 38 52 66Q52 102 24 102C-3 102 -5 71 9 71C22 71 21 92 7 89Q12 100 23 100C44 100 38 14 7 48H5Z'],
+ '6':[57,'M18 48C29 28 56 35 56 67C56 111 1 122 1 55C1 19 20 -2 39 -2Q49 -2 54 2L53 4C33 -4 20 8 18 48ZM18 68C18 111 40 111 40 68S18 35 18 68Z'],
+ '7':[52,'M3 0H51V2Q27 61 27 100H10C10 71 33 44 45 14H12Q5 14 3 30H1Z'],
+ '8':[56,'M18 50C-7 33 1 -2 28 -2C52 -2 61 25 39 43C69 64 54 102 27 102C-3 102 -8 64 18 50ZM36 41C50 22 43 0 28 0C10 0 6 20 36 41ZM20 52C4 72 12 100 28 100C51 100 50 70 20 52Z'],
+ '9':[57,'M39 54C28 74 1 67 1 35C1 -9 56 -20 56 47C56 83 37 102 18 102Q8 102 3 98L4 96C24 104 37 94 39 54ZM39 34C39 -9 17 -9 17 34S39 67 39 34Z'],
+ '-':[31,'M2 53H29V60H2Z'],
+ J:[46,'M9 0H46V2H37V76Q37 102 16 102C-3 102 -5 78 7 78C18 78 17 94 8 94Q10 100 16 100Q21 100 21 84V2H9Z'],
+ U:[70,'M0 0H33V2H24V74Q24 98 39 98Q58 98 58 72V13Q58 2 48 2V0H70V2Q61 2 61 13V72Q61 102 36 102Q8 102 8 74V2H0Z'],
+ ' ':[23,'']
+};
+function display(text,x,y,w,h,center){
+  const letters=Array.from(text.trim().toUpperCase()),custom=letters.every(c=>caps[c]);
+  if(!letters.length)return;
+  ctx.save();ctx.translate(x,y);
+  if(custom){
+    const gap=1,full=letters.reduce((sum,c)=>sum+caps[c][0]+gap,0)-gap;
+    const width=min(w,full*h/85);
+    ctx.scale(width/full,h/100);if(center)ctx.translate(-full/2,0);
+    for(const c of letters){ctx.fill(new Path2D(caps[c][1]),'evenodd');ctx.translate(caps[c][0]+gap,0)}
+  }else{
+    ctx.font='128px "Times New Roman",serif';ctx.textAlign=center?'center':'left';
+    const metrics=ctx.measureText(letters.join(''));
+    ctx.scale(min(1.06,w/metrics.width),h/85);
+    ctx.fillText(letters.join(''),0,85)
+  }
+  ctx.restore()
+}
+function caption(s,x,y,size,space,align='center'){
+  ctx.font=`500 ${size}px Arial,sans-serif`;ctx.letterSpacing=space+'px';ctx.textAlign=align;
+  ctx.fillText(s,x+(align==='right'?space:space/2),y);ctx.letterSpacing='0px'
+}
+function proof(){
+  ctx.putImageData(pixels,0,0);ctx.save();ctx.scale(S,S);ctx.fillStyle='#faeed7';
+  display($('#title').value,448,44,812,116,true);
+  caption('A NOCTURNAL BOTANICAL EXHIBITION',448,204,15,5.09);
+  display($('#date').value,44,1035,293,72,false);
+  caption('PALM HOUSE',851,1059,25,3.8,'right');
+  caption('KEW GARDENS  /  LONDON',851,1085,12,2.55,'right');
+  caption('19:00   —   23:00',851,1108,12,2.55,'right');
+  ctx.restore();preview.setAttribute('aria-label',`${$('#title').value} — ${$('#date').value}, ${inks[selected][0]} flower`);
+  showProof()
+}
+function setInk(k){
+  selected=k;$('#edition').textContent=inks[k][0];
+  Array.from($('#inks').children).forEach((b,i)=>b.setAttribute('aria-pressed',k===i));
+  develop();proof()
+}
+inks.forEach(([name,colors],i)=>{
+  const b=document.createElement('button');b.title=name;b.setAttribute('aria-label',name);
+  b.style.cssText=`--low:#${colors[2]};--mid:#${colors[4]};--high:#${colors[6]}`;
+  b.onclick=()=>setInk(i);$('#inks').append(b)
+});
+$('#title').oninput=$('#date').oninput=proof;
+$('#reset').onclick=()=>{$('#title').value='NIGHT BLOOM';$('#date').value='21 JUN';setInk(0)};
+$('#save').onclick=()=>{
+  const name=$('#title').value.toLowerCase().replace(/[^a-z0-9]+/g,'-')||'poster',edition=inks[selected][0];
+  $('#save').disabled=true;
+  print.toBlob(blob=>{
+    $('#save').disabled=false;if(!blob)return;
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${name}-${edition}.png`;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+  },'image/png')
+};
+expose();setInk(0);
+new ResizeObserver(showProof).observe(preview);
+</script>
+</html>

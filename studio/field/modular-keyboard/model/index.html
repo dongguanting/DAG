@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FORM / Modular mechanical keyboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 40% 40%,#faf9f7,#e0dfdb);font:13px system-ui;color:#202326}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,nav,section{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+header{position:fixed;inset:20px 3% auto}strong{font-size:17px;letter-spacing:-.7px;margin-right:auto}small{margin-left:10px;font:11px monospace;letter-spacing:1px}
+nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);justify-content:center;gap:10px;background:#fffffff2;border:1px solid white;padding:9px;border-radius:17px;box-shadow:0 6px 30px #372a1d17;width:max-content;max-width:96%}
+section{gap:1px;background:#3027190b;padding:3px;border-radius:10px}
+button,select{border:none;font:500 13px system-ui;cursor:pointer;background:transparent;color:inherit;padding:9px 12px;border-radius:8px}button:hover,select:hover{background:#fff}button[aria-pressed=true],#save{background:#282c30;color:white}
+input{accent-color:#bb5124;width:115px;cursor:pointer}
+.still nav,.still header{display:none}
+@media(max-width:700px){header{top:10px}small{display:none}button,select{font-size:12px;padding:8px}nav{gap:4px;bottom:8px}input{width:80px}}
+</style></head><body>
+<header><strong>FORM <small id="spec"></small></strong>
+<select id="finish" aria-label="Finish"><option>Porcelain</option><option>Carbon</option><option>Alpine</option></select>
+<button id="sound">Sound on</button><button id="save">Export OBJ ↓</button></header>
+<nav aria-label="Model controls"><section><button id="small">60%</button><button id="large">75%</button></section>
+<section><button id="closeLayers">Assemble</button><input type="range" id="spread" min="0" max="100" value="100" aria-label="Layer separation"><button id="openLayers">Explode</button></section>
+<select id="part" aria-label="Inspect a layer"><option>All layers</option><option>Case</option><option>PCB & switches</option><option>Plate</option><option>Keycaps</option></select>
+<button id="reset">↺ Reset view</button></nav>
+<script src="../../vendor/three.min.js"></script><script src="model.js"></script>
+</body></html>

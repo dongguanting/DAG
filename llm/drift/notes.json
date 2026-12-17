@@ -1,0 +1,58 @@
+{
+  "id": "drift",
+  "title": "Lantern Drift",
+  "generator": "GPT-6.3 Astra",
+  "mode": "text-only",
+  "prompt": "A side-view playable twilight game. Guide a luminous paper lantern between layered indigo mountain silhouettes, collect fireflies and avoid floating rocks. Show a clear path and readable score.",
+  "target": "Keyboard and touch controls, collision, collection, win/loss and restart.",
+  "llm_brief": "From the task text alone, implement an original polished, functional artifact in English, with no generated reference or remote dependency. Execute, inspect and refine it. Meet the delivery contract. Save the source.",
+  "size": "1280x736",
+  "entry": "index.html",
+  "controls": "Hold Space, Up, W, the mouse or a touch on the scene to start and rise. Release to fall. P, Escape or the pause button toggles pause. After a win or loss, use Fly again, Enter or R to reset, then hold to launch.",
+  "goal": "Reach the gate without hitting rocks or either boundary. Collect up to 40 fireflies; there is no minimum score for victory.",
+  "checks": {
+    "command": "python3 checks.py",
+    "environment": "Python Playwright, headless Chromium 148.0.7778.96, file://",
+    "method": "The desktop and portrait tests advance requestAnimationFrame on a controlled clock. The route follower reads firefly coordinates and lantern motion and sends real Playwright keyboard events. It does not write game state. The iframe smoke test uses the normal animation clock.",
+    "tested_behavior": [
+      "Unobscured idle scene",
+      "Space lifts and release descends",
+      "Pause freezes flight and resume continues",
+      "Intentional rock collision causes loss",
+      "Replay after collision",
+      "Arrow Up causes ceiling loss",
+      "R resets, W launches, descent causes river loss",
+      "Collect all 40 fireflies and render the score",
+      "Reach the gate and display victory with 100% progress",
+      "Replay after victory clears score, progress and collectible flags",
+      "Portrait touch hold and release at 390x844",
+      "A 1280x720 iframe fills its bounds and starts on click",
+      "No observed page errors or remote requests on the monitored pages"
+    ],
+    "pass_count": 13,
+    "total": 13
+  },
+  "revisions": [
+    {
+      "revision": 1,
+      "source": "index.r1.html",
+      "pass_count": 7,
+      "failed": 1,
+      "not_run": 5,
+      "observation": "The route-following test struck a rock after nine fireflies and stopped at the score assertion. Inspected the desktop and portrait first frames separately."
+    },
+    {
+      "revision": 2,
+      "source": "index.html",
+      "pass_count": 13,
+      "failed": 0,
+      "not_run": 0,
+      "observation": "Adjusted the route and obstacles for clearance. Improved firefly contrast, terrain, rock silhouettes and the control hint. Inspected both renders and verified a 40/40 victory and reset."
+    }
+  ],
+  "limitations": [
+    "One finite course. Collision uses forgiving ellipses around the lantern body and rocks, excluding ribbons and loose shards.",
+    "Full-course verification used desktop keyboard input. Touch was emulated in Chromium, not tested on physical hardware or other browsers.",
+    "Audio is optional and initially muted. Sound quality and real-time frame rates were not measured."
+  ]
+}

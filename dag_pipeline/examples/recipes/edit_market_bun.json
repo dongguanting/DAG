@@ -1,0 +1,14 @@
+{
+  "case_id": "night-market",
+  "mode": "web",
+  "title": "Night-Market Wooden Drawer Cabinet (Sign TEA -> BUN)",
+  "source_in_repo": "studio/field/night-market-drawers/dag/index.html",
+  "edit_instruction": "Change only the middle-drawer shop sign from TEA to BUN. Keep lanterns, upper/lower stalls, cabinet wood grain, and camera fixed.",
+  "minimal_code_diff": "drawer[1].sign = \"TEA\" -> drawer[1].sign = \"BUN\"",
+  "measured_outer_band_drift_gt4": {
+    "dag": "0.2% (exact sign swap, background locked)",
+    "llm_only": "0.4% (flat vector lighting)",
+    "diffusion_only": "12.5% unintended band drift",
+    "gad": "13.1% unintended band drift"
+  }
+}

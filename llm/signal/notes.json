@@ -1,0 +1,32 @@
+{
+  "protocol": "DAG-14 / pilot 01",
+  "task": "signal",
+  "title": "Signal Room",
+  "generator": "GPT-6.3 Astra",
+  "llm_brief": "From the task text alone, implement an original polished, functional artifact in English, with no generated reference or remote dependency. Execute, inspect and refine it. Meet the delivery contract. Save the source.",
+  "prompt": "A dark, precision-designed browser synthesizer with a glowing waveform, tactile instrument controls and a tiny keyboard. Let visitors change the waveform and play notes.",
+  "target": "Responsive HTML with working Web Audio, waveform and input controls.",
+  "size": "1280x736",
+  "source": "index.html",
+  "first_revision": "revision-01.html",
+  "approach": "Hand-built instrument chassis, CSS hardware and SVG dial graduations. A canvas draws a phosphor-style graticule and idle oscillator preview; held notes switch the trace to samples from the Web Audio output. Voices have independent envelopes and a shared low-pass filter, compressor and master gain.",
+  "refinements": [
+    "After inspecting desktop and mobile captures, enlarged panel labels, switched their typeface, strengthened knob highlights and adjusted spacing to eliminate a one-pixel iframe overflow.",
+    "Protected rapid taps from zero-duration attack, increased the analyser buffer for low pitches and skipped redundant static preview redraws under reduced motion."
+  ],
+  "evidence": {
+    "run": "python3 checks.py --capture",
+    "environment": "Python Playwright, headless Chromium 148, offline file URL",
+    "captures": ["desktop.png", "mobile.png"],
+    "checks": [
+      "Rendered 1280x736, tapped E4 at 390x844, and interacted inside a 1100x619 iframe.",
+      "Changed oscillator types during a held note, checked pitch and polyphony, then read nonzero Web Audio samples and verified silence on mute and after release.",
+      "Used pointer glide, octave shortcuts and step buttons, arrow-key parameter changes, cutoff drag and live filter frequency verification."
+    ]
+  },
+  "limitations": [
+    "No hardware listening test; the checks measure the Web Audio graph in Chromium. Playback requires user interaction and a browser that allows Web Audio.",
+    "The idle waveform is an idealized preview, not a measurement. The mobile layout displays one octave plus its upper C, with octave shifting.",
+    "No remote assets or reference images. Other browser engines and physical touch devices were not tested."
+  ]
+}

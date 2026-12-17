@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Orrery Steps</title>
+<style>
+*{box-sizing:border-box;user-select:none}body{margin:0;overflow:hidden;background:#ffe8d2;color:#322844;font:15px Georgia}canvas,#points{position:absolute;inset:0;touch-action:none}#points{pointer-events:none}header,footer,nav,#msg,#end{position:absolute;display:flex;align-items:center;gap:7px}header{top:5%;left:4%;display:block;font-size:clamp(16px,2vw,30px)}small{display:block;font:600 10px Arial;letter-spacing:3px;color:#965830;margin-bottom:9px}nav{right:4%;top:5%}button{border:1px solid #996d4b66;color:inherit;background:#fff4dfca;border-radius:50px;height:42px;min-width:42px;font:20px Georgia;cursor:pointer;box-shadow:0 3px 8px #43324110}button:hover,button:focus-visible{background:#fff9dc;outline:2px solid #eca854}footer,#msg,#end{left:50%;transform:translateX(-50%);white-space:nowrap;background:#171730df;color:#fff1d6;border-radius:40px;bottom:4%;padding:5px;box-shadow:0 5px 20px #22113240}footer button{background:#ffffff12;color:#ffd489;border-color:#ffdfa855}footer button:hover{color:#402f37}#msg{bottom:13%;padding:11px 20px;font-size:14px}#end{bottom:35%;padding:22px 36px;flex-direction:column;border-radius:15px;font-size:26px}#end button{color:#352643;padding:0 20px;font-size:15px}[hidden]{display:none!important}#points button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;background:transparent;border:none;box-shadow:none;color:#fffbd2;text-shadow:0 1px 4px #581d06,0 0 10px #ff9400;font-size:32px}#points .crank{background:#512b21dd;border:2px solid #f4c86b;color:#ffde80;font-size:25px;min-width:37px;height:37px}#points .dim{font-size:19px;opacity:.78}#points .focus{outline:2px solid #fff7b5;box-shadow:0 0 18px #fc0}#stars{color:#ad691b;font-size:20px;margin-top:6px}
+@media(max-width:600px){button{min-width:34px;height:34px}nav{gap:1px}#msg{white-space:normal;width:max-content;max-width:95%}}
+#hint{font-size:15px;padding:0 15px}
+@media(max-width:600px),(max-height:480px){
+#points button{min-width:30px;height:30px;padding:0;font-size:23px}
+#points .crank{min-width:32px;height:32px;font-size:22px}
+#end{font-size:19px;padding:18px;max-width:97%}
+#msg{bottom:calc(4% + 56px);font-size:13px;padding:9px 12px;white-space:normal;width:max-content;max-width:93%}
+nav{top:3%;gap:3px}nav button,footer button{min-width:32px;height:32px;font-size:17px}#hint{padding:0 10px}
+header{top:3%}small{letter-spacing:2px;font-size:9px}footer{bottom:2%}
+}
+@media(max-width:370px){nav{top:14%}}
+@media(max-aspect-ratio:3/4){#view{mask-image:linear-gradient(black calc(51% + 22vw),transparent calc(51% + 48vw))}}
+</style>
+<canvas id=sky></canvas><canvas id=view></canvas><div id=points></div>
+<header><small id=chapter></small><div id=nameplate></div><div id=stars></div></header>
+<nav><button id=hint title="Hint (H)">Hint</button><button id=undo title="Undo (U)">↶</button><button id=restart title="Restart (R)">⟳</button><button id=sound title="Mute (M)">♫</button></nav>
+<footer><button id=left title="Turn left (←)">‹</button><span id=dial></span><button id=right title="Turn right (→)">›</button></footer>
+<div id=msg hidden></div><div id=end hidden></div>
+<script src="../../vendor/three.min.js"></script><script src="game.js"></script>

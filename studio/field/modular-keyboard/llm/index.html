@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Keyboard, Two Layouts</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f2ea;color:#26313a;font:14px system-ui;overflow:hidden}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+canvas:focus-visible{outline:2px solid #c48355;outline-offset:-4px}
+nav{position:fixed;bottom:3%;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;width:max-content;max-width:96%;gap:6px;padding:6px;background:#fffdf8ee;border:1px solid #ddd8cc;border-radius:16px;box-shadow:0 6px 20px #39322512}
+button{font:inherit;font-weight:500;padding:10px 14px;border:none;border-radius:10px;color:inherit;background:transparent;cursor:pointer}
+button:hover{background:#f4e1d1}
+button[aria-pressed=true]{background:#34414b;color:white}
+#save{background:#ecaa79}
+.render nav{display:none}
+</style>
+<canvas id="scene" tabindex="0" aria-label="Keyboard model. Drag or use arrow keys to orbit."></canvas>
+<nav aria-label="Model controls">
+<button id="small">60%</button><button id="large">75%</button>
+<button id="openLayers">Explode</button><button id="closeLayers">Assemble</button>
+<button id="reset">Reset camera</button><button id="save">Export OBJ</button>
+</nav>
+<script src="../../vendor/three.min.js"></script>
+<script src="model.js"></script>
+</html>

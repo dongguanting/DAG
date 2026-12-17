@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blue Hour Records</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<header>
+<h1><i></i>Blue Hour Records</h1>
+<button id="saved"><svg><use href="#heart"/></svg>Saved<span id="count"></span></button>
+</header>
+<main>
+<section id="browser">
+<div id="crate"><div id="backs"></div><div class="wood"><span>JAZZ</span></div></div>
+<div class="caption"><button id="back" aria-label="Previous record">←</button><span id="index"></span><button id="forward" aria-label="Next record">→</button></div>
+</section>
+<section id="jacket">
+<button id="sleeve" aria-label="Slide vinyl"><canvas id="cover" width="800" height="800"></canvas></button>
+<div class="caption"><button id="load"></button><button id="like" aria-label="Favorite record"><svg><use href="#heart"/></svg></button></div>
+</section>
+<section id="deck">
+<div class="bolt"></div><div class="bolt"></div>
+<b id="brand">BH<span>  ·  33⅓</span></b>
+<div id="platter"><div id="disc"><div id="label"><span></span><b>BH</b></div></div><div id="pin"></div></div>
+<div id="base"></div>
+<div id="arm">
+<svg viewBox="-20 -25 40 125" preserveAspectRatio="none">
+<defs><linearGradient id="metal"><stop stop-color="#3f3c38"/><stop offset=".23" stop-color="#e0dcd7"/><stop offset=".4" stop-color="#fff"/><stop offset=".67" stop-color="#a99985"/><stop offset=".95" stop-color="#434345"/></linearGradient></defs>
+<path d="M0 -20V41Q0 56 -6 62T-8 82" fill="none" stroke="url(#metal)" stroke-width="3.3"/>
+<rect x="-6" y="-19" width="12" height="14" rx="1" fill="url(#metal)"/>
+<path d="M-6 -17H6 M-6 -14H6 M-6 -11H6" stroke="#333" stroke-width=".65"/>
+<circle r="6" fill="#2b2a27"/><circle r="5" fill="url(#metal)"/><circle r="2.7" fill="#464444"/>
+<path d="M-10 75H-4V91H-12Z" fill="#232120"/><path d="M-12 86H-4V91H-12Z" fill="#be4922"/>
+<path d="M-5 82H4" stroke="silver" stroke-width="2"/>
+</svg>
+</div>
+<div id="slider"></div>
+<div id="lamp"></div>
+<button id="transport" aria-label="Start or stop turntable">START / STOP</button>
+</section>
+</main>
+<footer>
+<section id="info"><small id="catalog"></small><h2></h2><span id="artist"></span></section>
+<section id="tracks"></section>
+<section id="player">
+<div class="controls">
+<button id="prev" aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M5 4H8V20H5ZM20 4 8 12 20 20Z"/></svg></button>
+<button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z"/></svg></button>
+<button id="next" aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M5 4H8V20H5ZM20 4 8 12 20 20Z"/></svg></button>
+</div>
+<div class="scrub"><span id="elapsed"></span><input id="seek" aria-label="Track position" type="range" min="0" step="0.01" value="0"><span id="duration"></span></div>
+</section>
+<section id="sound"><button id="mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M3 9H7L13 4V20L7 15H3Z"/><path d="M16 7Q21 12 16 17M19 4Q26 12 19 20" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><input type="range" id="volume" max="100" value="65" aria-label="Volume"></section>
+</footer>
+<svg width="0" height="0" style="position:absolute"><symbol id="heart" viewBox="0 0 24 24"><path d="M12 21L4 13C-4 5 7 -1 12 6C17 -1 28 5 20 13Z"/></symbol></svg>
+<script src="artwork.js"></script><script src="player.js"></script>
+</body>
+</html>

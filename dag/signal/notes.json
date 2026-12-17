@@ -1,0 +1,57 @@
+{
+  "title": "Wave Bench — WB-01",
+  "task": "signal",
+  "reference": "h3/signal/02.png",
+  "visual_decomposition": {
+    "composition": "The dominant shapes in the reference are a long luminous trace in a recessed black inset, a narrow bank of small hardware controls, and a broad repeating piano key pattern. The chassis reads as a single physical object. The implementation preserves this sequence, but squares up the diagonal crop to make the controls readable and the entire keyboard reachable. The browser chrome is not part of the instrument.",
+    "palette": "A warm parchment field surrounds charcoal-brown powder coat. Aged ivory labels and keys contrast with near-black ridged knobs and ebony keys. The only saturated accent is amber: the signal, lit LEDs, selected waveform, and slider indicators share it.",
+    "materials": "Seeded canvas noise textures the paper and cabinet. CSS inset edges, screw slots, stepped shadows and highlights establish depth. The black keys physically overlap the whites. The display uses a dim graticule, scanlines, a vignette and three nested strokes for the orange halo and yellow-white signal core. No reference pixels or external assets are loaded.",
+    "responsive_translation": "Desktop presents 25 notes, F3–F5, at the default octave. Below 781 CSS pixels the panel stacks waveform and timbre controls, places the octave block beside the dials, and keeps the central 13 notes C4–C5 at usable touch sizes."
+  },
+  "not_specified_by_the_still": [
+    "Audio voicing, harmonic weighting, envelope, filter transfer function, note priority, tuning and parameter ranges.",
+    "Whether the trace is measured or decorative, the time base, trigger behavior and the silent state.",
+    "Keyboard shortcuts, touch behavior, power management, responsive layout and exact labeling."
+  ],
+  "interaction": "Click, touch, or slide across keys. A S D F G H J K play white keys, W E T Y U play sharps. Octave buttons shift by up to two octaves in either direction. Drag dials vertically or horizontally, use arrow keys, or double-click to reset. Power silences the instrument and blanks the screen.",
+  "synthesis": {
+    "voice": "Monophonic, last-held-note priority, equal temperament at A4 = 440 Hz. The first note creates or resumes an AudioContext from user input. Release falls back to another held note or fades the gate. Pitch, filter, envelope, and master gain use short time constants.",
+    "spectrum": "A normalized Fourier series of up to 48 partials defines a PeriodicWave. Sine, odd alternating inverse-square triangle, alternating inverse-order saw and odd inverse-order square bases receive variable second through fifth harmonics. The selected Sine is pure at 0% harmonics.",
+    "routing": "Oscillator → low-pass BiquadFilter (80–8000 Hz, Q from −3 to 12 dB) → AnalyserNode → gain envelope → volume → destination. The pre-envelope, pre-volume scope shows timbre independently of listening level.",
+    "canvas": "When sounding, requestAnimationFrame reads time-domain samples from an 8192-sample analyser and triggers on an upward zero crossing. The sweep is 19.5 ms on desktop and 10.5 ms on mobile, capped at 16 periods. When idle the same Fourier coefficients are passed through the modeled biquad magnitude and phase at the last pitch. Soft display compression keeps peaks within the glass."
+  },
+  "verification": {
+    "command": "python3 -B checks.py",
+    "environment": "Offline Playwright Chromium, device scale factor 1, Pillow",
+    "result": "passed",
+    "viewports": {
+      "1280x720": {
+        "page_errors": 0,
+        "horizontal_overflow_px": 0,
+        "changed_pixels": {"sine_to_triangle": 6566, "triangle_to_sawtooth": 19228, "sawtooth_to_square": 16760, "square_to_sine": 17985, "harmonics": 12259, "cutoff": 25876, "live_cutoff": 22536}
+      },
+      "390x844": {
+        "page_errors": 0,
+        "horizontal_overflow_px": 0,
+        "changed_pixels": {"sine_to_triangle": 1606, "triangle_to_sawtooth": 5818, "sawtooth_to_square": 4746, "square_to_sine": 5314, "harmonics": 3516, "cutoff": 9146, "live_cutoff": 7012}
+      }
+    },
+    "other_checks": [
+      "No HTTP requests or console errors; full chassis fits both viewports.",
+      "Mouse glissando and emulated touch note input, all 13 shortcuts, note and frequency displays, fallback to held pitch and release.",
+      "Nonzero analyser output and measured sample repetition at the expected G4 period. AudioContext resumed after forced suspension.",
+      "Rotary controls, octave shift, power and key hint toggles.",
+      "Visually inspected cover.webp (1280×720) and mobile.png (390×844). preview.png is the uncompressed desktop capture."
+    ],
+    "pixel_metric": "Counts of grayscale differences of at least 30 levels within the canvas in one passing run. Glow and live phase may vary between runs."
+  },
+  "revision_history": [
+    "revisions/01 preserves the first passing executable, checks and captures. The first mobile test was corrected to wait for visible C4 rather than the hidden outer F3.",
+    "Final version reduces paper grain and reserves clearance between signal peaks and the readouts. Added measured-period and live-filter checks and repeated acceptance at both widths."
+  ],
+  "limitations": [
+    "Single-voice lead instrument, not a polyphonic piano.",
+    "The idle trace models filter response and excludes above-Nyquist partials; it can differ slightly from browser wavetable band-limiting and live transients.",
+    "Verification used headless Chromium and emulated mobile touch, not physical speakers or real mobile Safari."
+  ]
+}

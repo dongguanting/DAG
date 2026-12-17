@@ -1,0 +1,21 @@
+{
+  "case_id": "blackhole",
+  "mode": "video",
+  "title": "Relativistic Kerr Black Hole (WebGL2 Geodesic Ray-Tracer)",
+  "prompt": "Cinematic relativistic Kerr black hole seen near edge-on with glowing orange-gold to blue-white Doppler-beamed accretion disk, thin upper and lower gravitationally lensed photon arcs, jet black event-horizon shadow, and crisp deep-space starfield.",
+  "step1_dream": {
+    "model": "MiniMax-H3-Image",
+    "n_proposals": 5,
+    "size": "1280x736",
+    "selected_anchor_in_repo": "studio/ext/media/diff-blackhole.webp"
+  },
+  "step3_4_realize_and_refine": {
+    "model": "gpt-6.3-astra",
+    "key_architecture": "Single-pass WebGL2 GLSL fragment shader integrating curved photon geodesics with live uniforms (spin, tilt, yaw, phase) and interactive tidal-star launches.",
+    "artifact_in_repo": "studio/ext/app/showcase.html?i=18&m=dag"
+  },
+  "step5_visual_edit": {
+    "instruction": "Elevate camera from 6 deg equatorial to 64 deg polar view, boost spin to a = 0.998, and launch two glowing tidal stars plunging into the disk.",
+    "minimal_code_diff": "spin = 0.750 -> 0.998; tilt = 6 -> 64; launchTidalStars(2)"
+  }
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+<rect width="1280" height="720" fill="#F6F2E7"/>
+<text x="60" y="66.12" font-family="Arial" font-size="22" font-weight="700" fill="#161619">THE SECOND INK</text>
+<text x="1020" y="62.28" font-family="Arial" font-size="18" font-weight="700" fill="#161619">PRINT LAB  /  03</text>
+<rect x="60" y="94" width="1160" height="3" fill="#161619"/>
+<circle cx="865" cy="337" r="175" fill="#1F41D1" stroke="none" stroke-width="1"/>
+<circle cx="1031" cy="337" r="175" fill="#FB4A23" stroke="none" stroke-width="1"/>
+<polygon points="948,183 955,187 961,191 968,195 974,200 980,205 986,211 992,216 997,222 1002,228 1007,234 1011,241 1015,247 1019,254 1023,261 1026,268 1029,276 1031,283 1034,290 1036,298 1037,306 1038,314 1039,321 1040,329 1040,337 1040,345 1039,353 1038,360 1037,368 1036,376 1034,384 1031,391 1029,398 1026,406 1023,413 1019,420 1015,427 1011,433 1007,440 1002,446 997,452 992,458 986,463 980,469 974,474 968,479 961,483 955,487 948,491 948,491 941,487 935,483 928,479 922,474 916,469 910,463 904,458 899,452 894,446 889,440 885,433 881,427 877,420 873,413 870,406 867,398 865,391 862,384 860,376 859,368 858,360 857,353 856,345 856,337 856,329 857,321 858,314 859,306 860,298 862,290 865,283 867,276 870,268 873,261 877,254 881,247 885,241 889,234 894,228 899,222 904,216 910,211 916,205 922,200 928,195 935,191 941,187 948,183" fill="#512152"/>
+<text x="54" y="260.4" font-family="Arial" font-size="115" font-weight="700" fill="#161619">OVER</text>
+<text x="54" y="371.4" font-family="Arial" font-size="115" font-weight="700" fill="#161619">PRINT.</text>
+<text x="63" y="477.0" font-family="Arial" font-size="25" font-weight="400" fill="#161619">Overlap makes a third color.</text>
+<text x="63" y="513.0" font-family="Arial" font-size="25" font-weight="400" fill="#161619">The result depends on ink and paper.</text>
+<rect x="60" y="604" width="1160" height="3" fill="#161619"/>
+<rect x="60" y="650" width="38" height="2" fill="#161619"/>
+<rect x="78" y="632" width="2" height="38" fill="#161619"/>
+<rect x="1182" y="650" width="38" height="2" fill="#161619"/>
+<rect x="1200" y="632" width="2" height="38" fill="#161619"/>
+<text x="121" y="653.32" font-family="Courier New" font-size="17" font-weight="400" fill="#161619">WORKSHOP     /     C O L O R     S T U D I E S</text>
+</svg>

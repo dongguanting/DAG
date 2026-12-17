@@ -1,0 +1,25 @@
+{
+  "id": "tint",
+  "title": "Pigment Index",
+  "model": "GPT-6.3 Astra",
+  "mode": "text only",
+  "llm_brief": "From the task text alone, implement an original polished, functional artifact in English, with no generated reference or remote dependency. Execute, inspect and refine it. Meet the delivery contract. Save the source.",
+  "prompt": "An editorial color library with print swatches, pigment names and hex codes on ivory. Browse by warm or cool family, select a swatch and build a small palette.",
+  "target": "Responsive HTML. Verify filters, selection and palette updates.",
+  "source": "index.html",
+  "art": "Original SVG press mark, CSS rotating fan of sample leaves and seeded canvas grain and deckled masks. No reference images, web fonts, network assets or paid services.",
+  "revision": {
+    "first": "revision-1.html",
+    "inspection": "The largest leaf was clipped on desktop and the pivot was hidden. The ink grain competed with the lettering and the count did not convey the chosen colors.",
+    "changes": "Repositioned and resized the fan, exposed its metal rivet, eased the headline tracking, reduced print noise and added a live chip strip to the desktop header."
+  },
+  "evidence": {
+    "command": "python3 checks.py",
+    "runtime": "Python Playwright, offline Chromium 148.0.7778.96",
+    "passed": ["1100x619 iframe", "390x844 touch-enabled viewport", "1280x736 desktop"],
+    "assertions": "18 entries, 9 warm and 9 cool; inspect Vermilion and its hex, save it, switch family, switch to list, add Viridian, check both entries, remove one, clear all, restore grid. No horizontal overflow, HTTP requests or page errors.",
+    "screenshots": ["verified-1100.png", "verified-390.png", "verified-1280.png"],
+    "before": ["first-1100.png", "first-390.png", "first-1280.png"]
+  },
+  "limitations": ["Palette is held for the current page session.", "Screen approximations only, not color-managed ink proofs.", "Browser checks used Chromium, not physical mobile devices."]
+}

@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Countercurrent — Print studio</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#f3eee4;background:#1b2022}
+body{margin:0}
+main{display:flex;align-items:center;justify-content:center;min-height:100svh;gap:clamp(32px,6vw,90px);padding:24px}
+canvas{width:min(calc((100svh - 48px)*7/9),calc(94vw - 332px));height:auto;box-shadow:0 18px 42px #03070960;display:block}
+aside{width:258px}
+header{display:flex;align-items:center;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid #ffffff25;margin-bottom:28px}
+h1{font:normal 27px Georgia,serif;letter-spacing:-.7px;margin:0}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer}
+#reset{padding:8px 0 8px 8px;font-size:13px;color:#cbc8bd;background:none}
+label{font-size:13px;font-weight:500;color:#dfded7;display:block;margin:18px 0 8px}
+input,.well{width:100%;background:#131819;border:1px solid #ffffff2e;border-radius:6px;height:46px;font-size:14px;padding:0 12px}
+.well{display:flex;align-items:center;gap:12px;position:relative;font:14px monospace}
+input[type=color]{cursor:pointer;opacity:0;position:absolute;inset:0}
+.well:focus-within,input:focus-visible,button:focus-visible{outline:2px solid #f5c890;outline-offset:3px}
+#chip{display:block;width:27px;height:27px;border-radius:50%;border:1px solid #ffffff52}
+#save{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:32px;background:#f3e8d3;height:48px;color:#172124;font-size:14px;font-weight:600;border-radius:6px}
+#save:hover{background:white}
+#status{font-size:12px;color:#b1b7b6;text-align:center;margin:11px 0 0}
+@media(max-width:710px),(max-aspect-ratio: 1/1){
+main{flex-direction:column;gap:24px;padding:16px}
+canvas,aside{width:min(100%,550px)}
+header{margin-bottom:12px;padding-bottom:10px}
+label{margin-top:12px}
+#save{margin-top:20px}
+}
+</style>
+</head>
+<body>
+<main>
+<canvas id="print" width="1792" height="2304" aria-label="Two engraved koi turning through a spiral of breaking waves"></canvas>
+<aside aria-label="Customize poster">
+<header><h1>Print studio</h1><button id="reset">Reset</button></header>
+<label for="title">Title</label><input id="title" maxlength="36" value="COUNTERCURRENT" spellcheck="false">
+<label for="hue">Vermilion koi</label>
+<div class="well"><span id="chip"></span><output for="hue" id="value"></output><input type="color" id="hue" value="#ef4125"></div>
+<button id="save"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>Download PNG</button>
+<p id="status" role="status">1792 × 2304 px</p>
+</aside>
+</main>
+<script>
+'use strict';
+// All drawing coordinates are in the trimmed print's 896 x 1152 grid.
+const $=s=>document.getElementById(s), W=896,H=1152, cx=448,cy=619,
+  PI=Math.PI, TAU=2*PI,{cos,sin,abs,min,max,pow,sqrt}=Math;
+function sheet(){
+  const c=document.createElement('canvas'); c.width=W*2;c.height=H*2;
+  const pen=c.getContext('2d',{willReadFrequently:true});pen.scale(2,2);
+  pen.lineJoin=pen.lineCap='round'; return pen;
+}
+const out=$('print').getContext('2d'),water=sheet(),plate=sheet(),type=sheet();
+let g=water,seed=33;
+function rng(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+const rand=(a,b)=>a+rng()*(b-a),mix=(a,b,t)=>a+(b-a)*t,clamp=t=>max(0,min(t,1)),
+  lerp=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t)],
+  add=([x,y],[u,v],m=1)=>[x+u*m,y+v*m],
+  normal=([x,y])=>[-y,x], vec=a=>[cos(a),sin(a)],
+  unit=v=>v.map(x=>x/Math.hypot(...v)),
+  ink='#071e2a',paper='#f7e8c6',gold='#dea453',foam='#d9e4cf';
+function blend(a,b,t){
+  let n=0;
+  for(let i=1;i<7;i+=2)n=n*256+Math.round(mix(parseInt(a.slice(i,i+2),16),parseInt(b.slice(i,i+2),16),clamp(t)));
+  return '#'+n.toString(16).padStart(6,'0')
+}
+function paint(f,s,w=1){
+  if(f){g.fillStyle=f;g.fill()}
+  if(s){g.strokeStyle=s;g.lineWidth=w;g.stroke()}
+}
+function trace(points,f,s,w){
+  g.beginPath();for(const p of points)g.lineTo(...p);
+  if(f)g.closePath();paint(f,s,w)
+}
+function dot(p,r,c,s,w,ry=r,rot=0){
+  g.beginPath();g.ellipse(...p,r,ry,rot,0,TAU);paint(c,s,w)
+}
+function grad(p,q,...colors){
+  const l=g.createLinearGradient(...p,...q);
+  colors.forEach((c,i)=>l.addColorStop(i/(colors.length-1),c));return l
+}
+function bez([a,b,c,d],t){
+  const u=1-t;
+  return [0,1].map(i=>u*u*u*a[i]+3*u*u*t*b[i]+3*u*t*t*c[i]+t*t*t*d[i])
+}
+function seq(n,fn){return Array.from({length:n+1},(_,i)=>fn(i/n,i))}
+function quill(fn,width,c,n=36){
+  let top=[],bot=[],prev=fn(-.002);
+  for(let i=0;i<=n;i++){
+    const t=i/n,p=fn(t),v=normal(unit(add(fn(t+.002),prev,-1))),w=typeof width==='function'?width(t):width*pow(max(0,sin(PI*t)),.69);
+    top.push(add(p,v,w/2));bot.push(add(p,v,-w/2));prev=p
+  }
+  trace(top.concat(bot.reverse()),c)
+}
+function taper(points,w,c){quill(t=>bez(points,t),w,c)}
+function polar(a,r){return [cx+cos(a)*r,cy+sin(a)*r*1.028]}
+// Two interleaved tides; lines within a cut share their curvature but skip ink independently.
+function tide(a,r,t,turn,pitch,phase){
+  const angle=a+turn*t;
+  return polar(angle,r+(t-.5)*pitch+sin(3*angle+phase)*7+sin(angle*5+phase*2)*4)
+}
+function sea(){
+  g.fillStyle=ink;g.fillRect(0,0,W,H);
+  for(let k=0;k<2;k++){
+    for(let j=0;j<36;j++){
+      const a=k*PI+rand(-1,2.8),r=rand(178,391),span=rand(.62,3.8),ph=rand(0,5);
+      quill(t=>tide(a,r,t,span,span*47,ph),rand(15,94),['#103846','#0a2b39','#0d4451','#0b3544','#12515b'][j%5],96)
+    }
+    for(let j=0;j<120;j++){
+      const a=k*PI+rand(-1,2.82),r=rand(117,440),span=rand(.28,2.6),ph=rand(0,6),pitch=span*rand(21,83),w=rand(3,24);
+      const path=(t,d=0)=>tide(a,r+d,t,span,pitch,ph);
+      quill(path,w,['#071e2a','#15606a','#082532','#0b3545','#1e7178','#114857'][j%6],82)
+      for(let m=0;m<5;m++){
+        const d=rand(-w,w),st=rand(0,.5),l=rand(.2,1-st);
+        quill(t=>path(st+t*l,d+sin(t*6)*1.65),rand(.34,1.55),['#06202c','#41868a','#0a2633','#2c6974',j%7?'#82b6ab':gold][m],40)
+      }
+    }
+  }
+  // Black heart and curling sheets of wash on its banks.
+  for(let k=0;k<2;k++){
+    const a=PI*k-.51;
+    quill(t=>polar(a+t*4.25,32+126*t),t=>142*pow(sin(PI*t),.65),ink,120);
+    for(let j=0;j<54;j++){
+      const b=a+rand(0,2.6),l=rand(.5,2.6),r=rand(38,122);
+      quill(t=>polar(b+t*l,r+(b-a+t*l)*21),rand(.5,j%5?2:10),['#0e3c4c','#175063','#06202b','#287179','#427e81'][j%5],60)
+    }
+  }
+}
+// Lace edging: a continuous crest with progressively smaller hooks and airborne pearls.
+function curl(p,a,size,sign,level,c){
+  const u=vec(a),v=normal(u);
+  const at=(x,y)=>add(add(p,u,size*x),v,size*y*sign);
+  const hook=t=>{
+    let theta=t*5.3, r=1-.94*t;
+    return at(.37*sin(theta)*r+.58*t*(2-t),.36*(1-cos(theta)*r)-.19*t)
+  }
+  quill(hook,t=>size*(.18+.035*sin(17*t))*(1-t*.96),c,42);
+  if(level>0){
+    for(let i=0;i<4;i++){
+      const t=.11+i*.085;
+      curl(hook(t),a+sign*(t*4.2-rand(1,1.75)),size*rand(.21,.54),sign,level-1,c)
+    }
+  }
+  for(let j=0;j<5;j++)dot(at(rand(.45,1.24),rand(-.38,.06)),size*rand(.008,.039),c)
+}
+function breaker(a,r,span,rise,h,flip){
+  const path=(t,d=0)=>polar(a+span*t,r+rise*t+sin(t*7)*6+sin(16*t)*3+d);
+  const outside=t=>h*(.45+.55*t)*sin(PI*t)*flip;
+  const line=(t,d=0)=>path(t,outside(t)+d);
+  for(let i=0;i<4;i++){
+    const b=1-i*.18;
+    quill(t=>path(t,b*outside(t)),t=>abs(outside(t))*(1.36-i*.19),['#17636e','#277f82','#58a69f','#91c7b4'][i],90)
+  }
+  for(let j=0;j<55;j++){
+    const st=rand(-.13,.6),l=rand(.2,1.13-st),d=rand(-.26,1.26),n=rand(-5,5);
+    quill(t=>{const b=st+t*l;return path(b,outside(b)*d+n+sin(t*8)*2)},rand(.45,3.2),
+      ['#0c4654','#32838b','#90cdbb',foam,'#d4e3c9'][j%5],54)
+  }
+  quill(line,t=>abs(outside(t))*(.29+.065*sin(35*t)+.036*sin(72*t)),foam,100);
+  for(let i=0;i<22;i++){
+    const t=rand(.18,.95),s=h*rand(.12,.8)*sin(PI*t);
+    curl(line(t),a+span*t+PI*.5-flip*rand(.28,1.08),s,flip,i%3?1:2,i%2?foam:paper)
+  }
+  for(let j=0;j<180;j++){
+    const t=rand(-.04,1.1),s=rand(.18,1.95),p=line(t,flip*h*(rng()**3*1.4-.15));
+    dot(p,s,j%5?foam:paper,null,0,s*rand(1,3),a+span*t)
+  }
+}
+// A rolling lip, its smaller breaking fingers and the fine spray thrown ahead.
+function comb(p,a,r,k,depth){
+  const map=(x,y)=>add(add(p,vec(a),x*r),vec(a+k*PI/2),y*r);
+  const spiral=t=>{
+    const q=t*6.54,rad=1-.88*t;
+    return map(sin(q)*rad+.78*(1-cos(q)*rad),1-cos(q)*rad)
+  };
+  const root=t=>map(-3*t,.96*t*t-.06*sin(t*PI));
+  if(depth===2){
+    for(let i=0;i<28;i++){
+      const x=rand(-4.5,-1),d=rand(.4,1.18),h=rand(.3,1.3);
+      taper([map(x,x*x*.116),map(x*.5,-h),map(1,-d*.91),map(2-rng(),rand(.17,.85))],
+            r*rand(.016,.124),[foam,'#91c7b4',paper,'#4c9896'][i%4])
+    }
+  }
+  for(const [c,w] of [['#94bfb0',.81],[foam,.7],[paper,.46]]){
+    quill(spiral,t=>r*w*(1-t*.96)*(1+.096*sin(43*t)),c,74);
+    quill(root,t=>r*w*(1-t),c)
+  }
+  if(depth>0){
+    for(const t of [-.56,-.32,-.17,.04,.14,.25,.36]){
+      const b=t<0?root(-t):spiral(t);
+      comb(b,a+k*(max(0,t)*6.54-rand(.58,1.37)),r*rand(.19,.48),k,depth-1)
+    }
+  }
+  for(let i=0;i<13;i++){
+    const t=rand(0,.39),v=a+k*(7.36*t-1.15),q=add(spiral(t),vec(v),rand(.24,1.4)*r);
+    dot(q,rand(.011,.057)*r,paper,null,0,rand(.038,.099)*r,v+1.3)
+  }
+  if(depth===2){
+    for(let j=0;j<210;j++){
+      const x=rand(-2.6,2.9),y=.2*(x+.6)**2+rand(-.68,.68);
+      const size=rand(.014,.078)*r;
+      dot(map(x,y),size,j%4?foam:paper,null,0,size*1.58,a-1.57+k*x*.3)
+    }
+    for(let i=0;i<11;i++){
+      const d=rand(.3,1.46);
+      curl(map(rand(-1.9,.8),d*.26),a-k*rand(.66,1.21),r*d*.65,k,1,paper)
+    }
+  }
+}
+function waves(){
+  sea();
+  for(const k of [0,PI]){
+    breaker(2.65+k,361,1.4,39,63,1);
+    breaker(3.61+k,386,.91,43,29,1);
+    breaker(.8+k,240,1.3,96,44,-1);
+    breaker(2.38+k,131,1.6,60,26,-1);
+    for(let j=0;j<16;j++){
+      const a=k+rand(2.2,3.8),r=rand(390,486),l=rand(.22,1.12);
+      quill(t=>polar(a+t*l,r+58*(t-.5)),rand(.52,j%4?1.88:6),[gold,'#67a9a6',foam,'#276172'][j%4],60)
+    }
+  }
+  for(let i=0;i<1050;i++){
+    let a=rand(0,TAU),r=rand(116,515);
+    dot(polar(a,r),rand(.14,1.27),i%3?gold:paper)
+  }
+  for(const k of [0,1]){
+    g.save();if(k){g.translate(cx*2,cy*2);g.rotate(PI)}
+    comb(k?[43,581]:[59,504],-1.39,k?43:39,1,2);
+    comb([84,425],-1.12,21,1,1);
+    comb([421,355],-.35,22,1,2);
+    comb([204,915],.61,17,-1,1);
+    comb([340,646],-1.77,13,1,1);
+    g.restore()
+  }
+  for(const side of [-1,1]){
+    const y=side===-1?174:1070;
+    g.fillStyle=grad([0,y],[0,y-side*42],ink,ink+'00');
+    g.fillRect(0,y,W,side*H);
+    g.fillRect(0,y,W,-side*42)
+  }
+}
+// A fish is drawn in arc length / transverse coordinates. Its cut plates, eyes,
+// scale rows and fin roots all follow the same curved spine.
+function carp(ivory,base){
+  g.save();
+  if(ivory){g.translate(cx*2,cy*2);g.rotate(PI)}
+  const curves=ivory?[
+    [[403,756],[568,849],[736,661],[686,494]],
+    [[686,494],[650,376],[550,329],[464,304]]
+  ]:[
+    [[416,759],[553,852],[728,680],[689,497]],
+    [[689,497],[665,382],[552,310],[460,293]]
+  ];
+  const nodes=[curves[0][0]];
+  let L=0,last=nodes[0];
+  for(const curve of curves)for(let i=1;i<=1100;i++){
+    const p=bez(curve,i/1100);
+    L+=Math.hypot(...add(p,last,-1));last=p;
+    if(L>=nodes.length)nodes.push(p)
+  }
+  L=nodes.length-1;
+  function center(s){
+    let i=max(0,min(L-1,Math.floor(s)));return lerp(nodes[i],nodes[i+1],s-i)
+  }
+  const axis=s=>unit(add(center(s+5),center(s-5),-1));
+  const P=(s,y=0)=>add(center(s),normal(axis(s)),y);
+  const dark=ivory?'#704434':blend(base,'#260d20',.79),
+    mid=ivory?'#d2ad7c':blend(base,'#540a15',.39),
+    light=ivory?'#fff9db':blend(base,'#ffba45',.41),
+    edge=ivory?'#fff2cc':'#ffbd5d',shade=ivory?'#ac7851':blend(base,'#400c28',.65);
+  const envelope=[[0,6],[5,22],[20,38],[42,51],[75,60],[121,71],[177,78],[232,77],[309,69],[406,54],[515,33],[L-45,20],[L-16,18],[L,18]];
+  function width(s){
+    let i=1;while(i<envelope.length-1&&envelope[i][0]<s)i++;
+    const [a,b]=envelope[i-1],[c,d]=envelope[i];return mix(b,d,(s-a)/(c-a))
+  }
+  // Pleated rays between two cubic edges. The asymmetrical scallops and
+  // striations at the tip let the blue of the water into the silks.
+  function silk(a,b,flute,n,tail=false){
+    const at=(t,k)=>{
+      const m=t*(1-(.026+.013*sin(k*23))*(.5+.5*cos(k*TAU*n))*t**8);
+      const p=lerp(bez(a,m),bez(b,m),k);
+      return add(p,flute,sin(k*PI)*sin(m*PI*.96)*(.85+.15*sin(3*PI*k)))
+    }
+    const shape=seq(60,t=>at(t,0)).concat(seq(n*6,t=>at(1,t)),seq(60,t=>at(1-t,1)));
+    trace(shape,grad(a[0],lerp(a[3],b[3],.5),dark,mid,base,ivory?'#e8d2a6':light),ink,3.5);
+    g.save();g.clip();
+    for(let i=0;i<n;i++){
+      const k=(i+.48)/n;
+      const strip=seq(46,t=>at(t,k-.4/n)).concat(seq(46,t=>at(1-t,k+.22/n)));
+      trace(strip,grad(a[0],a[3],dark+'c7',shade+'aa',dark+'30'));
+      quill(t=>at(t,k),tail?2.1:1.4,ivory?'#9a6e51':dark,56);
+      quill(t=>at(t,k+.18/n),rand(.76,tail?2.32:1.6),edge,56);
+      for(let j=0;j<4;j++){
+        const q=(i+rng())/n,p=rand(.07,.72);
+        quill(t=>at(p+t*(1-p),q),rand(.2,.7),j%2?paper:shade)
+      }
+    }
+    g.restore();
+    trace(shape,null,ivory?paper:edge,1.1);
+    for(const c of [a,b])taper(c,2.15,ivory?mid:dark);
+    for(const k of [.025,.092,.86,.97]){
+      const l=rand(1.01,1.073);
+      quill(t=>at((.22+t*(l-.22)),k),1.2,edge,52)
+    }
+  }
+  const r=P(L-15,0),u=P(L-19,17),d=P(L-19,-17);
+  silk([u,[395,264],[371,142],ivory?[168,237]:[199,210]],
+       [r,[354,289],[351,195],[260,248]],[9,1],19,true);
+  silk([r,[371,270],[339,218],[259,269]],
+       [d,[372,299],[323,ivory?389:365],ivory?[159,249]:[137,302]],[-4,-10],22,true);
+  for(let i=0;i<6;i++){
+    taper([P(L-30,i*5-12),[361,258+i*10],[346,172+i*14],[183+i*4,218+i*11]],1.6-i*.15,edge)
+  }
+  for(const side of [-1,1]){
+    for(const [s,m] of [[377,.67],[142,1]]){
+      const pt=(x,y)=>add(add(P(s,width(s)*side*.71),axis(s),x*m),normal(axis(s)),side*y*m);
+      silk([pt(0,0),pt(2,75),pt(68,138),pt(178,103)],
+           [pt(45,-15),pt(72,59),pt(122,29),pt(146,83)],[-12*m,side*4],Math.round(m*18))
+    }
+  }
+  const contour=seq(L,t=>P(t*L,width(t*L))).concat(seq(48,t=>P(L+26*sin(t*PI),18*cos(t*PI))),seq(L,t=>P((1-t)*L,-width((1-t)*L))));
+  trace(contour,base,ink,6);trace(contour,base,edge,2.2);
+  g.save();g.clip();
+  // Silk belly gradients under the iridescent plates.
+  function tone(v){
+    const side=clamp(abs(v+.21)*.87);
+    return blend(blend(light,base,clamp(side*2.1)),dark,side**3*.95)
+  }
+  for(let i=100;i>=-100;i--){
+    const k=i*.01;
+    trace(seq(228,t=>P(t*L,k*width(t*L))),null,tone(k),3.1)
+  }
+  const rows=[];
+  for(let s=105;s<L+12;s+=max(7.4,width(s)*.259))rows.push(s);
+  for(let j=rows.length-1;j>=0;j--){
+    const s=rows[j],w=width(s),l=max(7.4,w*.259),N=Math.round(5+w*.07),a=PI/(2*N);
+    for(let i=-N;i<=N;i++){
+      const v=(i+j%2*.5)*a;
+      if(abs(v)>PI*.51)continue;
+      const pos=(x,y)=>P(s+x*l,width(s+x*l)*sin(max(-1.58,min(1.58,v+y*a))));
+      const z=sin(v);
+      const gloss=Math.exp(-((z+.36+.11*sin(s/54))**2)*27)*(.48+.45*sin(s/42));
+      const fill=blend(blend(tone(z),rng()<.5?dark:light,rand(.015,.21)),ivory?'#ffffee':'#ffdf83',gloss*.64);
+      const rim=ivory?blend('#885e45',mid,rand(.02,.47)):blend('#ffb052',edge,rand(.06,.65));
+      const arc=(t,scale=1)=>pos(-.22+scale*1.26*cos(t),scale*.977*sin(t));
+      const scallop=seq(22,t=>arc((t-.5)*PI*1.24));
+      trace(scallop,grad(pos(-.6,0),pos(1,0),shade,fill,fill,blend(fill,rim,.28)),dark,ivory?1.12:1.6);
+      trace(seq(19,t=>arc((t-.5)*PI*1.1,.949)),null,rim,ivory?.58:1.13);
+      trace(seq(16,t=>arc((t-.5)*PI*.86,.811)),null,ivory?paper:mid,.64);
+      if(abs(z)<.95){
+        for(let m=-5;m<=5;m++){
+          const angle=m*.195;
+          trace([arc(angle,rand(.38,.75)),arc(angle,.88)],null,m%3?dark+'6a':paper+'9e',.46)
+        }
+        if(rng()>.52)dot(arc(-.48,.725),rand(.34,1.19),paper)
+      }
+    }
+  }
+  for(const side of [-1,1]){
+    const path=(t,k)=>P(151+t*(L-156),side*width(151+t*(L-156))*k);
+    for(const k of [.903,.934,.96,.995])quill(t=>path(t,k),1.36,ivory?mid:edge,90);
+    for(let i=0;i<39;i++){
+      const t=i/39;dot(path(t,.68),1.25-.6*t,dark,null,0,.66)
+    }
+  }
+  // Overlapping gill covers and broad bony crown.
+  const path=(...pieces)=>pieces.flatMap(points=>seq(32,t=>P(...bez(points,t))));
+  const line=(points,w,c)=>quill(t=>P(...bez(points,t)),w,c);
+  const head=path([[-5,-67],[76,-75],[121,-98],[152,-62]],
+    [[152,-62],[163,-32],[120,-28],[135,0]],
+    [[135,0],[120,28],[163,32],[152,62]],
+    [[152,62],[121,98],[76,75],[-5,67]]);
+  trace(head,grad(P(68,-65),P(68,72),mid,light,base,base,mid,dark),dark,3.8);
+  trace(head,null,edge,1.3);
+  if(ivory){
+    const spot=seq(110,t=>{
+      const a=t*TAU,r=(1+.028*sin(16*a)+.039*cos(9*a)+.033*sin(5*a));
+      return P(81+42*cos(a)*r,37*sin(a)*r)
+    });
+    trace(spot,grad(P(40,-21),P(99,35),'#ff702d','#eb4223','#bd2518'))
+  }
+  for(const side of [-1,1]){
+    const Q=(x,y)=>P(x,y*side);
+    const cut=(points,w,c)=>line(points.map(([x,y])=>[x,y*side]),w,c);
+    const cheek=path([[51,48],[90,35],[89,76],[140,39]].map(([x,y])=>[x,y*side]),
+      [[140,39],[174,106],[68,82],[51,48]].map(([x,y])=>[x,y*side]));
+    trace(cheek,grad(Q(62,39),Q(82,76),base,mid,dark),dark,1.1);
+    for(let i=0;i<12;i++)cut([[70,52+i*.53],[92,47+i*1.8],[116,60+i*1.4],[142,40+i*2]],.83,i%2?dark:edge);
+    cut([[54,40],[88,30],[98,72],[138,30]],3,dark);
+    cut([[58,39],[87,28],[98,67],[139,29]],1.75,edge);
+    cut([[28,26],[46,18],[39,38],[83,36]],2.65,dark);
+    cut([[25,23],[46,16],[43,36],[78,33]],2,edge);
+    cut([[2,2],[5,26],[19,27],[40,40]],3,dark);
+    cut([[8,3],[9,21],[19,25],[44,38]],2,edge);
+    cut([[17,5],[16,18],[29,18],[32,23]],1.3,mid);
+    for(let i=0;i<115;i++){
+      const x=rand(12,127),y=rand(0,width(x));
+      dot(Q(x,y),rand(.17,.83),rng()>.54?dark+'77':paper+'9a')
+    }
+    dot(Q(27,21),2.75,dark,edge,.77,1.65,side*.7);
+  }
+  g.restore();
+  for(const side of [-1,1]){
+    const Q=(x,y)=>P(x,y*side);
+    const angle=Math.atan2(...axis(48).reverse())+side*.44;
+    for(const [x,y,w,h,c] of [[51,47,16,10,dark],[50,47,13.6,8.7,edge],[49,47,11.6,7.9,ink],[49,47,9.6,6.5,gold],[48,47,6.2,5.5,ink],[46,45,2.24,light],[46,45,1.52,'#ffffff']])
+      dot(Q(x,y),w,c,null,0,h,angle);
+    const b=[[Q(15,29),Q(-23,60),Q(-27,21),Q(-72,66)],
+             [Q(22,31),Q(6,59),Q(-2,52),Q(-12,85)]];
+    for(const c of b){
+      quill(t=>bez(c,t),t=>4*(1-t)+.5,dark);
+      quill(t=>bez(c,t),t=>2.8*(1-t)+.28,edge)
+    }
+  }
+  // Taper the last scales into the tail with a fan of fine interlocking rays.
+  for(let i=-13;i<=13;i++){
+    const q=i/13;
+    taper([P(L-11+sin(i*2)*8,q*14),P(L+13,q*16),P(L+44,q*27),P(L+70-abs(q)*8,q*39)],
+          i%3===0?2.32:1.47,[edge,mid,base,shade,light][(i+15)%5])
+  }
+  // The dorsal blade folds over the back in a rippling seam.
+  const spine=(t,q)=>{
+    const x=187+307*t+q*96*sqrt(clamp(t)),h=pow(max(0,sin(PI*clamp(t))),.68);
+    return P(x,(-8+sin(t*6)*6)+q*h*(36+9*sin(t*9)))
+  }
+  trace(seq(70,t=>spine(t,0)).concat(seq(70,t=>spine(1-t,1))),shade,dark,2);
+  for(let i=0;i<32;i++){
+    const t=i/32;
+    quill(k=>spine(t+k*.048,k),rand(1.2,3.3),ivory?paper:light);
+    quill(k=>spine(t+k*.048+.016,k),.87,dark)
+  }
+  for(const k of [0,.06,1])quill(t=>spine(t,k),2,edge,80);
+  g.restore()
+}
+// Condensed wood type. Outlines are in a 48 x 100 em.
+const blocks={
+  C:'M48 37H31V24Q31 14 24 14T17 24V76Q17 86 24 86T31 76V61H48V76Q48 101 24 101T0 76V24Q0 -1 24 -1T48 24Z',
+  O:'M0 24Q0 -1 24 -1T48 24V76Q48 101 24 101T0 76ZM17 24V76Q17 86 24 86T31 76V24Q31 14 24 14T17 24Z',
+  U:'M0 0H17V76Q17 86 24 86T31 76V0H48V76Q48 101 24 101T0 76Z',
+  N:'M0 0H18L33 57L32 0H48V100H30L15 43L16 100H0Z',
+  T:'M0 0H48V16H33V100H15V16H0Z',
+  E:'M0 0H43V16H18V41H40V56H18V84H43V100H0Z',
+  R:'M0 0H24Q47 0 47 23V33Q47 48 38 53L50 100H31L22 58H17V100H0ZM17 15V43H22Q30 43 30 34V24Q30 15 22 15Z'
+};
+function lettering(){
+  const str=$('title').value.trim().toUpperCase();
+  g.fillStyle=paper;g.save();
+  if(/^[COUNTER ]+$/.test(str)){
+    const advance=c=>(c==='E'?43:c===' '?22:48)+7;
+    const width=[...str].reduce((w,c)=>w+advance(c),-7);
+    g.translate(448,40);g.scale(min(1.25,810/width),1.13);g.translate(-width/2,0);
+    for(const c of str){if(blocks[c])g.fill(new Path2D(blocks[c]),'evenodd');g.translate(advance(c),0)}
+  }else{
+    g.font='900 152px Arial,sans-serif';g.textAlign='center';
+    g.translate(448,151);g.scale(min(1,808/max(1,g.measureText(str).width)),1);g.fillText(str,0,0)
+  }
+  g.restore()
+}
+function date(){
+  g.font='bold 25px Arial,sans-serif';g.fillStyle=paper;g.textAlign='center';
+  const letters='08AUG';[371,399,458,489,521].forEach((x,i)=>g.fillText(letters[i],x,1112));
+  dot([429,1103],5,'#ef4125');
+  for(const k of [-1,1])trace([[448+k*112,1103],[448+k*405,1103]],null,gold,1.35)
+}
+// Tooth of uncoated stock. Coordinates for the ink edge and grain are fixed
+// across all editions, including when only the title is changed.
+const count=W*H*4,grain=new Int8Array(count),off=new Int16Array(count);
+function stock(){
+  seed=594;
+  const octaves=[3,11,41,128].map(n=>{
+    const w=Math.ceil(W*2/n)+2,grid=Float32Array.from({length:w*(Math.ceil(H*2/n)+2)},()=>rng()-.5);
+    return (x,y)=>{
+      x/=n;y/=n;let i=(x|0)+(y|0)*w,k=x%1;
+      return mix(mix(grid[i],grid[i+1],k),mix(grid[i+w],grid[i+w+1],k),y%1)
+    }
+  });
+  for(let i=0;i<count;i++){
+    const x=i%(W*2),y=Math.floor(i/(W*2)),fib=octaves[0](x,y);
+    grain[i]=Math.round((rng()+rng()-1)*23+fib*15+octaves[1](x,y)*8+octaves[2](x,y)*9+octaves[3](x,y)*11+(rng()<.009?rand(-61,55):0));
+    off[i]=(abs(fib)>.26?Math.sign(fib):0)+(rng()<.069?(rng()>.5?W*2:-W*2):0)
+  }
+}
+function imprint(pen,height){
+  const pixels=pen.getImageData(0,0,W*2,height*2),d=pixels.data,b=new Uint8ClampedArray(d);
+  for(let i=0;i<d.length/4;i++){
+    const j=i*4,k=j+off[i]*4,n=grain[i];
+    for(let c=0;c<3;c++){
+      const v=b[j+c];
+      d[j+c]=v+((b[k+c]??v)-v)*.59+n*(.69+v*.0023)
+    }
+  }
+  out.putImageData(pixels,0,0)
+}
+function title(){
+  g=type;g.drawImage(plate.canvas,0,0,W,H);lettering();imprint(g,179)
+}
+function render(){
+  const color=$('hue').value; $('chip').style.background=color;$('value').value=color.toUpperCase();
+  g=plate;g.drawImage(water.canvas,0,0,W,H);
+  seed=543;carp(true,'#f9e8ba');carp(false,color);date();imprint(g,H);title()
+}
+stock();waves();render();
+$('title').oninput=title;
+let pending;
+$('hue').oninput=()=>{cancelAnimationFrame(pending);pending=requestAnimationFrame(render)};
+$('reset').onclick=()=>{
+  for(const id of ['title','hue'])$(id).value=$(id).defaultValue;
+  render()
+};
+$('save').onclick=()=>{
+  if(pending){cancelAnimationFrame(pending);pending=null;render()}
+  $('print').toBlob(blob=>{
+    if(!blob){$('status').textContent='Could not create PNG. Please try again.';return}
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.download='countercurrent.png';link.href=url;link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000)
+  },'image/png')
+};
+</script>
+</body>
+</html>

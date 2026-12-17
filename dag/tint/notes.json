@@ -1,0 +1,39 @@
+{
+  "title": "Pigment Archive",
+  "entry": "index.html",
+  "reference": "h3/tint/04.png",
+  "visual_decomposition": {
+    "composition": "The reference places a close oblique specimen view left of a fine vertical divider, with three columns of smaller material pairs to the right. A shallow masthead spans both columns. The implementation keeps a 43:57 division, three catalogue rows in the initial desktop viewport and the remaining specimens below. Browser chrome is outside the design.",
+    "palette": "Warm ivory paper (#F8F6EF), near-black print (#272621), dry grey-brown captions and pale hairlines. Raw Umber and Chalk White open the study to echo the near-black front tablet and cream rear tablet. Stronger hues are confined mostly to the small catalogue chips.",
+    "materials": "Canvas layers draw a matte plaster mount and two extruded polygons. Seeded edge displacement, paired highlights and occlusion marks, fine grain, contact shadows and rear-plane blur simulate pressed pigment. The mount is reused, but each selected pigment supplies its own tablet color. No photograph, screenshot, font download or remote resource is used.",
+    "relations": "Each square represents the pigment at full strength and its companion disk a lightened tint. The two shapes share a single selection target. The lower front tablet and Aa text use the foreground; the upper tablet and preview field use the background. The printed hex values and contrast computation refer to the base colors, not pixels affected by simulated lighting."
+  },
+  "not_specified_by_a_still": [
+    "The image cannot establish the meaning of paired chips, cataloguing rules, exact sRGB values or readable historical records. The names, study data, classification and tint convention are editorial choices.",
+    "Clicks alternate foreground and background; selecting a role explicitly overrides the next assignment. The swap button reverses roles. The plus controls are independent of contrast selection.",
+    "Search intersects the family filter. A four-slot rail persists locally, prevents duplicates and supports removal, clearing, CSS and JSON copying, plus a JSON download.",
+    "On narrow screens the specimen and catalogue stack. The ratio and typography stay visible as the specimen scrolls away. The palette remains fixed at the bottom."
+  ],
+  "verification": {
+    "command": "python3 -B checks.py",
+    "browser": "Playwright Chromium, offline",
+    "viewports": ["1280x720 desktop", "390x844 mobile touch"],
+    "passed_at_both_sizes": [
+      "No page errors, console errors, off-page requests or horizontal overflow.",
+      "All 12 records, 6 warm and 6 cool, with disjoint filter results, text and hex search, empty state and reset.",
+      "Both specimen changes, role assignment, swap, same-color 1.0:1, black/white function endpoint 21.0:1, live typography and AA/AAA pass and fail states.",
+      "Ultramarine #324D8D and Lead Tin Yellow #E6C667 independently calculated at 4.895086:1 (rounded to six decimals); on screen 4.9:1, AA pass and AAA fail for normal text. Thresholds use the unrounded ratio.",
+      "Add four, reject a fifth, persist across reload, remove from the rail and via a card, clear and reload empty. CSS and JSON clipboard contents and JSON download initiation verified."
+    ],
+    "outputs": ["preview.png (1280x720)", "cover.webp (1280x720)"]
+  },
+  "revisions": [
+    "revisions/01.png preserves the first working desktop render. Its plinth edges read as flat, the grain competed with the small chips and the type was heavier than the reference.",
+    "Final cover: graded the exposed edges, deepened the contact shadows, softened the rear focal plane, adjusted the grain distribution and reduced caption weight. Kept the contrast result in view on mobile. Re-ran both acceptance suites and inspected the revised WebP."
+  ],
+  "limitations": [
+    "The 12 sRGB colors approximate historical materials rather than calibrated samples. Origins and eras describe selected historical associations, not exclusive provenance or first use. Warm and cool are relative editorial assignments, including for neutrals.",
+    "AA and AAA badges use the normal-text thresholds of 4.5:1 and 7:1, not the large-text exceptions or a site-wide accessibility certification.",
+    "Browser policies may restrict file-origin storage and clipboard access. Storage then lasts for the current page only; blocked clipboard operations fall back to a local file download. Automated coverage is limited to Chromium."
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "generator": "GPT-6.3 Astra",
+  "condition": "text only",
+  "prompt": "From the task text alone, implement an original polished, functional artifact in English, with no generated reference or remote dependency. Execute, inspect and refine it. Meet the delivery contract. Save the source.",
+  "task": {
+    "id": "canopy",
+    "domain": "Slides",
+    "title": "Forest Floors",
+    "brief": "A field guide from canopy to understory to forest floor in three slides. Use layered botanical shapes, moss and parchment colors, serif labels and observations of how light changes with height.",
+    "target": "Three-slide editable PPTX, native text and independent vector objects.",
+    "size": "1280x736"
+  },
+  "checks": [
+    {
+      "texts": 6,
+      "vectors": 44,
+      "edited": [
+        45,
+        2
+      ]
+    },
+    {
+      "texts": 6,
+      "vectors": 44,
+      "edited": [
+        45,
+        2
+      ]
+    },
+    {
+      "texts": 6,
+      "vectors": 44,
+      "edited": [
+        45,
+        2
+      ]
+    }
+  ],
+  "verification": "Reopened native deck. Changed one text box and moved a vector per slide, saved a separate in-memory copy and checked both on reload. No raster slide backgrounds. All shape boxes on canvas.",
+  "limitations": "SVG previews share the source geometry. PowerPoint font substitutions and layout have not been checked in desktop Office."
+}

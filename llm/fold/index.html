@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fold No. 7 — Table lamp</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--milk:#fff2dc;--gold:#e6bd87;--dim:#d2c7b8;--line:#fff2dc45}
+body{margin:0;background:#201c19;color:var(--milk);font:13px Arial,Helvetica,sans-serif;user-select:none}
+main{position:relative;isolation:isolate;height:100vh;height:100dvh;overflow:hidden;--g:clamp(20px,3.5vw,60px)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;z-index:-1}
+canvas:active{cursor:grabbing}
+canvas:focus-visible{outline-offset:-5px}
+header,footer{position:absolute;display:flex;justify-content:space-between;left:var(--g);right:var(--g);pointer-events:none}
+header{top:var(--g);align-items:flex-start}
+h1{font:normal clamp(27px,3.45vw,54px)/1 Georgia,'Times New Roman',serif;letter-spacing:-.046em;margin:0}
+h1 i{font-weight:normal;font-size:.90em}
+.kind{color:var(--gold);font-size:10px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;margin-top:13px;display:flex;align-items:center;gap:10px}
+.kind:before{content:"";display:block;width:24px;height:1px;background:currentColor}
+button,input,form{pointer-events:auto}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);color:inherit;background:#1c18152b;border-radius:30px;font:inherit;cursor:pointer;height:40px;padding:0 18px;font-size:12px;letter-spacing:.02em}
+button:hover{border-color:var(--milk);background:#c0a07422}
+button:active{transform:scale(.97)}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+footer{bottom:var(--g);align-items:flex-end;text-shadow:0 1px 5px #0007}
+.hint{color:var(--dim);display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.02em;margin-bottom:5px}
+.hint svg{width:27px;height:22px}
+form{width:clamp(145px,16.4vw,230px);display:grid;gap:12px}
+label{display:flex;justify-content:space-between;align-items:baseline;letter-spacing:.02em}
+output{color:var(--gold);font-variant-numeric:tabular-nums}
+input{appearance:none;background:transparent;margin:0;width:100%;height:25px;cursor:pointer;touch-action:none}
+input::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--gold) var(--fill),var(--line) var(--fill))}
+input::-webkit-slider-thumb{appearance:none;background:var(--milk);width:11px;height:11px;border-radius:50%;margin-top:-4.5px}
+input::-moz-range-track{height:2px;background:var(--line)}
+input::-moz-range-progress{height:2px;background:var(--gold)}
+input::-moz-range-thumb{background:var(--milk);width:11px;height:11px;border:0;border-radius:50%}
+input:hover{--milk:var(--gold)}
+@media(max-aspect-ratio:11/10){
+ main{--g:clamp(20px,5vw,42px)}
+ footer{flex-direction:column;align-items:center;gap:20px}
+ form{width:100%;grid-template-columns:1fr 1fr;gap:8vw}
+ .hint{margin:0;font-size:11px}
+ button{padding:0 12px;font-size:11px;height:35px;gap:6px}
+ .kind{font-size:9px;margin-top:9px}
+}
+@media(max-height:460px) and (min-aspect-ratio:11/10){
+ main{--g:15px} form{width:20vw;gap:6px} h1{font-size:24px} .kind{font-size:8px}
+}
+</style>
+</head>
+<body>
+<main>
+ <canvas tabindex="0" aria-label="3D table lamp. Drag or use arrow keys to orbit. Home resets the view."></canvas>
+ <header>
+   <div><h1>Fold <i>No.</i> 7</h1><div class="kind">Table lamp</div></div>
+   <button id="export" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export OBJ</button>
+ </header>
+ <footer>
+   <div class="hint"><svg aria-hidden="true" viewBox="0 0 32 24"><path d="M11 18C-5 16 0 6 16 6s21 10 4 12m4-4-4 4 5 2"/><circle cx="16" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg>Drag to orbit</div>
+   <form>
+     <div><label for="pleats">Pleats <output id="count" for="pleats"></output></label><input id="pleats" type="range" min="16" max="52" value="32"></div>
+     <div><label for="twist">Twist <output id="angle" for="twist"></output></label><input id="twist" type="range" min="-90" max="90" value="54"></div>
+   </form>
+ </footer>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+const plate=document.createElement('canvas'),surface=plate.getContext('2d',{alpha:false});
+const {PI,sin,cos,sqrt,hypot,exp,abs,max,min,floor,ceil}=Math, TAU=2*PI, deg=PI/180;
+const sat=x=>max(0,min(1,x)), mix=(a,b,t)=>a+(b-a)*t, bell=x=>exp(-x*x);
+const smooth=x=>(x=sat(x),x*x*(3-2*x));
+const HOME=12;
+const model={yaw:0,pitch:HOME,parts:[]};
+
+// Rows run around the object; columns trace its profile. Winding faces out.
+function grid(name,cols,rows,point,material){
+  const pos=[],tri=[];
+  for(let j=0;j<rows;j++) for(let i=0;i<cols;i++){
+    pos.push(...point(i,j));
+    if(j){
+      const a=(j-1)*cols+i,b=(j-1)*cols+(i+1)%cols;
+      tri.push(a,b,b+cols,a,b+cols,a+cols);
+    }
+  }
+  return {name,cols,rows,pos:new Float32Array(pos),tri:new Uint32Array(tri),material};
+}
+// Cubic Bezier meridian, bottom to crown.
+function cubic(a,b,c,d,t){
+  const s=1-t;
+  return s*s*s*a+3*s*t*(s*b+t*c)+t*t*t*d;
+}
+const crease=[0,.032,.091,.29,.46,.5,.54,.71,.909,.968];
+const depth=[0,.019,.125,.585,.965,1,.965,.585,.125,.019];
+function shade(n,twist){
+  const length=120;
+  return grid('Pleated_shade',n*crease.length,length+1,(i,j)=>{
+    const k=i%crease.length,t=j/length;
+    const a=TAU*(floor(i/crease.length)+crease[k])/n+twist*deg*(.18*t+.82*smooth(t));
+    const r=t<.42?cubic(.598,.85,1.46,1.46,t/.42):cubic(1.46,1.46,.707,.85,(t-.42)/.58);
+    const d=(.14+.108*sin(PI*t))*sqrt(32/n);
+    const radius=r+d*depth[k]+.052*cos(2*a-3*t);
+    const y=.55+3.30*t+.11*sin(2*a+.6)*t*t+.021*depth[k]*cos(PI*t);
+    return [radius*sin(a),y,radius*cos(a)];
+  },'paper');
+}
+// Spun metal parts include stepped reveals, rolled edges and a recessed foot.
+function lathe(name,profile,material,cols=216){
+  return grid(name,cols,profile.length,(i,j)=>{
+    const [r,y]=profile[j],a=TAU*i/cols;
+    return [r*sin(a),y,r*cos(a)];
+  },material);
+}
+const foot=lathe('Foot',[[.001,0],[.732,0],[.748,.012],[.748,.06],[.001,.06]],'rubber');
+const body=lathe('Brushed_bronze',[
+  [.001,.044],[.812,.044],[.833,.048],[.848,.057],[.851,.068],
+  [.851,.081],[.845,.084],[.845,.09],[.851,.093],[.851,.106],
+  [.851,.275],[.851,.291],[.85,.302],[.844,.316],[.833,.322],
+  [.818,.324],[.654,.324],[.650,.320],[.645,.312],[.001,.312]
+],'bronze');
+const collar=lathe('Collar',[
+  [.001,.32],[.63,.32],[.641,.335],[.641,.372],[.635,.38],
+  [.596,.382],[.596,.421],[.588,.43],[.48,.43],[.001,.43]
+],'gold');
+const core=lathe('Amber_diffuser',[
+  [.001,.414],[.465,.414],[.492,.43],[.502,.47],[.502,3.18],
+  [.482,3.32],[.400,3.42],[.25,3.476],[.001,3.491]
+],'light');
+function dial(){
+  const profile=[[.077,0],[.095,.018],[.095,.068],[.091,.074],[.078,.077],[.004,.077]];
+  const a=.38;
+  return grid('Knurled_switch',144,profile.length,(i,j)=>{
+    const p=i/144*TAU,r=profile[j][0]+(j===1||j===2?(i%2)*.004:0);
+    const x=-r*sin(p),z=.834+profile[j][1];
+    return [x*cos(a)+z*sin(a),.18+r*cos(p),z*cos(a)-x*sin(a)];
+  },'dial');
+}
+model.parts=[null,core,foot,body,collar,dial()];
+
+// A tiny CPU triangle renderer keeps the model available without a GPU.
+let w,h,cx,cy,scale,pixels,zbuf,C,S,U,V;
+function studio(){
+  let seed=19037;
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const X=(x-cx)/scale,Y=(y-cy)/scale;
+    const k=(y*w+x)*4;
+    const window=smooth((-.35*Y-.54-X)/2.8);
+    const edge=exp(-.032*X*X-.04*(Y+1)*(Y+1));
+    const bounce=exp(-.205*X*X-.42*(Y-.95)*(Y-.95));
+    const veil=bell((X-Y*.58+2.82)*.85);
+    const paper=9+edge*(12+window*34+veil*15);
+    let r=paper+47*bounce,g=paper*.986+24*bounce,b=paper*.946+10*bounce;
+    // Perspective compression into a seamless, warm, textured sweep.
+    const sy=Y-1.91*U;
+    const z=sy/(V+.064),rr=sqrt(z*z+X*X);
+    const ground=smooth((sy+.82+V)/(.77+V*.45));
+    if(ground>0){
+      const a=Math.atan2(X,z),q=cos(a*model.pleats-model.yaw*model.pleats*deg);
+      const rays=1+.055*q*bell((rr-1.5)*1.2);
+      const pool=exp(-.32*rr*rr)*rays;
+      const ao=smooth((rr-.70)/.17)*(.31+.69*smooth((rr-.74)/.54));
+      const caustic=bell((rr-1.10)*4.15)*(.78+q*.09);
+      const reflection=bell(X*1.45)*bell((z-1.9)*.68);
+      const cast=1-.86*bell((z-.32*X)/(.25+.16*abs(X)))*smooth(X)*bell(X/3.7);
+      const floorLight=(paper*.87+28*edge+random()*9)*cast;
+      const amber=pool*149+caustic*67+reflection*42;
+      r=mix(r,(floorLight+amber)*ao,ground);
+      g=mix(g,(floorLight*.87+amber*.536)*ao,ground);
+      b=mix(b,(floorLight*.73+amber*.218)*ao,ground);
+    }
+    const grain=(random()+random()-1)*7;
+    pixels[k]=r+grain;pixels[k+1]=g+grain;pixels[k+2]=b+grain;pixels[k+3]=255;
+  }
+}
+const palette=[[36,16,9],[103,48,21],[158,79,30],[214,116,41],[249,164,73],[255,203,128],[255,228,169],[255,242,211],[255,249,231]];
+function amber(t){
+  const a=sat(t)*(palette.length-1),i=min(palette.length-2,floor(a));
+  return palette[i].map((v,c)=>mix(v,palette[i+1][c],a-i));
+}
+function colour(part,i,x,y,z,nx,ny,nz){
+  const kind=part.material,rad=hypot(x,z)||.001,front=z/rad;
+  const ndv=nz*U+ny*V, key=-.81*nx+.52*ny+.29*nz;
+  if(kind==='paper'){
+    const j=floor(i/part.cols),t=j/(part.rows-1),f=depth[i%depth.length];
+    const light=.16+.61*bell((t-.40)*2.7);
+    const incidence=abs((nx*x+ny*(y-1.94)+nz*z)/hypot(x,y-1.94,z));
+    const shoulder=key*.116+.052*front-.048*x;
+    const trans=light*(.323+.447*f+.366*incidence);
+    const edge=(j===0||j===part.rows-1) ? .27 : 0;
+    const fibre=.013*sin(53*t+floor(i/10)*97)+.008*cos(11*t+floor(i/10)*37);
+    if(ndv<0)return amber(.18+.59*light+.18*(1-f)+edge);
+    return amber(trans+shoulder+.081*f*f+edge-.092*(1-f)**6+fibre);
+  }
+  if(kind==='light')return amber(.92+.12*front-.103*abs(y-1.98)+.19*ny);
+  if(kind==='rubber')return [14,11,9];
+  const knob=kind==='dial',brass=kind==='gold'||knob;
+  if(knob&&i>=part.cols*4){
+    const a=TAU*(i%part.cols)/part.cols;
+    const reflection=61+56*abs(cos(a+.95))**6;
+    return [reflection*1.45,reflection*1.11,reflection*.69];
+  }
+  const a=Math.atan2(nx,nz);
+  const boxes=bell((a+.65)*3.8)*80+bell((a+.88)*19)*78+bell((a-.89)*6)*36+bell((a-1.16)*24)*115;
+  const bevel=bell((ny-.48)*4)*85+bell((ny-.84)*8)*59;
+  const hot=max(0,ny)**5*107+max(0,ny)*43;
+  let l=(13+boxes+bevel+max(0,key)*15)*(brass?1.4:1);
+  if(ny<-.12)l*=.55;
+  if(kind==='bronze')l*=y>.082&&y<.091 ? .18 : .72+.7*y;
+  return [l*1.09+hot,l*.89+hot*.54,l*.67+hot*.19];
+}
+function draw(part){
+  const {pos,tri,cols,rows}=part, count=cols*rows,pts=new Float32Array(count*6);
+  for(let i=0;i<count;i++){
+    const a=3*i,b=i*6;
+    const x=pos[a]*C+pos[a+2]*S,y=pos[a+1],z=pos[a+2]*C-pos[a]*S;
+    const left=a+(i%cols===0?cols-1:-1)*3,right=a+(i%cols===cols-1?1-cols:1)*3;
+    const up=i<count-cols?a+3*cols:a,down=i<cols?a:a-3*cols;
+    const dx=pos[right]-pos[left],dy=pos[right+1]-pos[left+1],dz=pos[right+2]-pos[left+2];
+    const ex=pos[up]-pos[down],ey=pos[up+1]-pos[down+1],ez=pos[up+2]-pos[down+2];
+    const nx=dy*ez-dz*ey,ny=dz*ex-dx*ez,nz=dx*ey-dy*ex,n=hypot(nx,ny,nz)||1;
+    const col=colour(part,i,x,y,z,(nx*C+nz*S)/n,ny/n,(nz*C-nx*S)/n);
+    pts[b]=cx+x*scale;pts[b+1]=cy+((1.91-y)*U+z*V)*scale;pts[b+2]=z*U+y*V;
+    pts[b+3]=col[0];pts[b+4]=col[1];pts[b+5]=col[2];
+  }
+  for(let t=0;t<tri.length;t+=3){
+    const a=tri[t]*6,b=tri[t+1]*6,c=tri[t+2]*6;
+    const x=pts[a],y=pts[a+1],bx=pts[b]-x,by=pts[b+1]-y,cx=pts[c]-x,cy=pts[c+1]-y;
+    const det=bx*cy-by*cx;
+    if(abs(det)<1e-9)continue;
+    const x0=max(0,ceil(x+min(0,bx,cx))),x1=min(w-1,floor(x+max(0,bx,cx)));
+    const y0=max(0,ceil(y+min(0,by,cy))),y1=min(h-1,floor(y+max(0,by,cy)));
+    for(let py=y0;py<=y1;py++)for(let px=x0;px<=x1;px++){
+      const v=((px-x)*cy-(py-y)*cx)/det,m=((py-y)*bx-(px-x)*by)/det,u=1-v-m;
+      if(min(u,v,m)<-1e-5)continue;
+      const k=py*w+px,d=u*pts[a+2]+v*pts[b+2]+m*pts[c+2];
+      if(d<zbuf[k])continue;
+      zbuf[k]=d;
+      let hash=Math.imul(k^(k>>>16),0x45d9f3b);
+      hash=Math.imul(hash^(hash>>>16),0x45d9f3b);
+      const brushed=part.material==='bronze'?(sin(py*34.7)+cos(py*7.5))*3:0;
+      const grit=brushed+hash*6.2e-9;
+      for(let j=0;j<3;j++)pixels[k*4+j]=pts[a+3+j]*u+pts[b+3+j]*v+pts[c+3+j]*m+grit;
+    }
+  }
+}
+function render(draft){
+  const W=canvas.clientWidth,H=canvas.clientHeight,portrait=W/H<=1.1;
+  if(!W||!H)return;
+  const factor=min(draft ? .82 : max(2,devicePixelRatio),sqrt((draft?430000:3200000)/(W*H)));
+  w=plate.width=Math.round(W*factor);h=plate.height=Math.round(H*factor);
+  cx=w*.5;cy=h*(portrait ? .47 : .516);
+  scale=min(h*(portrait ? .149 : .192),w*(portrait ? .25 : .155));
+  C=cos(model.yaw*deg);S=sin(model.yaw*deg);U=cos(model.pitch*deg);V=sin(model.pitch*deg);
+  const film=surface.createImageData(w,h);
+  pixels=film.data;zbuf=new Float32Array(w*h).fill(-Infinity);
+  studio();
+  for(const part of model.parts)draw(part);
+  surface.putImageData(film,0,0);
+  canvas.width=w;canvas.height=h;
+  ctx.drawImage(plate,0,0);
+  if(!draft){
+    ctx.globalCompositeOperation='screen';
+    ctx.globalAlpha=.17;
+    ctx.filter=`blur(${scale*.15}px) brightness(1.2) contrast(1.65)`;
+    ctx.drawImage(plate,0,0);
+    ctx.filter='none';ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  }
+  canvas.dataset.quality=draft?'draft':'final';
+}
+let pending,timer;
+function update(){
+  clearTimeout(timer);
+  canvas.dataset.quality='pending';
+  if(!pending)pending=requestAnimationFrame(()=>{pending=null;render(true)});
+  timer=setTimeout(()=>{
+    cancelAnimationFrame(pending);
+    pending=null;
+    render(false);
+  },140);
+}
+function configure(){
+  model.pleats=+$('#pleats').value;model.twist=+$('#twist').value;
+  for(const input of document.querySelectorAll('input'))
+    input.style.setProperty('--fill',100*(input.value-input.min)/(input.max-input.min)+'%');
+  $('#count').value=model.pleats;$('#angle').value=model.twist+'°';
+  model.parts[0]=shade(model.pleats,model.twist);
+}
+$('form').oninput=()=>{configure();update()};
+let drag;
+canvas.onpointerdown=e=>{
+  if(!e.isPrimary)return;
+  canvas.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,yaw:model.yaw,pitch:model.pitch};
+};
+function orbit(a,b){
+  model.yaw=a%360;model.pitch=max(3,min(72,b));update();
+}
+canvas.onpointermove=e=>{
+  if(drag&&e.isPrimary&&canvas.hasPointerCapture(e.pointerId))
+    orbit(drag.yaw+(e.clientX-drag.x)*.46,drag.pitch+(e.clientY-drag.y)*.29);
+};
+canvas.onlostpointercapture=()=>{drag=null};
+canvas.onkeydown=e=>{
+  const arrows={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,5],ArrowDown:[0,-5]};
+  if(e.key==='Home')orbit(0,HOME);
+  else if(arrows[e.key])orbit(model.yaw+arrows[e.key][0],model.pitch+arrows[e.key][1]);
+  else return;
+  e.preventDefault();
+};
+function obj(){
+  const out=[`# Fold No. 7 | ${model.pleats} pleats | twist ${model.twist} degrees`];
+  let start=1;
+  for(const {name,pos,tri} of model.parts){
+    out.push('o '+name);
+    for(let i=0;i<pos.length;i+=3)out.push(`v ${pos[i].toFixed(7)} ${pos[i+1].toFixed(7)} ${pos[i+2].toFixed(7)}`);
+    for(let i=0;i<tri.length;i+=3)out.push(`f ${start+tri[i]} ${start+tri[i+1]} ${start+tri[i+2]}`);
+    start+=pos.length/3;
+  }
+  return out.join('\n')+'\n';
+}
+$('#export').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([obj()],{type:'text/plain'}));
+  link.download=`Fold-07_${model.pleats}_${model.twist}.obj`;link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+};
+configure();render(false);
+window.addEventListener('resize',update);
+</script>
+</body>
+</html>

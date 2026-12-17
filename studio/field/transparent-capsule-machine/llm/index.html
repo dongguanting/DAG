@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transparent Capsule Machine</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4ecdd;color:#153f41;font:15px system-ui}
+main{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh}
+#scene{touch-action:none;cursor:grab;position:relative}
+#scene:focus-visible{outline:3px solid #047974;outline-offset:-4px}
+#scene:active{cursor:grabbing}
+canvas{display:block;width:100%;height:100%;position:absolute}
+footer{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:15px;background:#fffbf3}
+button{border:1px solid #cedbd4;background:transparent;color:inherit;border-radius:40px;padding:11px 18px;font:600 14px system-ui;cursor:pointer}
+button:first-of-type{color:white;background:#006c68;border-color:#006c68}
+button:disabled{opacity:.55;cursor:default}
+button:hover{box-shadow:0 1px 6px #16464a40}
+span{margin-right:24px}
+.render footer{display:none}
+@media(max-width:670px){span{width:100%;text-align:center;margin:0}button{padding:9px;font-size:12px}footer{gap:5px}}
+</style>
+<main>
+<div id="scene" tabindex="0" aria-label="Capsule machine. Drag or use arrow keys to orbit. Press Space to turn the crank."></div>
+<footer><span>Drag to orbit · Click the crank to dispense</span><button id="turn">Turn crank</button><button id="camera">Reset camera</button><button id="reset">Reset machine</button></footer>
+</main>
+<script src="../../vendor/three.min.js"></script>
+<script src="machine.js"></script>
+</html>

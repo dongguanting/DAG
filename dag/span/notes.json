@@ -1,0 +1,21 @@
+{
+  "checks": [
+    {
+      "slide": 1,
+      "texts": 5,
+      "vectors": 32
+    },
+    {
+      "slide": 2,
+      "texts": 5,
+      "vectors": 28
+    },
+    {
+      "slide": 3,
+      "texts": 6,
+      "vectors": 28
+    }
+  ],
+  "decomposition": "Three studies of light at different scales: doorway, roof cut and courtyard. Each wall, reveal, step, shadow, edge and line of type is native to the slide. The limestone grain is six compound paths.",
+  "limitations": "Conceptual elevations and an oblique roof study, not measured drawings or solar simulations. Helvetica Neue is live and may be substituted on other systems."
+}

@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#392b21">
+<title>Kiln &amp; Clay — Studio stoneware</title>
+<style>
+:root{--ink:#392b21;--bone:#faf8f2;--line:#b5ab9c;--cream:#f4e3c3;--gutter:clamp(22px,3.45vw,80px);font:15px/1.5 Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bone);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd{margin:0}
+button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button{padding:0;background:transparent;border:0}
+button:focus-visible,a:focus-visible{outline:2px solid #bc874b;outline-offset:3px}
+button,svg,canvas{vertical-align:middle}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,.serif,.brand{font-family:"Times New Roman",Times,serif;font-weight:400;line-height:1;letter-spacing:-.04em}
+header{position:sticky;z-index:4;top:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--ink);color:#fffaf0;padding:0 2vw;height:clamp(54px,4.3vw,78px)}
+.brand{font-size:clamp(23px,2vw,36px);justify-self:start}
+nav{display:flex;align-items:center;gap:clamp(24px,3vw,60px);font-size:clamp(13px,1vw,18px)}
+nav>*:hover,footer a:hover{text-decoration:underline;text-underline-offset:4px}
+#menu{display:none}
+.bag-open{display:flex;align-items:stretch;justify-self:end;overflow:hidden;border:1px solid #897865;border-radius:5px;font-size:13px}
+.bag-open span{padding:5px 14px;display:flex;align-items:center;gap:9px}
+.bag-open span:last-child{background:var(--cream);color:var(--ink);justify-content:center;min-width:38px}
+.bag-open:hover{border-color:var(--cream)}
+.bag-open svg{width:16px;height:16px}
+.hero{position:relative;isolation:isolate;display:flex;align-items:center;overflow:hidden;min-height:50.9vw;padding:5vw var(--gutter)}
+#studio-art{position:absolute;bottom:0;right:0;width:100%;height:auto;z-index:-1}
+.intro{width:33vw}
+h1{font-size:4.96vw;line-height:.92;letter-spacing:-.02em}
+.intro p{max-width:31vw;font-size:clamp(14px,1.17vw,24px);color:#62564b;line-height:1.58;margin:1.7vw 0 3.2vw}
+.collection-link{border-block:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:1.06vw 0;font-size:clamp(20px,1.74vw,36px);letter-spacing:-.025em}
+.collection-link svg{width:1.13em;height:1.13em;transition:transform .2s;stroke-width:1.2}
+.collection-link:hover svg{transform:translateY(3px)}
+.inspect{position:absolute;right:5.5%;bottom:2%;width:24%;height:45%;border-radius:45%}
+#collection{scroll-margin-top:clamp(54px,4.3vw,78px);border-top:1px solid #dcd4c8;padding:clamp(38px,4.8vw,86px) var(--gutter) 80px}
+.section-top{display:flex;align-items:center;justify-content:space-between;gap:25px;flex-wrap:wrap;margin-bottom:30px}
+h2{font-size:clamp(38px,4.05vw,82px)}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+.filters button{font-size:14px;border:1px solid var(--line);border-radius:24px;padding:8px 17px}
+.filters button:hover{border-color:var(--ink)}
+.filters button[aria-pressed=true],.primary{color:var(--bone);background:var(--ink);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:45px 1.65vw}
+article{position:relative}
+.piece{text-align:left;width:100%}
+.photo{display:block;overflow:hidden;background:#eee9df;position:relative}
+.photo canvas{display:block;width:100%;transition:transform .45s}
+.piece:hover canvas{transform:scale(1.035)}
+.name{display:block;font-size:clamp(23px,2vw,42px);margin:17px 0 5px;letter-spacing:-.03em;padding-right:42px}
+.meta{color:#66594d;font-size:14px}
+.add,.close,.qty button{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%}
+.add{position:absolute;right:0;bottom:8px;border:1px solid var(--line)}
+.add:hover,.close:hover,.qty button:hover{background:#e8e0d3}
+footer{border-top:1px solid var(--line);padding:32px var(--gutter);display:flex;justify-content:space-between;align-items:center}
+dialog{background:var(--bone);color:inherit;border:0;padding:0;max-height:92dvh;max-width:94vw;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(40,29,19,.4)}
+body:has(dialog[open]){overflow:hidden}
+dialog[open]{animation:appear .22s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(10px)}}
+.close{position:absolute;right:14px;top:14px;z-index:2;background:var(--bone)}
+#detail{width:920px}
+.detail-wrap{display:grid;grid-template-columns:1fr 1fr}
+.detail-wrap .photo{display:grid;align-items:center}
+.copy{padding:58px 36px 36px}
+.eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase}
+dialog h2{margin:12px 0;font-size:42px}
+.copy p{color:#685a4b;margin:22px 0;line-height:1.65}
+dl{margin:0 0 28px}
+dl div{display:flex;justify-content:space-between;gap:14px;font-size:14px;padding:11px 0;border-top:1px solid #d7cfc2}
+dd{text-align:right}
+.primary{display:block;text-align:center;width:100%;padding:15px}
+.primary:hover{background:#5a4434}
+#info{width:540px}
+#bag{width:450px;max-width:100%;margin:0 0 0 auto;height:100dvh;max-height:100dvh}
+#bag[open]{display:flex;flex-direction:column;animation:arrive .25s ease-out}
+@keyframes arrive{from{transform:translateX(100%)}}
+.bag-title{padding:16px 26px 22px;border-bottom:1px solid var(--line)}
+.bag-title h2{font-size:36px;margin:7px 0 0}
+#items{flex:1;overflow:auto;padding:0 26px}
+.line{padding:22px 0;display:flex;gap:16px;border-bottom:1px solid #ded6ca}
+.thumb{align-self:flex-start;background:#eee9df;width:28%}
+.thumb canvas{width:100%}
+.line-copy{flex:1;min-width:0}
+h3{font-size:23px}
+.line-copy>span{display:block;margin:4px 0 12px;color:#65574b;font-size:14px}
+.line-controls,.sum,.bag-bottom{display:flex;align-items:center;justify-content:space-between}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:18px;font-size:14px;gap:6px}
+.qty button{width:30px;height:30px}
+.qty svg{width:15px}
+.text-link{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.bag-footer{padding:22px 26px 30px;border-top:1px solid var(--line)}
+.sum{font-size:27px;margin-bottom:20px}
+.bag-bottom{margin-top:18px;color:#68594d;font-size:12px}
+.empty{padding:19vh 0 35px;text-align:center}
+.empty svg{width:46px;height:46px;stroke-width:.8;margin-bottom:18px}
+.empty h3{font-size:30px}
+.empty p{color:#68594d;padding:12px 0 24px}
+[hidden]{display:none!important}
+@media(max-width:900px){
+  .intro{width:39vw}.intro p{max-width:36vw}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+}
+@media(max-width:700px){
+  header{height:56px;padding:0 17px;grid-template-columns:auto 1fr auto;gap:20px}
+  #menu{display:block;justify-self:end}
+  nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--ink);padding:20px;justify-content:center;gap:22px}
+  nav.open{display:flex}
+  .bag-open span{padding:5px 8px;gap:6px}.bag-open span:last-child{min-width:27px}
+  .hero{display:block;padding:38px var(--gutter) 0}
+  .intro{width:100%}
+  h1{font-size:clamp(45px,11.75vw,61px);line-height:.95}
+  .intro p{max-width:400px;margin:15px 0 22px;line-height:1.48}
+  .collection-link{padding:12px 0}
+  #studio-art{position:relative;display:block;width:180%;margin:0 -6vw 0 auto;left:calc(-80% + 6vw)}
+  .inspect{width:39%;right:8%;bottom:1%;height:24%}
+  #collection{scroll-margin-top:56px;padding:30px 16px 46px}
+  .section-top{gap:18px;margin-bottom:20px}
+  .filters{gap:5px;justify-content:space-between;width:100%}
+  .filters button{padding:8px clamp(6px,2.5vw,18px);font-size:13px}
+  .grid{gap:26px 12px}.name{font-size:20px;padding:0;margin:12px 0 4px}
+  .add{bottom:auto;top:6px;right:6px;background:var(--bone);border:none;width:30px;height:30px}
+  .add svg{width:16px}
+  .meta{font-size:12px}
+  .detail-wrap{display:block}
+  .detail-wrap .photo canvas{width:min(38dvh,100%);margin:auto}
+  .copy{padding:25px 22px}.copy p{margin:14px 0;font-size:14px}
+  dialog h2{font-size:34px}.copy dl{margin-bottom:14px}.copy dl div{padding:8px 0;font-size:13px}
+  #info .copy{padding-top:48px}
+  .bag-title,#items,.bag-footer{padding-inline:19px}
+}
+@media(max-width:365px){.filters button{padding:7px;font-size:12px}header{gap:10px}.brand{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+  <symbol id="bag-icon" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7Zm4 2V6a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+</svg>
+<header>
+  <a class="brand" href="#top">Kiln &amp; Clay</a>
+  <button id="menu" aria-label="Menu" aria-controls="links" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M2 7h20M2 16h20"/></svg></button>
+  <nav id="links"><a href="#collection">Collection</a><button data-info="studio">Our studio</button><button data-info="care">Care guide</button></nav>
+  <button class="bag-open" aria-label="Shopping bag" aria-haspopup="dialog"><span><svg><use href="#bag-icon"/></svg>Bag</span><span id="count" aria-live="polite">0</span></button>
+</header>
+<main>
+  <section class="hero" aria-label="Studio collection">
+    <canvas id="studio-art" role="img" aria-label="A ribbed olive celadon amphora with two loop handles beside a folded kraft paper bag"></canvas>
+    <div class="intro">
+      <h1>Vessels<br>for everyday<br>rituals.</h1>
+      <p>Small-batch stoneware, thrown on the wheel and finished with mineral glazes. Made to be held, used and lived with, day after day.</p>
+      <a class="collection-link serif" href="#collection">Shop the collection <svg viewBox="0 0 24 24"><path d="M12 2v19m-8-8 8 8 8-8"/></svg></a>
+    </div>
+    <button class="inspect" aria-label="Inspect Olive Amphora" aria-haspopup="dialog"></button>
+  </section>
+  <section id="collection" aria-labelledby="collection-title">
+    <div class="section-top">
+      <h2 id="collection-title">The collection</h2>
+      <div class="filters" role="group" aria-label="Filter by glaze"></div>
+    </div>
+    <div class="grid" aria-live="polite"></div>
+  </section>
+</main>
+<footer><span class="brand">Kiln &amp; Clay</span><a href="#top">Back to top ↑</a></footer>
+<dialog id="detail" aria-labelledby="piece-title">
+  <button class="close" aria-label="Close details"><svg><use href="#x"/></svg></button>
+  <div class="detail-wrap"><div class="photo"></div><div class="copy"></div></div>
+</dialog>
+<dialog id="info" aria-labelledby="info-title">
+  <button class="close" aria-label="Close"><svg><use href="#x"/></svg></button>
+  <div class="copy"></div>
+</dialog>
+<dialog id="bag" aria-labelledby="bag-title">
+  <div class="bag-title"><h2 id="bag-title">Shopping bag</h2><button class="close" aria-label="Close bag"><svg><use href="#x"/></svg></button></div>
+  <div id="items"></div>
+  <div class="bag-footer">
+    <div class="sum serif" aria-live="polite">Subtotal <span id="subtotal"></span></div>
+    <button class="primary continue">Continue shopping</button>
+    <div class="bag-bottom"><button class="text-link" id="clear">Clear bag</button><span id="storage">Saved on this device · USD</span></div>
+  </div>
+</dialog>
+<script>
+'use strict';
+const $=selector=>document.querySelector(selector);
+const pieces=[
+  {name:'Olive Amphora',family:'Celadon',price:128,dimensions:'21 × 24 cm',clay:'Iron-rich stoneware',fire:1280,
+   notes:'A deep olive celadon pools in the throwing lines and breaks to honey along the rim. Two pulled handles frame the rounded shoulder.',
+   color:[126,119,80],depth:.215,profile:[[62,61],[65,63],[69,61],[74,55],[89,49],[101,50],[115,59],[132,82],[149,96],[172,102],[192,99],[212,87],[232,64],[249,44],[257,41],[265,44],[273,50],[277,48]]},
+  {name:'Raw Iron Tea Bowl',family:'Raw Iron',price:46,dimensions:'13 × 8 cm',clay:'Dark grogged stoneware',fire:1260,
+   notes:'A satin iron wash settles into charcoal flecks over toasted clay. The open lip and low foot sit comfortably between both palms.',
+   color:[115,76,54],depth:.29,profile:[[105,105],[110,106],[117,104],[144,101],[178,91],[206,74],[222,56],[230,37],[235,35],[244,38],[249,36]]},
+  {name:'Ash Pitcher',family:'Ash',price:96,dimensions:'15 × 22 cm',clay:'Buff stoneware',fire:1290,
+   notes:'A pale wood-ash glaze runs from warm grey to soft sage over a buff clay body. A pinched spout gives a narrow, controlled pour.',
+   color:[170,166,140],depth:.24,profile:[[55,59],[59,60],[68,54],[107,50],[128,57],[165,75],[194,82],[222,80],[247,71],[266,61],[271,59],[274,55]]},
+  {name:'Bone White Vase',family:'Bone',price:84,dimensions:'14 × 25 cm',clay:'White stoneware',fire:1270,
+   notes:'Soft ivory glaze with a fine eggshell surface catches the light on the shoulder. A slender neck holds a few stems upright.',
+   color:[228,216,194],depth:.24,profile:[[32,34],[36,36],[41,32],[53,29],[89,30],[108,42],[132,69],[153,81],[182,86],[218,80],[248,66],[266,50],[271,48],[275,47]]},
+  {name:'Smoked Carafe',family:'Raw Iron',price:112,dimensions:'13 × 26 cm',clay:'Red stoneware',fire:1240,
+   notes:'Smoked terracotta tones emerge beneath an iron slip. The darkened lip opens into a narrow grip, with a clear glaze inside.',
+   color:[174,88,56],depth:.235,profile:[[30,44],[35,45],[41,42],[55,32],[70,29],[102,31],[124,42],[160,67],[186,75],[233,75],[261,70],[269,65],[273,63]]},
+  {name:'Moss Platter',family:'Ash',price:78,dimensions:'30 × 5 cm',clay:'Speckled stoneware',fire:1290,
+   notes:'Moss-green ash gathers in concentric rings across a broad well. The gently raised edge frames shared dishes and seasonal fruit.',
+   color:[118,132,86],depth:.48,profile:[[157,128],[162,129],[173,122],[187,102],[201,74],[205,59],[212,59],[216,56]]}
+];
+
+// All artwork is generated at startup in a fixed studio coordinate system.
+const TAU=Math.PI*2, S=3;
+function surface(w,h,s=S){
+  const el=document.createElement('canvas');el.width=w*s;el.height=h*s;
+  const c=el.getContext('2d');c.scale(s,s);return c;
+}
+function gradient(c,x,y,X,Y,stops){
+  const g=c.createLinearGradient(x,y,X,Y);
+  stops.forEach((col,i)=>g.addColorStop(i/(stops.length-1),col));return g;
+}
+function fill(c,path,color){c.fillStyle=color;c.fill(new Path2D(path))}
+function stroke(c,path,color,width=1){
+  c.lineWidth=width;c.strokeStyle=color;c.stroke(new Path2D(path));
+}
+function oval(c,x,y,rx,ry,color,width=0){
+  c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);
+  if(width){c.lineWidth=width;c.strokeStyle=color;c.stroke()}
+  else{c.fillStyle=color;c.fill()}
+}
+function shade(c,x,y,w,h,alpha,tilt=0){
+  c.save();c.translate(x,y);c.rotate(tilt);c.scale(w,h);
+  const g=c.createRadialGradient(0,0,0,0,0,1);
+  g.addColorStop(0,`rgba(40,27,11,${alpha})`);g.addColorStop(.55,`rgba(51,35,18,${alpha*.55})`);g.addColorStop(1,'rgba(59,39,15,0)');
+  c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+}
+let seed=9301;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const field=Float32Array.from({length:65536},()=>random()-.5);
+function noise(x,y){
+  const u=x|0,v=y|0,dx=x-u,dy=y-v,i=(u+v*256)&65535;
+  return (field[i]*(1-dx)+field[(i+1)&65535]*dx)*(1-dy)+(field[(i+256)&65535]*(1-dx)+field[(i+257)&65535]*dx)*dy;
+}
+function grain(c,strength,kind='clay'){
+  const w=c.canvas.width,h=c.canvas.height,img=c.getImageData(0,0,w,h),data=img.data;
+  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){
+    if(!data[i+3])continue;
+    let delta=random()+random()-1+noise(x*.47,y*.47)*1.25;
+    if(kind!=='sand'){
+      delta+=noise(x*.11,y*.13)*.87+noise(x*.026,y*.028)*.66;
+      if(kind==='clay')delta+=noise(x*.09,y*.61)*.57;
+      else delta+=noise(20+x*.16,y*.1+x*.11)*.5;
+    }
+    delta*=strength;
+    data[i]+=delta;data[i+1]+=delta;data[i+2]+=delta*.94;
+  }
+  c.putImageData(img,0,0);
+}
+// Interpolate each potter's profile, then revolve it. A ring projects to an
+// ellipse; its slope controls light, and its height controls glaze pooling.
+function radius(points,y){
+  let k=0;while(k<points.length-2&&y>points[k+1][0])k++;
+  const [a,b,d,e]=[points[k-1]||points[k],points[k],points[k+1],points[k+2]||points[k+1]];
+  const h=d[0]-b[0],t=(y-b[0])/h;
+  const p=h*(d[1]-a[1])/(d[0]-a[0]),q=h*(e[1]-b[1])/(e[0]-b[0]);
+  return b[1]+t*(p+t*(3*(d[1]-b[1])-2*p-q+t*(2*(b[1]-d[1])+p+q)));
+}
+function thrown(c,p,id){
+  const w=c.canvas.width,img=c.getImageData(0,0,w,w),pixels=img.data;
+  const top=p.profile[0][0],bottom=p.profile.at(-1)[0],last=new Int32Array(w).fill(-1);
+  const fine=id===3?.23:1;
+  const rAt=y=>radius(p.profile,y)+fine*(.19*Math.sin(y*1.26)+.21*Math.sin(y*.47));
+  let previousRadius=0;
+  for(let j=top*S*2;j<=bottom*S*2;j++){
+    const y=j/(S*2),r=rAt(y),slope=(rAt(y+.08)-rAt(y-.08))/.16;
+    const a=1/Math.sqrt(1+slope*slope);
+    for(let x=Math.ceil((150-r)*S);x<(150+r)*S;x++){
+      const u=(x/S-150)/r,z=Math.sqrt(Math.max(0,1-u*u)),depth=r*z;
+      const yy=Math.round((y+depth*p.depth+.29*Math.sin(6*u+y*.04))*S);
+      // At a widening shoulder or foot the column may have left the
+      // silhouette entirely. Don't bridge that gap with a vertical stripe.
+      const start=Math.abs(x/S-150)>=previousRadius?Math.floor(y*S):last[x]+1;
+      last[x]=yy;
+      if(start>yy)continue;
+      const t=y+.42*Math.sin(4*u+y*.05)+.35*Math.cos(11*u+y*.025);
+      const phase=t*.52+.59*Math.sin(t*.18)+.18*Math.cos(8*u);
+      const ridge=Math.sin(phase)+.44*Math.sin(t*1.32)+.24*Math.cos(t*3.4);
+      const lip=Math.max(0,1-(y-top)/7),foot=Math.max(0,1-(bottom-y)/5);
+      const light=(.69*u+.42*z+.58*slope)*a;
+      const diffuse=.51+.57*Math.max(-.32,light)+.14*z+.1*Math.abs(u)**8;
+      const glaze=(id===3?.23:1)*(noise(30+u*12,y*.064)*.17+noise(40+u*34,y*.13)*.12);
+      const line=Math.max(0,Math.cos(phase))**14;
+      const gloss=Math.max(0,(.43*u+.84*z+.34*slope)*a);
+      const shine=(id===1||id===4?20:54)*gloss**20+10*gloss**6;
+      const val=(diffuse+glaze+fine*(ridge*.036+line*.12)+lip*.31+foot*.08)*(y>bottom-2?.71:1);
+      for(let Y=start;Y<=yy;Y++){
+        const i=(Y*w+x)*4;
+        pixels[i]=p.color[0]*val+shine+lip*16;
+        pixels[i+1]=p.color[1]*val+shine*.96+lip*6;
+        pixels[i+2]=p.color[2]*val+shine*.89;
+        pixels[i+3]=255;
+      }
+    }
+    previousRadius=r;
+  }
+  c.putImageData(img,0,0);
+}
+function handle(c,p,side,id){
+  c.save();c.translate(150,0);c.scale(side,1);
+  const path=id===2?'M48 91 C126 53 148 132 76 193': 'M48 112 C52 66 113 68 111 112 C111 131 90 139 93 160';
+  c.lineCap='round';
+  const base=p.color;
+  for(let k=0;k<14;k++){
+    const v=k/14,f=.34+.73*Math.sqrt(v);
+    c.save();c.translate(v*side*2.7,-v*3.4);
+    stroke(c,path,`rgb(${base.map(n=>n*f).join(',')})`,(id===2?19:15)*(1-v));c.restore();
+  }
+  c.restore();
+}
+function mouth(c,p,id){
+  const [y,r]=p.profile[0],d=r*p.depth,[R,G,B]=p.color;
+  const tint=f=>`rgb(${R*f},${G*f},${B*f})`;
+  if(id===2){
+    const shape='M109 46 Q96 40 63 43 Q75 51 97 78 L101 91 Q107 71 129 65Z';
+    fill(c,shape,gradient(c,74,42,92,73,[tint(1.25),tint(.45),tint(.72)]));
+  }
+  oval(c,150,y,r,d,gradient(c,150-r,y,150+r,y,[tint(.7),tint(1.42),tint(1.22),tint(1.55)]));
+  const inner=gradient(c,150-r,y-d,150+r,y+d,[tint(.78),tint(.46),tint(.19),tint(.3)]);
+  oval(c,150,y,r-5,d-2.2,inner);
+  oval(c,150,y,r-4,d-1.8,tint(.65),1.15);
+  if(id===2)fill(c,'M65 44 Q85 41 115 48 L106 61 Q83 53 65 44',inner);
+  if(id===5||id===1){
+    c.save();c.clip();
+    const g=c.createRadialGradient(140,y+6,0,150,y+8,r);
+    g.addColorStop(0,tint(.68));g.addColorStop(.58,tint(.9));g.addColorStop(.86,tint(1.06));g.addColorStop(1,tint(.44));
+    oval(c,150,y+10,r-6,d-1,g);
+    for(let i=8;i<r-6;i+=6.6){
+      oval(c,150,y+11,i,i*p.depth,'#22180e38',1.2);
+      oval(c,150,y+12,i,i*p.depth,'#fff3cf55',.8);
+    }
+    c.restore();
+  }
+  c.beginPath();c.ellipse(150,y,r-1,d-.4,0,.15,2.58);c.strokeStyle='#fff1c990';c.lineWidth=1.35;c.stroke();
+}
+function vessel(p,id){
+  const c=surface(300,300);
+  if(id===0||id===2)handle(c,p,1,id);
+  if(id===0)handle(c,p,-1,id);
+  thrown(c,p,id);mouth(c,p,id);
+  c.globalCompositeOperation='source-atop';
+  for(let i=0;i<4200;i++){
+    const x=16+random()*270,y=20+random()*264,r=.1+random()**5*.83;
+    oval(c,x,y,r,r*.73,random()>.52?'#1d100771':'#fff3d850');
+  }
+  for(let i=0;i<760;i++){
+    const x=random()*250+25,y=random()*265+15;
+    stroke(c,`M${x} ${y}l${random()*7} ${random()*2-1}`,random()>.5?'#fff5d342':'#2918034a',.45);
+  }
+  grain(c,id===3?12:24);return c.canvas;
+}
+const ceramics=pieces.map(vessel);
+function paperBag(compact){
+  const c=surface(340,421);c.translate(-570,0);
+  fill(c,'M596 112L828 79L884 89L838 248L615 191Z',gradient(c,647,112,809,193,['#73412a','#35180f','#61311e']));
+  fill(c,'M596 112L788 95L829 79L809 132L606 176Z',gradient(c,722,83,732,135,['#a56543','#67331e','#3b1a10']));
+  stroke(c,'M595 112L788 95L829 79','#deb687',1.4);
+  function cord(path){
+    for(const [w,col,dx] of [[5.9,'#371907',0],[4.6,'#65391e',0],[3.3,'#905337',.45],[1.6,'#ba7951',1],[.65,'#e0aa74',1.4]]){
+      c.save();c.translate(dx,0);stroke(c,path,col,w);c.restore();
+    }
+  }
+  cord(compact?'M677 142C679 73 684 22 733 21C782 20 774 72 765 117':'M677 142C679 62 684 -46 748 -35C801 -26 774 72 765 117');
+  fill(c,'M596 111L671 117L662 130L687 404L588 354Z',gradient(c,592,253,679,256,['#65311d','#4b2112','#341409','#6d3821']));
+  fill(c,'M595 112L670 118L626 178Z',gradient(c,613,122,651,154,['#915237','#491c0e']));
+  fill(c,'M589 353L657 305L686 402Z',gradient(c,625,334,675,387,['#81432a','#4d2110']));
+  stroke(c,'M588 354L657 305L594 293M657 305L663 130M657 305L686 403M595 112L671 118','#b36f46',.95);
+  stroke(c,'M589 354L687 403L679 388L657 305L591 353','#2b1009',1.3);
+  cord(compact?'M727 123C718 74 720 29 761 27C802 25 813 47 816 106':'M727 123C718 74 702 -26 754 -33C816 -40 813 47 816 106');
+  fill(c,'M662 129L747 113L817 100L884 89L898 324L687 403Z',gradient(c,670,186,886,158,['#c5a77e','#d8bd95','#d7bc94','#e0c8a0']));
+  stroke(c,'M687 403L662 129L747 113L817 100L884 89','#f6e0ba',1.85);
+  stroke(c,'M662 130L687 403L898 324L884 89','#977048',1.3);
+  stroke(c,'M681 326L748 302L895 255','#f9e8c1aa',1.3);
+  stroke(c,'M688 396L750 305L779 282','#fff6d347',1.3);
+  for(const [x,y] of [[721,119],[811,103]]){
+    fill(c,`M${x} ${y}l13 -3 4 44 -13 3Z`,gradient(c,x,y,x+13,y,['#a4774a','#e6cda8','#d3b58b']));
+    stroke(c,`M${x} ${y}l4 44 12 -3`,'#917049',1);
+  }
+  c.globalCompositeOperation='source-atop';
+  for(let k=0;k<8200;k++){
+    const x=588+random()*308,y=75+random()*330,t=random()*TAU,len=random()**4*11+.2;
+    stroke(c,`M${x} ${y}l${Math.sin(t)*len} ${Math.cos(t)*len}`,random()<.48?'#32160430':'#ffedcc49',.18+random()*.58);
+  }
+  grain(c,19,'paper');return c.canvas;
+}
+const compactView=matchMedia('(max-width:700px)');
+function compose(){
+  const canvas=$('#studio-art');canvas.width=1024*S;canvas.height=521*S;
+  const c=canvas.getContext('2d');c.scale(S,S);
+  c.save();
+  c.clip(new Path2D('M311 521L1024 9V521Z'));
+  c.fillStyle=gradient(c,720,181,883,534,['#e4dbcc','#e8dfcf','#e9dfce']);
+  c.fillRect(0,0,1024,521);
+  shade(c,657,369,143,35,.51,.22);shade(c,699,363,155,35,.56,.1);
+  shade(c,645,380,76,10,.88,.45);
+  shade(c,788,486,157,37,.51,.06);shade(c,811,492,97,24,.72,.02);
+  shade(c,845,497,63,14,.96);
+  c.restore();
+  grain(c,19,'sand');
+  c.drawImage(paperBag(compactView.matches),570,0,340,421);
+  c.drawImage(ceramics[0],696,219,300,300);
+}
+compose();
+compactView.addEventListener('change',compose);
+function art(id,s=2){
+  const c=surface(300,300,s),p=pieces[id],[y,r]=p.profile.at(-1);
+  const scale=[.85,.91,.84,.84,.85,.92][id],dy=[-13,-24,-9,0,0,-24][id];
+  c.translate(150,150+dy);c.scale(scale,scale);c.translate(-150,-150);
+  shade(c,129,y+2,r+68,18,.26);shade(c,146,y+2,r+18,r*p.depth+6,.68);
+  c.drawImage(ceramics[id],0,0,300,300);c.canvas.setAttribute('aria-hidden','true');return c.canvas;
+}
+const icon=name=>`<svg aria-hidden="true"><use href="#${name}"/></svg>`;
+const money=n=>'$'+n.toLocaleString('en-US');
+const filters=['All','Celadon','Ash','Raw Iron','Bone'];
+for(const family of filters){
+  const b=document.createElement('button');b.textContent=family;
+  b.setAttribute('aria-pressed',family==='All');
+  b.onclick=()=>{
+    for(const btn of document.querySelectorAll('.filters button'))btn.setAttribute('aria-pressed',btn===b);
+    document.querySelectorAll('article').forEach((a,i)=>a.hidden=family!=='All'&&pieces[i].family!==family);
+  };
+  $('.filters').append(b);
+}
+pieces.forEach((p,i)=>{
+  const card=document.createElement('article');card.dataset.glaze=p.family;
+  card.innerHTML=`<button class="piece" aria-haspopup="dialog"><span class="photo"></span><span class="serif name">${p.name}</span><span class="meta">${p.family} · ${money(p.price)}</span></button>
+   <button class="add" aria-label="Add ${p.name} to bag">${icon('plus')}</button>`;
+  card.querySelector('.photo').append(art(i));
+  card.querySelector('.piece').onclick=()=>details(i);
+  card.querySelector('.add').onclick=()=>add(i);
+  $('.grid').append(card);
+});
+function details(i){
+  const p=pieces[i];
+  $('#detail .photo').replaceChildren(art(i,3));
+  $('#detail .copy').innerHTML=`<span class="eyebrow">${p.family} glaze</span><h2 id="piece-title">${p.name}</h2>
+    <p>${p.notes}</p><dl><div><dt>Diameter × height</dt><dd>${p.dimensions}</dd></div>
+    <div><dt>Clay body</dt><dd>${p.clay}</dd></div><div><dt>Fired at</dt><dd>${p.fire} °C</dd></div></dl>
+    <button class="primary">Add to bag · ${money(p.price)}</button>`;
+  $('#detail .primary').onclick=()=>{$('#detail').close();add(i)};
+  $('#detail').showModal();$('#detail').scrollTop=0;
+}
+$('.inspect').onclick=()=>details(0);
+const key='kiln-clay.bag.v1';
+function readBag(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(key));
+    return pieces.map((_,i)=>Number.isSafeInteger(saved?.[i])&&saved[i]>0?saved[i]:0);
+  }catch{return pieces.map(()=>0)}
+}
+let bag=readBag();
+function change(i,by){
+  bag[i]=Math.max(0,bag[i]+by);save();
+}
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(bag))}
+  catch{$('#storage').textContent='This session only · USD'}
+  drawBag();
+}
+function add(i){change(i,1);openBag()}
+function openBag(){$('#bag').showModal();$('#items').scrollTop=0}
+function drawBag(){
+  const total=bag.reduce((n,q)=>n+q,0),items=$('#items');
+  $('#count').textContent=total;
+  $('.bag-open').setAttribute('aria-label',`Shopping bag, ${total} ${total===1?'item':'items'}`);
+  $('#subtotal').textContent=money(bag.reduce((n,q,i)=>n+q*pieces[i].price,0));
+  $('.bag-footer').hidden=!total;
+  const focus=document.activeElement.dataset.control;
+  items.replaceChildren();
+  if(!total){
+    items.innerHTML=`<div class="empty">${icon('bag-icon')}<h3>Your bag is empty</h3><p>Find a piece for your daily rituals.</p><a class="primary" href="#collection">Explore the collection</a></div>`;
+    $('.empty a').onclick=()=>$('#bag').close();
+  }
+  bag.forEach((q,i)=>{
+    if(!q)return;
+    const p=pieces[i],row=document.createElement('div');row.className='line';
+    row.innerHTML=`<div class="thumb"></div><div class="line-copy"><h3>${p.name}</h3><span>${p.family} · ${money(p.price*q)}</span>
+     <div class="line-controls"><div class="qty">
+     <button data-control="less${i}" aria-label="Decrease ${p.name} quantity">${icon('minus')}</button>
+     <output>${q}</output><button data-control="more${i}" aria-label="Increase ${p.name} quantity">${icon('plus')}</button></div>
+     <button class="text-link" data-control="remove${i}" aria-label="Remove ${p.name}">Remove</button></div></div>`;
+    row.querySelector('.thumb').append(art(i,1));
+    const [less,more,remove]=row.querySelectorAll('button');
+    less.onclick=()=>change(i,-1);more.onclick=()=>change(i,1);remove.onclick=()=>change(i,-q);
+    items.append(row);
+  });
+  if(focus)($(`[data-control="${focus}"]`)||$('#bag .close')).focus({preventScroll:true});
+}
+$('.bag-open').onclick=openBag;
+$('#clear').onclick=()=>{bag.fill(0);save();$('#bag .close').focus()};
+$('.continue').onclick=()=>$('#bag').close();
+window.addEventListener('storage',e=>{if(e.key===key||e.key===null){bag=readBag();drawBag()}});
+drawBag();
+document.querySelectorAll('dialog').forEach(d=>{
+  d.querySelector('.close').onclick=()=>d.close();
+  d.addEventListener('click',e=>{
+    const r=d.getBoundingClientRect();
+    if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close();
+  });
+});
+const info={
+  studio:['Our studio','Kiln & Clay is a small pottery studio making wheel-thrown stoneware in short runs. Each piece begins as a weighed ball of clay. We pull the walls by hand, trim the foot and let the form dry slowly before its first firing.','Mineral glazes bring out the marks of the wheel. Small variations in colour, shape and texture are part of each piece.'],
+  care:['Care guide','Wash stoneware with warm water, mild soap and a soft sponge. Let the unglazed foot dry fully before putting the piece away.','Avoid sudden changes in temperature, direct flames and abrasive pads. Use a mat beneath vases to protect delicate surfaces.']
+};
+document.querySelectorAll('[data-info]').forEach(b=>b.onclick=()=>{
+  const [title,a,z]=info[b.dataset.info];
+  $('#info .copy').innerHTML=`<h2 id="info-title">${title}</h2><p>${a}</p><p>${z}</p>`;
+  $('#info').showModal();
+});
+function menu(open){$('#links').classList.toggle('open',open);$('#menu').setAttribute('aria-expanded',open)}
+$('#menu').onclick=()=>menu(!$('#links').classList.contains('open'));
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+</script>
+</body>
+</html>

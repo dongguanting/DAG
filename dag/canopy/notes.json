@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {
+      "slide": 1,
+      "texts": 7,
+      "vectors": 75
+    },
+    {
+      "slide": 2,
+      "texts": 7,
+      "vectors": 109
+    },
+    {
+      "slide": 3,
+      "texts": 7,
+      "vectors": 154
+    }
+  ],
+  "decomposition": [
+    "Use direct light and broad, overlapping blades to show the crown.",
+    "Narrow the sunbeams and introduce saplings and compound leaves.",
+    "Move down to shaded litter, fallen leaves and decomposers."
+  ],
+  "limitations": [
+    "Light levels are qualitative and vary by forest, season and canopy gaps.",
+    "Leaf veins and print grain use editable compound freeforms. Fonts are not embedded."
+  ]
+}

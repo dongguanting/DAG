@@ -1,0 +1,40 @@
+{
+  "title": "Fold No. 7",
+  "reference": "h3/fold/02.png, single frontal still; no reference pixels are used at runtime.",
+  "run": "Open index.html locally in a WebGL 2 browser. Drag to orbit and tilt, wheel or pinch to zoom, double-click for the home view. Reset restores the view and all parameters.",
+  "visual_decomposition": {
+    "composition": "The base is the scale anchor. Its radius measures about 105 px in the 819 x 471 still. The throat is about one base radius left of the diffuser axis; the rightmost edge reaches two radii to the right. A low, nearly orthographic view holds the base level as the rising hem exposes a bright vertical opening and a fan of interior pleats.",
+    "palette": "Warm sand backdrop, chalky bone and dark umber folds, honey and apricot interior, a nearly white luminous center, and a warm limestone-colored foot.",
+    "shade": "The outer left face is relatively dark. A key from the right catches the ridge bevels; the inner face is warmer, with a separate diffuse response and amber bounce. Pleats are modeled, not stripes.",
+    "diffuser": "The glass is narrower than the foot. Closely spaced vertical flutes cross an oblique band of shadow near its lower edge. A nonlinear emissive highlight fades to copper at the sides.",
+    "base_and_ground": "A solid, low cylinder with rolled edges, a recessed bottom and subtle mineral grain. A pale sweep of light behind the plinth, tight contact shadow and softer shadow to the left keep the object grounded. The backdrop is a procedural fragment shader."
+  },
+  "equations": {
+    "frame": "Y up, +Z toward the home camera, base radius 1. P = pleats, T = twist in radians, A = sweep. t in [0,1] travels from throat to hem. There are 42 + ceil(abs(twistDegrees)/2) longitudinal intervals to resolve twisting.",
+    "fold": "For each pleat k use phases u=[0,.055,.445,.5,.555,.945] with amplitudes w=[.94,.78,-.78,-.94,-.78,.78]. F=w*(60/P)^.78. q=2*pi*(k+u)/P+T*(1-t); s=sin(q), c=cos(q).",
+    "plan": "r=.335+1.49*t+F*(.017+t*(.073-.039*s^2)); x=A*(-1.075+1.242*t)+r*s; z=r*c.",
+    "rim": "B=max(0,-c)*(.59*max(0,-s)+.285*exp(-8*s^2)); H=1.01+A*(-.03+.65*s+.018*c^2+.0525*s^2*(1+s)+c*(.793+.52*s)+B). The mixed s*c term rolls the high front edge back down toward the far rim.",
+    "height": "D=t+.41*A*(.52+.48*s)*((sqrt(t+.0121)-.11)/.8959821-t); y=3.38+(H-3.38)*D+(.082*c-.023*s+.009*F)*(1-t)-A*t*F*(.046-.059*s^2). The square root bends the shoulder and the final term cuts the folded hem.",
+    "diffuser": "Along its body r=.71*(1+.0105*cos(44*q)+.0025*cos(88*q)); beveled upper edge follows y=2.38-A*(.11+.256*sin(q)-.39*cos(q)). Closed with triangle fans.",
+    "base": "192 samples per ring, (x,y,z)=(r*sin(q),h,r*cos(q)) on a twelve-point radial profile, 0 <= h <= .507, both ends capped.",
+    "glow": "The slider scales a localized emission envelope exp(-1.35*(y-1.65)^2-1.57*(x-.066)^2), flute highlights and indirect amber light. It changes shading only."
+  },
+  "unknown_from_still": [
+    "Back geometry: the photographed outline does not determine the far hem. The rear lift B is an inferred continuation of the visible curl.",
+    "Interior cavity: throat depth, lamp socket, shade suspension, diffuser cap and exact optical construction are hidden. The model has an open throat, two-sided paper and a sloped, capped diffuser; no concealed hardware.",
+    "Base underside: the bottom surface and cord routing are not visible. A narrow inset foot and a flat closed bottom are assumed.",
+    "Absolute dimensions, lens, fold count, material optical constants and true light output cannot be recovered from this view."
+  ],
+  "obj": {
+    "format": "Wavefront, v, vn and one-based triangular f v//vn. Three groups: Pleated_paper, Fluted_amber_glass, Stoneware.",
+    "default": {"pleats": 60, "twist_degrees": 6, "sweep": 1, "glow": 0.9, "vertices": 22828, "normals": 22828, "triangles": 44928},
+    "edited_test": {"pleats": 36, "twist_degrees": -34, "sweep": 0.45, "glow": 0.32, "vertices": 19228, "normals": 19228, "triangles": 38016},
+    "validation": "python3 -B checks.py runs offline Chromium via Playwright and compares screenshots via Pillow. Both downloaded OBJs are parsed, bounds and finite unit normals checked, and float32 positions, normals and uint32 triangle indices hashed against WebGL buffer readbacks. Desktop orbit, wheel, all four parameters, reset, touch orbit and pinch passed; zero page errors or network requests."
+  },
+  "revisions": [
+    "revisions/01: initial studio render. A straight throat, oversized sawteeth and low rear skirt departed from the reference.",
+    "revisions/02: raised rear rim, smaller side teeth, angled diffuser band, finer ribs, reduced grain and adjusted throat.",
+    "Final: refined throat curvature, crease highlights, emission and contact shadow. Added tilt-dependent framing, control clearance and mobile touch checks."
+  ],
+  "limitations": "An appearance study, not a fabrication assembly. The shade is a zero-thickness open surface; the three groups are not boolean-unioned. Lighting, transmission, grain and studio shadows are shader approximations, not path tracing. OBJ exports model-space geometry and normals only, without camera, shader, glow, ground or materials."
+}

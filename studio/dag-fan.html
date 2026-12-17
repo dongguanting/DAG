@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Turbine rotor · Exploded view</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#f3f4f8}
+body{margin:0;overflow:hidden;background:#090b12}
+main{position:relative;isolation:isolate;height:100vh;height:100dvh;--edge:clamp(18px,3.2vw,60px);
+ background:radial-gradient(ellipse at 47% 52%,#242c42 0%,#141927 40%,#0b0e17 69%,#07090e 96%)}
+#floor{position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 78%,#8794ba0b 83%,#6573951e 86%,#1e263328 100%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+canvas:active{cursor:grabbing}
+header,footer{position:absolute;left:var(--edge);right:var(--edge);display:flex;align-items:center;pointer-events:none}
+header{top:clamp(18px,4.6vh,54px);justify-content:space-between;align-items:flex-start}
+h1{margin:0;font-size:clamp(23px,2.1vw,40px);font-weight:500;letter-spacing:-.045em;line-height:1.1}
+.spec{margin:10px 0 0;display:flex;align-items:center;gap:10px;color:#a9b1c2;font:11px/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em}
+.spec:before{content:"";width:22px;height:2px;background:#dca47f}
+button,.controls{pointer-events:auto;border:1px solid #ffffff28;color:inherit;background:#10141fdb;border-radius:10px;display:flex;align-items:center}
+button{font:inherit;font-size:13px;font-weight:500;gap:10px;cursor:pointer;padding:12px 17px;transition:background .15s}
+button:hover{background:#303747}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+footer{bottom:max(3.8vh,env(safe-area-inset-bottom));justify-content:center}
+.hint{position:absolute;left:0;display:flex;gap:9px;align-items:center;color:#adb5c6;font-size:13px}
+.hint svg{width:22px;height:22px}
+.controls{gap:18px;border-radius:14px;padding:8px 9px 8px 20px;font-size:13px;box-shadow:0 8px 22px #0002}
+input{margin:0;appearance:none;width:clamp(145px,16vw,330px);height:30px;cursor:pointer;background:transparent;--fill:78%}
+input::-webkit-slider-runnable-track{background:linear-gradient(to right,#e3af8c var(--fill),#464c59 var(--fill));height:4px;border-radius:2px}
+input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:#f3c4a4;margin-top:-5px;box-shadow:0 0 0 4px #f3c4a417}
+input::-moz-range-track{background:#464c59;height:4px}
+input::-moz-range-progress{background:#e3af8c;height:4px}
+input::-moz-range-thumb{background:#f3c4a4;border:none;border-radius:50%}
+output{font:13px ui-monospace,monospace;width:4ch;text-align:right;color:#efc8ac}
+#reset{background:transparent;border:0;border-left:1px solid #ffffff26;border-radius:0;padding:8px 9px 8px 16px;color:#c5cdda}
+#reset:hover{color:white}
+:focus-visible{outline:2px solid #edbb99;outline-offset:3px}
+@media(max-width:800px){
+ .controls{gap:12px;padding-left:14px;max-width:100%}
+ input{min-width:50px;width:min(36vw,230px);flex:1}
+ .hint{bottom:calc(100% + 17px);left:auto;font-size:12px}
+ .spec{font-size:9px;letter-spacing:.09em;gap:6px}
+ button{padding:10px 12px;font-size:12px;gap:6px}
+ .spec:before{width:14px}
+ footer{bottom:max(22px,env(safe-area-inset-bottom))}
+}
+@media(max-width:355px){
+ .spec{font-size:8px;letter-spacing:.025em}
+ button{padding:10px 8px}
+}
+@media(max-height:540px){
+ header{top:14px}
+ h1{font-size:20px}
+ .spec{font-size:9px;margin-top:5px}
+ .hint{display:none}
+ footer{bottom:10px}
+ .controls{padding-block:2px}
+}
+</style>
+</head>
+<body>
+<main>
+  <div id="floor"></div>
+  <canvas tabindex="0" aria-label="Exploded turbine rotor. Drag or use arrow keys to rotate."></canvas>
+  <header>
+    <div><h1>Turbine rotor</h1><p class="spec">Single stage · 28 blades</p></div>
+    <button id="export" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+      Download OBJ
+    </button>
+  </header>
+  <footer>
+    <span class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15C1 14 0 9 7 7s15 0 15 4c0 3-4 4-9 4m3-3-3 3 3 3"/></svg>Drag to rotate</span>
+    <div class="controls">
+      <label for="spread">Separation</label>
+      <input type="range" id="spread" min="0" max="100" value="78">
+      <output for="spread">78%</output>
+      <button id="reset" type="button" title="Reset view" aria-label="Reset view">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.2 6M4 4v6h6"/></svg>
+      </button>
+    </div>
+  </footer>
+</main>
+<script>
+'use strict';
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+const spread=document.querySelector('#spread'), output=document.querySelector('output');
+const {cos,sin,PI,hypot,min,max,abs,exp}=Math, tau=2*PI;
+const metal=0, gunmetal=1, bronze=2, recess=3, chrome=4;
+const parts=[];
+// All components share a local Z axis. Offset is the travel at full separation.
+function part(name,offset) {
+  const p={name,offset,vertices:[],indices:[]};
+  parts.push(p);
+  return p;
+}
+function vertex(p,x,y,z,nx,ny,nz,m,ao=1) {
+  const length=hypot(nx,ny,nz)||1;
+  p.vertices.push(x,y,z,nx/length,ny/length,nz/length,m,ao);
+  return p.vertices.length/8-1;
+}
+function quad(p,a,b,c,d) {
+  p.indices.push(a,b,c,a,c,d);
+}
+// Revolve a closed cross section, duplicating the normal at each machined edge.
+function turn(p,profile,segments=160,x=0,y=0,phase=0) {
+  for(let j=0;j<profile.length;j++) {
+    const [r,z,m=metal,ao=1]=profile[j], [s,w]=profile[(j+1)%profile.length];
+    const base=p.vertices.length/8;
+    for(let i=0;i<segments;i++) {
+      const a=i*tau/segments+phase, c=cos(a),d=sin(a);
+      const b=segments<=8 ? a+PI/segments : a;
+      for(const [radius,height] of [[r,z],[s,w]]) {
+        vertex(p,x+radius*c,y+radius*d,height,(z-w)*cos(b),(z-w)*sin(b),s-r,m,ao);
+      }
+      const k=base+2*i,l=base+2*((i+1)%segments);
+      quad(p,k,k+1,l+1,l);
+    }
+  }
+}
+function fasteners(p,count,r,z,size) {
+  for(let i=0;i<count;i++) {
+    const a=tau*(i+.5)/count,x=r*cos(a),y=r*sin(a),u=size;
+    turn(p,[[.05*u,z+.001,recess],[.84*u,z+.001,metal],[u,z+.05*u,chrome],
+      [1.05*u,z-.01,recess],[.05*u,z-.01,recess]],16,x,y);
+    turn(p,[[.32*u,z+.012,recess],[.34*u,z+.26*u,gunmetal],[.42*u,z+.33*u,metal],
+      [.63*u,z+.33*u,chrome],[.72*u,z+.22*u,gunmetal],[.72*u,z+.002,recess]],6,x,y,a);
+  }
+}
+const caseRing=part('Outer_casing',-3.15);
+turn(caseRing,[
+  [1.733,.225,gunmetal],[1.733,.308,chrome],[1.752,.327,metal],
+  [1.783,.327,gunmetal],[1.79,.319,recess],[1.79,.305,gunmetal],
+  [1.809,.305,metal],[1.814,.32,metal],[1.923,.32,chrome],
+  [1.943,.297,gunmetal],[1.943,.236,metal],[1.931,.224,gunmetal],
+  [1.89,.224,metal],[1.871,.199,gunmetal],[1.871,.183,metal],
+  [1.871,-.206,gunmetal],[1.887,-.231,gunmetal],[1.911,-.231,metal],
+  [1.92,-.243,gunmetal],[1.92,-.29,metal],[1.90,-.306,gunmetal],
+  [1.751,-.306,metal],[1.73,-.28,gunmetal],[1.73,-.21,recess],
+  [1.743,-.21,gunmetal,.73],[1.743,.21,gunmetal],[1.733,.21,gunmetal]
+],224);
+fasteners(caseRing,24,1.868,.32,.038);
+for(const z of [-.178,.146]) {
+  turn(caseRing,[[1.87,z+.011,gunmetal],[1.879,z+.011,chrome],[1.884,z+.004,metal],
+    [1.884,z-.011,gunmetal],[1.87,z-.011,gunmetal]]);
+}
+const carrier=part('Rotor_carrier',0);
+turn(carrier,[
+  [.647,.34,metal],[.647,.394,chrome],[.665,.412,metal],[.709,.412,gunmetal],
+  [.714,.402,recess],[.725,.402,chrome],[.732,.416,metal],[.776,.416,chrome],
+  [.793,.396,gunmetal],[.793,-.387,metal],[.773,-.406,metal],[.662,-.406,chrome],
+  [.642,-.383,gunmetal,.8],[.642,.34,gunmetal]
+]);
+// Paired pressure/suction surfaces form a swept, twisted, closed foil.
+function foil(a,t,q) {
+  const u=(1-cos(q))*.5, r=.78+.92*t;
+  const thickness=(.046-.019*t)*(1.1-.36*u)*sin(q);
+  const angle=a+.39*t*t-.052*t+(.2+.092*t)*(u-.5)+.046*sin(PI*u)-thickness/r;
+  const z=(u-.5)*(.73-.245*t)+.08*sin(PI*u)+.73*thickness+.055*t*t;
+  return [r*cos(angle),r*sin(angle),z];
+}
+function blade(i) {
+  const p=part('Blade_'+String(i+1).padStart(2,'0'),0), a=i*tau/28;
+  const rows=22, cols=48;
+  p.edgeLight=new Float32Array((rows+1)*cols+2*cols);
+  for(let j=0;j<=rows;j++) {
+    const t=j/rows;
+    for(let k=0;k<cols;k++) {
+      const q=tau*k/cols, v=foil(a,t,q);
+      const b=foil(a,t+.0001,q), c=foil(a,t,q+.0001);
+      const [x,y,z]=b.map((n,i)=>n-v[i]), [dx,dy,dz]=c.map((n,i)=>n-v[i]);
+      // Reflection along the polished edges, with the trailing edge in shadow.
+      const u=(1-cos(q))*.5;
+      const ao=(1-.34*exp(-10*t))*(.96+.09*cos(q)-.09*sin(q))*(.48+.77*u);
+      p.edgeLight[j*cols+k]=(.48+.52*t)*(20*u+93*bell((u-.925)*9)+65*bell((u-.01)*18));
+      vertex(p,...v,y*dz-z*dy,z*dx-x*dz,x*dy-y*dx,metal,ao);
+      if(j<rows) {
+        const l=j*cols+k,r=j*cols+(k+1)%cols;
+        quad(p,l,l+cols,r+cols,r);
+      }
+    }
+  }
+  for(const t of [0,1]) {
+    const rim=[];
+    for(let k=0;k<cols;k++) {
+      const v=foil(a,t,tau*k/cols),sign=t?1:-1;
+      rim.push(vertex(p,...v,sign*v[0],sign*v[1],0,chrome));
+    }
+    for(let k=0;k<cols/2;k++) {
+      const l=rim[k],r=rim[k+1],s=rim[cols-k-1],w=rim[(cols-k)%cols];
+      if(t) quad(p,l,w,s,r); else quad(p,l,r,s,w);
+    }
+  }
+}
+for(let i=0;i<28;i++) blade(i);
+const hub=part('Bronze_hub',2.58);
+turn(hub,[
+  [.263,.802,bronze,.58],[.263,.88,bronze],[.282,.903,bronze],
+  [.36,.903,bronze],[.377,.886,bronze],[.377,.849,gunmetal],
+  [.366,.842,bronze],[.366,.763,bronze],[.39,.739,bronze],
+  [.39,.682,bronze],[.406,.665,bronze],[.442,.665,bronze],
+  [.455,.651,bronze],[.455,.56,bronze],[.48,.524,bronze],
+  [.522,.505,bronze],[.671,.505,bronze],[.676,.498,gunmetal],
+  [.683,.498,bronze],[.688,.505,bronze],[.731,.505,bronze],
+  [.75,.488,bronze],[.75,.424,bronze],[.635,.424,bronze],
+  [.635,.275,bronze],[.61,.243,bronze],[.61,.035,bronze],
+  [.587,.01,bronze],[.29,.01,bronze],[.263,.038,bronze,.44]
+]);
+fasteners(hub,12,.599,.505,.044);
+for(const z of [.776,.802]) {
+  turn(hub,[[.365,z+.004,bronze],[.367,z+.004,gunmetal],[.367,z-.004,bronze],[.365,z-.004,bronze]]);
+}
+turn(hub,[[.231,.711,gunmetal],[.231,.752,metal],[.239,.76,bronze],
+  [.267,.76,bronze],[.267,.302,gunmetal],[.231,.302,recess]]);
+
+// CPU rasterizer: one shared depth buffer resolves blade overlap at every angle.
+let count=0, indexCount=0;
+for(const p of parts) {
+  p.base=count;
+  count+=p.vertices.length/8;
+  indexCount+=p.indices.length;
+  p.vertices=new Float32Array(p.vertices);
+}
+const faces=new Uint32Array(indexCount);
+let cursor=0;
+for(const p of parts) for(const k of p.indices) faces[cursor++]=k+p.base;
+const X=new Float32Array(count), Y=new Float32Array(count), Z=new Float32Array(count);
+const light=new Float32Array(count), alloy=new Uint8Array(count);
+const eye=12;
+let yaw,pitch, separation=.78, rotated=false;
+function initialView() {
+  const portrait=canvas.clientWidth<canvas.clientHeight*.8;
+  yaw=portrait ? -.29 : -.789;
+  pitch=portrait ? .834 : .178;
+  rotated=false;
+}
+let width,height,depth,shade,material,frame;
+const buffer=document.createElement('canvas'), surface=buffer.getContext('2d');
+function resize(w,h) {
+  if(width===w && height===h) return;
+  width=canvas.width=buffer.width=w;
+  height=canvas.height=buffer.height=h;
+  depth=new Float32Array(w*h);
+  shade=new Float32Array(w*h);
+  material=new Uint8Array(w*h);
+  frame=surface.createImageData(w,h);
+}
+function bell(x) { return exp(-x*x); }
+// Soft overhead panels, cool fill, a long side strip and a narrow rim light.
+function illuminate(x,y,z,nx,ny,nz,alloy,ao) {
+  const len=hypot(x,y,eye-z), vx=-x/len,vy=-y/len,vz=(eye-z)/len;
+  let dot=vx*nx+vy*ny+vz*nz;
+  if(dot<0) {nx=-nx;ny=-ny;nz=-nz;dot=-dot;}
+  const rx=2*dot*nx-vx, ry=2*dot*ny-vy, rz=2*dot*nz-vz;
+  const strip=ry+.25*rx-.13*rz;
+  const softbox=bell((strip-.67)*3.5);
+  const rim=bell((rx+.78-.24*ry)*7.5);
+  const cross=bell((ry-.26*rx+.14*rz-.04)*11);
+  const ceiling=bell((ry+.78+.21*rx)*6);
+  const sky=48+25*ry+16*ny+10*nz+6*y;
+  const studio=sky+softbox*(85+60*rz)+rim*(65+38*rz)
+    +cross*(57-28*rx)+ceiling*94+85*(1-dot)**4+48*bell((rx-.81)*8);
+  return ao*max(18,studio)*(alloy===chrome?1.25:1);
+}
+function project() {
+  const c=cos(yaw),s=sin(yaw),b=cos(pitch),d=sin(pitch);
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  for(const p of parts) {
+    const v=p.vertices, offset=p.offset*separation;
+    for(let k=0,i=p.base;k<v.length;k+=8,i++) {
+      const x=v[k],y=v[k+1],z=v[k+2]+offset;
+      const ax=c*x+s*z,az=c*z-s*x,ay=b*y-d*az,depth=d*y+b*az;
+      const nx=v[k+3],ny=v[k+4],nz=v[k+5],nz1=c*nz-s*nx;
+      alloy[i]=v[k+6];
+      light[i]=illuminate(ax,ay,depth,c*nx+s*nz,b*ny-d*nz1,d*ny+b*nz1,alloy[i],v[k+7]);
+      if(p.edgeLight) light[i]+=p.edgeLight[i-p.base];
+      const scale=eye/(eye-depth);
+      X[i]=ax*scale; Y[i]=-ay*scale; Z[i]=scale;
+      left=min(left,X[i]);right=max(right,X[i]);top=min(top,Y[i]);bottom=max(bottom,Y[i]);
+    }
+  }
+  const h=canvas.clientHeight,w=canvas.clientWidth;
+  const available=h<=540 ? max(h*.4,h-116) : h-max(w<=800?230:175,.235*h);
+  const scale=min(width*.93/(right-left),height*available/h/(bottom-top));
+  const x0=(width-scale*(left+right))/2;
+  const y0=(height-scale*(top+bottom))/2-(w<=800&&h>540?height*.02:0);
+  for(let i=0;i<count;i++) {
+    X[i]=x0+X[i]*scale; Y[i]=y0+Y[i]*scale;
+  }
+  return [x0+left*scale,y0+bottom*scale,(right-left)*scale];
+}
+function rasterize() {
+  depth.fill(0);
+  for(let j=0;j<faces.length;j+=3) {
+    const a=faces[j],b=faces[j+1],c=faces[j+2];
+    const ax=X[a],ay=Y[a],bx=X[b],by=Y[b],cx=X[c],cy=Y[c];
+    const x1=max(0,Math.ceil(min(ax,bx,cx))),x2=min(width-1,Math.floor(max(ax,bx,cx)));
+    const y1=max(0,Math.ceil(min(ay,by,cy))),y2=min(height-1,Math.floor(max(ay,by,cy)));
+    const area=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
+    if(x1>x2||y1>y2||abs(area)<1e-7) continue;
+    const ux=(cy-ay)/area,uy=(ax-cx)/area,vx=(ay-by)/area,vy=(bx-ax)/area;
+    const z0=Z[a],zu=Z[b]-z0,zv=Z[c]-z0;
+    const l0=light[a],lu=light[b]-l0,lv=light[c]-l0;
+    for(let y=y1;y<=y2;y++) {
+      let u=(x1-ax)*ux+(y-ay)*uy,v=(x1-ax)*vx+(y-ay)*vy;
+      for(let x=x1,k=y*width+x1;x<=x2;x++,k++,u+=ux,v+=vx) {
+        if(u<-.00001||v<-.00001||u+v>1.00001) continue;
+        const z=z0+zu*u+zv*v;
+        if(z<=depth[k]) continue;
+        depth[k]=z;
+        shade[k]=l0+lu*u+lv*v;
+        material[k]=alloy[a];
+      }
+    }
+  }
+}
+// Nearby depth discontinuities give contact shading at roots and under flanges.
+function finish(moving) {
+  const pixels=frame.data;
+  const r=max(2,Math.round(height*.007)), d=r*width;
+  const taps=[r,-r,d,-d,r+d,r-d,-r+d,-r-d,3*r,-3*r,3*d,-3*d];
+  let noise=789531;
+  for(let i=0;i<depth.length;i++) {
+    const z=depth[i], k=i*4;
+    if(!z) { pixels[k+3]=0; continue; }
+    let occlusion=0;
+    if(!moving) for(let j=0;j<taps.length;j++) {
+      const delta=depth[i+taps[j]]-z;
+      if(delta>.002&&delta<.12) occlusion+=min(1,(delta-.002)*120)*(1-delta*7);
+    }
+    noise=(Math.imul(1664525,noise)+1013904223)>>>0;
+    const grain=9*(noise/4294967296-.5);
+    const m=material[i], gain=m===gunmetal ? .58 : m===recess ? .12 : 1;
+    const l=shade[i]*gain*(1-.057*occlusion)+grain;
+    if(m===bronze) {
+      pixels[k]=l*1.14+22; pixels[k+1]=l*.84+12; pixels[k+2]=l*.63+10;
+    } else {
+      pixels[k]=l*.96; pixels[k+1]=l+3; pixels[k+2]=l*1.065+13;
+    }
+    pixels[k+3]=255;
+  }
+  surface.putImageData(frame,0,0);
+}
+function pool(x,y,w,h,color) {
+  ctx.save();ctx.translate(x,y);ctx.scale(w,h);
+  const g=ctx.createRadialGradient(0,0,0,0,0,1);
+  g.addColorStop(0,color);g.addColorStop(1,'transparent');
+  ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+}
+function draw(moving=false) {
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  const ratio=min(moving?1:max(1.6,devicePixelRatio),Math.sqrt((moving?620000:3500000)/(w*h)));
+  resize(Math.round(w*ratio),Math.round(h*ratio));
+  const [left,base,span]=project();
+  rasterize();finish(moving);
+  ctx.clearRect(0,0,width,height);
+  pool(width*.25,base,width*.7,height*.14,'#7785a235');
+  pool(width*.51,base+.014*height,span*.62,height*.076,'#010209bb');
+  pool(left+.50*span,base+.01*height,span*.37,height*.028,'#010207da');
+  ctx.drawImage(buffer,0,0);
+}
+let ticket=0, timer=0;
+function update() {
+  clearTimeout(timer);
+  if(!ticket) ticket=requestAnimationFrame(()=>{ ticket=0;draw(true); });
+  timer=setTimeout(()=>{cancelAnimationFrame(ticket);ticket=0;draw();},130);
+}
+function changeSeparation() {
+  separation=Number(spread.value)/100;
+  output.value=spread.value+'%';
+  spread.style.setProperty('--fill',output.value);
+  update();
+}
+let drag=null;
+function rotate(dx,dy) {
+  rotated=true;
+  yaw+=dx;
+  pitch=max(-PI/2,min(PI/2,pitch+dy));
+  update();
+}
+canvas.addEventListener('pointerdown',event=>{
+  if(drag||event.button!==0) return;
+  drag=event;
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove',event=>{
+  if(!drag||event.pointerId!==drag.pointerId) return;
+  const gain=4/min(canvas.clientWidth,canvas.clientHeight);
+  rotate((event.clientX-drag.clientX)*gain,(event.clientY-drag.clientY)*gain);
+  drag=event;
+});
+canvas.addEventListener('lostpointercapture',()=>{drag=null;});
+canvas.addEventListener('keydown',event=>{
+  const delta={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[event.key];
+  if(delta) {event.preventDefault();rotate(...delta);}
+});
+spread.addEventListener('input',changeSeparation);
+document.querySelector('#reset').addEventListener('click',()=>{
+  initialView();spread.value=78;changeSeparation();
+});
+document.querySelector('#export').addEventListener('click',()=>{
+  const lines=['# Turbine rotor | separation '+spread.value+'%'];
+  for(const p of parts) {
+    lines.push('o '+p.name);
+    const v=p.vertices;
+    for(let k=0;k<v.length;k+=8) {
+      lines.push(`v ${v[k].toFixed(6)} ${v[k+1].toFixed(6)} ${(v[k+2]+p.offset*separation).toFixed(6)}`);
+    }
+    for(let k=0;k<v.length;k+=8) lines.push(`vn ${v[k+3].toFixed(6)} ${v[k+4].toFixed(6)} ${v[k+5].toFixed(6)}`);
+    const idx=p.indices;
+    for(let k=0;k<idx.length;k+=3) {
+      const a=1+p.base+idx[k],b=1+p.base+idx[k+1],c=1+p.base+idx[k+2];
+      if(a!==b&&a!==c&&b!==c) lines.push(`f ${a}//${a} ${b}//${b} ${c}//${c}`);
+    }
+  }
+  const link=document.createElement('a');
+  link.download='turbine-rotor.obj';
+  link.href=URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/plain'}));
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+});
+window.addEventListener('resize',()=>{
+  if(!rotated) initialView();
+  update();
+});
+initialView();
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpine Atlas — Alpine trail guide</title>
+<style>
+:root{--paper:#f7f2e5;--ink:#153c40;--rust:#b44622;--muted:#50605a;--rule:#273e3c42;--side:max(5.25vw, (100vw - 1470px)/2);--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+body:after{content:"";position:fixed;inset:0;background-image:var(--grain);pointer-events:none;mix-blend-mode:multiply;z-index:8;opacity:.48}
+button{cursor:pointer;background:none;color:inherit;border:0;font:inherit;padding:0;touch-action:manipulation}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid #da6a37;outline-offset:3px}
+svg{display:block;flex:none}
+svg.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+header,.brand,.actions,.units,#indexButton,.metrics,.metric span,.cycle,.smallNav,.heading,.heading h2,.factRow,.factRow b,.eyebrow,.note{display:flex;align-items:center}
+header{height:clamp(70px,10vh,84px);justify-content:space-between;padding:0 var(--side);border-bottom:1px solid var(--rule);position:relative;z-index:4}
+.brand{gap:10px;font:700 28px var(--serif);letter-spacing:-1.45px;white-space:nowrap}
+.brand>svg{width:53px}
+.actions{gap:28px;font-size:14px;font-weight:600}
+#indexButton{gap:10px;padding:12px 0}
+#indexButton:hover,.smallNav button:hover,.cycle button:hover{color:var(--rust)}
+#indexButton svg:last-child{width:15px;transition:transform .2s}
+#indexButton[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.units{border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.units button{padding:9px 14px;font-size:13px;font-weight:600}
+.units button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.units button:not([aria-pressed=true]):hover{background:#e7e0cf}
+#index{position:absolute;right:var(--side);top:calc(100% - 6px);background:var(--paper);border:1px solid var(--ink);box-shadow:0 8px 24px #1e312e33;width:min(388px,90vw);padding:4px 17px}
+#index button{display:grid;width:100%;grid-template-columns:32px 1fr;row-gap:4px;text-align:left;padding:15px 0;align-items:baseline}
+#index button+button{border-top:1px solid var(--rule)}
+#index button b{font:19px var(--serif);letter-spacing:-.5px}
+#index button small{grid-column:2;color:var(--muted);font-size:13px}
+#index button:hover,#index button[aria-current=true]{color:var(--rust)}
+.hero{position:relative;isolation:isolate;height:clamp(350px, min(51vh,32vw),510px);border-bottom:1px solid var(--rule);overflow:hidden}
+.copy{height:100%;padding-left:var(--side);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;pointer-events:none}
+.eyebrow,.label,.metric span,.factRow span{font-size:11px;font-weight:700;letter-spacing:1.65px;text-transform:uppercase}
+.eyebrow,.label{color:var(--rust)}
+.eyebrow{gap:12px}
+.eyebrow:before{content:"";width:32px;height:2px;background:var(--rust)}
+h1{font:normal clamp(56px,min(5.7vw,10.1vh),99px)/.97 var(--serif);letter-spacing:-.053em;margin:clamp(18px,2.6vh,28px) 0 clamp(28px,4.5vh,48px) -.045em}
+h1 i{display:block;font-weight:400;letter-spacing:-.048em}
+.metric{padding:0 clamp(16px,1.8vw,33px)}
+.metric:first-child{padding-left:0}
+.metric+.metric{border-left:1px solid var(--rule)}
+.metric span,.factRow span{color:var(--muted);font-size:10.5px;letter-spacing:1.25px;gap:7px}
+.metric .icon{color:var(--rust);width:19px;height:19px;stroke-width:1.85}
+.metric b{display:block;font:normal clamp(25px,2.2vw,36px) var(--serif);letter-spacing:-1px;margin-top:5px;font-variant-numeric:lining-nums}
+.art{position:absolute;inset:0 0 0 auto;width:68%;z-index:-1;clip-path:polygon(39% 0,100% 0,100% 100%,10% 100%)}
+.art canvas,.map{width:100%;height:100%;position:absolute;inset:0}
+.map{overflow:visible}
+.map g[role=button],#routeHit{cursor:pointer}
+.map g[role=button]:hover circle:last-child{stroke:var(--rust);stroke-width:4px}
+.north{position:absolute;right:4.4%;top:6%;width:43px;filter:drop-shadow(0 0 2px #f9e8bf)}
+.cycle{position:absolute;right:var(--side);bottom:24px;background:var(--paper);border-radius:3px;box-shadow:0 2px 5px #0c202c45;gap:3px;font:600 13px 'Courier New',monospace;letter-spacing:1px}
+.cycle button,.smallNav button{width:44px;height:42px;display:grid;place-items:center}
+.cycle span{color:var(--rust)}
+.cycle em{font-style:normal;margin:0 5px;color:#79827b}
+.details{display:grid;grid-template-columns:65% 35%;padding:clamp(24px,3.7vh,48px) var(--side) 24px}
+.plot{padding-right:3.2vw;min-width:0}
+.heading{justify-content:space-between;gap:8px}
+.heading h2,h3{font:normal 26px var(--serif);margin:0;letter-spacing:-1.1px;gap:11px}
+.heading h2 .icon{color:var(--rust);width:28px;height:27px;stroke-width:1.5}
+.high{font-size:13px;color:var(--muted)}
+.high b{font-weight:600;color:var(--ink);margin-left:5px}
+#chart{width:100%;height:clamp(167px,calc(30vh - 37px),270px);touch-action:pan-y;user-select:none;margin-top:12px;cursor:crosshair;overflow:visible}
+#chart text{font:12px Arial,sans-serif;fill:#4c605b}
+.waypoint{padding-left:3vw;border-left:1px solid var(--rule);min-width:0}
+.smallNav{gap:8px}
+.smallNav button{border:1px solid #213f4066;border-radius:50%;width:32px;height:32px}
+.smallNav svg.icon{width:16px}
+h3{font-size:clamp(26px,2.35vw,38px);margin:8px 0 16px;line-height:1.08}
+.factRow{justify-content:flex-start;gap:clamp(18px,2.5vw,44px)}
+.factRow span{display:block;margin-bottom:6px}
+.factRow b{font-size:17px;font-weight:500;letter-spacing:-.45px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{border-top:1px solid var(--rule);padding-top:14px;margin-top:16px;align-items:flex-start;gap:12px;color:#354c48;font-size:15px;line-height:1.45;max-width:520px}
+.note .icon{color:var(--rust);width:21px;height:21px}
+@media(min-width:1600px){.art{width:min(68%,1100px);right:max(0px,(100vw - 1750px)/2)}.plot{padding-right:50px}.waypoint{padding-left:50px}}
+@media(max-width:1100px){
+ :root{--side:4vw}.art{width:66%}.hero{height:335px}
+ h1{font-size:5.7vw}.metric{padding:0 1.5vw}.metric span{font-size:9px;gap:4px}
+ .details{grid-template-columns:62% 38%}.factRow{gap:2vw}.factRow b{font-size:16px}.note{font-size:14px}
+}
+@media(max-width:840px){
+ .hero{height:300px}.art{width:62%;clip-path:polygon(38% 0,100% 0,100% 100%,13% 100%)}
+ .eyebrow{font-size:10px;letter-spacing:1.25px}.eyebrow:before{width:20px}
+ .metric span{letter-spacing:.6px}.metric b{font-size:21px}.metric .icon{width:16px}
+ .heading h2{font-size:22px;gap:6px}.high{font-size:12px}
+ .factRow{gap:1.5vw}.factRow span{font-size:9px;letter-spacing:.9px}.factRow b{font-size:15px}
+ .details{grid-template-columns:60% 40%}
+}
+@media(max-width:720px){
+ :root{--side:5vw}
+ header{height:62px}.brand{font-size:21px;letter-spacing:-1px;gap:5px}.brand>svg{width:36px}
+ .actions{gap:14px}#indexButton{font-size:0;gap:0}#indexButton svg:last-child{margin-left:4px}
+ .units button{font-size:11px;padding:8px 9px}
+ .hero{height:auto;display:flex;flex-direction:column}
+ .copy{padding:20px var(--side) 13px;height:auto}.eyebrow{font-size:9.5px}
+ h1{font-size:clamp(39px,12vw,62px);margin:11px 0 17px}
+ .metrics{width:min(100%,425px);justify-content:space-between}
+ .metric{padding:0 0 0 5vw}.metric span{letter-spacing:.8px;gap:5px}.metric b{font-size:22px;margin-top:2px}
+ .art{position:relative;width:100%;height:clamp(180px,46vw,260px);clip-path:polygon(0 9%,100% 0,100% 100%,0 100%)}
+ #trailBorder{stroke-width:14px}#trail{stroke-width:8px}
+ #pins circle:last-child{r:13px;stroke-width:5px}#pins circle:first-child{r:31px}
+ #locator circle:first-child{r:21px;stroke-width:5px}#locator circle:last-child{r:7px}
+ .north{width:28px;top:8%}.cycle{bottom:12px;font-size:11px}.cycle button{width:35px;height:34px}
+ .cycle svg.icon{width:17px}
+ .details{display:block;padding-top:16px}
+ .plot{padding:0 0 12px}
+ .heading h2{font-size:21px;gap:7px}.heading h2 .icon{width:23px}.high{font-size:11px}.high b{margin-left:2px}
+ #chart{height:138px;margin-top:7px}#chart text{font-size:10.5px}
+ .waypoint{border:0;border-top:1px solid var(--rule);padding:11px 0 0}
+ h3{margin:2px 0 10px}.factRow{gap:9vw}.factRow span{font-size:10px}.factRow b{font-size:16px}
+ .note{font-size:14px;margin-top:10px;padding-top:10px}
+}
+@media(max-width:360px){
+ .brand{font-size:19px}.brand>svg{width:30px}.actions{gap:9px}
+ .metric{padding-left:3vw}.metric span{letter-spacing:0}.metric b{font-size:20px}
+ .factRow{gap:6vw}.heading h2{font-size:19px}.heading h2 .icon{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="fold" viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+  <symbol id="distance" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.6"/><circle cx="19" cy="6" r="2.6"/><path d="M8 18h9.5a3 3 0 1 0 0-6h-11a3 3 0 1 1 0-6h9.8"/></symbol>
+  <symbol id="gain" viewBox="0 0 24 24"><path d="m2 20 9-16 9 16H2Zm5.5-10 3 2 2-2 2.4 1M16 6l3-3 3 3m-3-3v9"/></symbol>
+  <symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="profile" viewBox="0 0 26 24"><path d="m1 19 7-12 4 7 6-11 7 16H1ZM10 18l2-4M15 9l3 2 2-2"/></symbol>
+  <symbol id="sign" viewBox="0 0 24 24"><path d="M12 2v2m0 5v3m0 5v5M3 4h15l3 2.5L18 9H3zM21 12H6l-3 2.5L6 17h15z"/></symbol>
+ </defs>
+</svg>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 64 44" aria-hidden="true">
+   <circle cx="43" cy="13" r="10" fill="#c45127"/>
+   <path d="M0 38 15 16l5 4L30 4l13 20 5-7 16 21Z" fill="currentColor"/>
+   <path fill="#f9efd9" d="m8 32 7-12 3 4-2-1zm6 2L30 9l7 12-6-5 1 5-4-2-6 11 1-6zm26 0 8-13 8 12-8-8 1 5-3-2zm-16 1 6-10-1 8 4-4-1 6z"/>
+  </svg>
+  Alpine Atlas
+ </div>
+ <div class="actions">
+  <button id="indexButton" aria-label="Route index" aria-expanded="false" aria-controls="index"><svg class="icon"><use href="#fold"/></svg>Route index<svg class="icon" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+  <div class="units" role="group" aria-label="Distance and elevation units">
+   <button id="metric" aria-label="Metric (km / m)" aria-pressed="true">km / m</button>
+   <button id="imperial" aria-label="Imperial (mi / ft)" aria-pressed="false">mi / ft</button>
+  </div>
+ </div>
+ <nav id="index" aria-label="Routes" hidden></nav>
+</header>
+<main>
+ <section class="hero" aria-labelledby="title">
+  <div class="copy">
+   <div class="eyebrow" id="region"></div>
+   <h1 id="title" aria-live="polite"></h1>
+   <div class="metrics">
+    <div class="metric"><span><svg class="icon"><use href="#distance"/></svg>Distance</span><b id="length"></b></div>
+    <div class="metric"><span><svg class="icon"><use href="#gain"/></svg>Elev. gain</span><b id="ascent"></b></div>
+    <div class="metric"><span><svg class="icon"><use href="#time"/></svg>Est. time</span><b id="duration"></b></div>
+   </div>
+  </div>
+  <div class="art" aria-label="Illustrated trail map">
+   <canvas id="engraving" width="2000" height="880" aria-hidden="true"></canvas>
+   <svg class="map" viewBox="0 0 1000 440" preserveAspectRatio="none" aria-label="Route and waypoints">
+    <path id="trailBorder" fill="none" stroke="#fff3d6" stroke-width="10" stroke-linejoin="round"/>
+    <path id="trail" fill="none" stroke="#ab3714" stroke-width="5.5" stroke-linejoin="round"/>
+    <path id="routeHit" fill="none" stroke="transparent" stroke-width="36" stroke-linejoin="round"/>
+    <g id="pins"></g>
+    <g id="locator" pointer-events="none"><circle r="16" fill="#af3916" stroke="#fff7e5" stroke-width="4"/><circle r="5.3" fill="#fff5d9"/></g>
+   </svg>
+   <svg class="north" viewBox="0 0 60 96" aria-hidden="true">
+    <text x="30" y="15" font-size="19" text-anchor="middle" fill="currentColor" font-family="Georgia" font-weight="bold">N</text>
+    <circle cx="30" cy="54" r="19" fill="#f6e4bd" fill-opacity=".65" stroke="currentColor" stroke-width="1.4"/>
+    <path d="M3 54 26 50 30 21 34 50 57 54 34 58 30 88 26 58Z" fill="#f9edd4" stroke="currentColor"/>
+    <path d="M30 21 30 54 26 50ZM30 54 57 54 34 50ZM30 54 30 88 34 58ZM30 54 3 54 26 58Z" fill="currentColor"/>
+   </svg>
+  </div>
+  <div class="cycle" role="group" aria-label="Change route">
+   <button id="back" aria-label="Previous route"><svg class="icon"><use href="#left"/></svg></button>
+   <div><span id="number"></span><em>/</em>04</div>
+   <button id="forward" aria-label="Next route"><svg class="icon"><use href="#right"/></svg></button>
+  </div>
+ </section>
+ <section class="details" aria-label="Trail details">
+  <div class="plot">
+   <div class="heading">
+    <h2><svg class="icon"><use href="#profile"/></svg>Elevation profile</h2>
+    <div class="high">High point <b id="peak"></b></div>
+   </div>
+   <svg id="chart" role="slider" tabindex="0" aria-label="Explore elevation along the trail" aria-valuemin="0">
+    <defs>
+     <linearGradient id="wash" x2="0" y2="1"><stop stop-color="#537e78" stop-opacity=".67"/><stop offset="1" stop-color="#9cad95" stop-opacity=".22"/></linearGradient>
+     <pattern id="hatch" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(28)"><path d="M0 0V4" stroke="#285951" opacity=".24" stroke-width="1.4"/></pattern>
+    </defs>
+    <g id="axes"></g><path id="area" fill="url(#wash)"/><path fill="url(#hatch)" id="shading"/>
+    <path id="profileLine" stroke="#17474a" stroke-width="2.3" stroke-linejoin="round" fill="none"/>
+    <g id="points"></g>
+    <g id="cursor" pointer-events="none"><line id="guide" stroke="#ae3d1b" stroke-dasharray="4 3" stroke-width="1.6"/><circle r="7.5" fill="#b94620" stroke="#fff8e8" stroke-width="2.5"/></g>
+   </svg>
+  </div>
+  <article class="waypoint">
+   <div class="heading">
+    <div class="label" id="position"></div>
+    <div class="smallNav">
+     <button id="prevPoint" aria-label="Previous waypoint"><svg class="icon"><use href="#left"/></svg></button>
+     <button id="nextPoint" aria-label="Next waypoint"><svg class="icon"><use href="#right"/></svg></button>
+    </div>
+   </div>
+   <h3 id="waypoint" aria-live="polite"></h3>
+   <div class="factRow">
+    <div><span>Distance</span><b id="progress"></b></div>
+    <div><span>Elevation</span><b id="altitude"></b></div>
+    <div><span>Grade</span><b id="grade"></b></div>
+   </div>
+   <div class="note"><svg class="icon"><use href="#sign"/></svg><div id="direction"></div></div>
+  </article>
+ </section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const routes=[
+ {title:['Lauterbrunnen','High Traverse'],region:'Bernese Oberland, Switzerland',time:'5 h 40 min',length:14.8,
+  heights:[1210,1340,1390,1550,1680,1630,1730,1830,1860,1810,1960,2070,2140,2290,2360,2410,2330,2180,2100,2020,2070,1960,1800,1750,1670,1600],
+  ticks:[1000,1500,2000,2500],
+  points:[[0,'Grütschalp','Leave the station on the upper path. Follow the yellow signs toward the alpine meadows.'],[6,'Alpgrüm Junction','Bear right at the stone trough and climb the switchbacks above the tree line.'],[14,'Bietenhorn Ridge','Keep left at the cairn and follow the red-and-white markers along the exposed ridge.'],[19,'Schiltalp','Turn downhill at the timber gate. Stay on the marked path through the pasture.'],[25,'Mürren','Follow the lane past the chalets into the village and finish at the station.']],
+  map:[[202,382],[382,286],[589,175],[769,240],[939,295]]},
+ {title:['Sella Ridge','Loop'],region:'Dolomites, Italy',time:'4 h 15 min',length:10.6,
+  heights:[2150,2240,2420,2470,2450,2520,2690,2790,2740,2650,2730,2880,2820,2630,2540,2460,2380,2240,2150],
+  ticks:[2000,2350,2700,3050],
+  points:[[0,'Passo Sella','Begin beside the pass sign and take the path across the open grass.'],[4,'Boulder Field','Thread between the limestone blocks, keeping the large tower on your right.'],[7,'Sella Lookout','Turn right at the saddle. The narrow ledge ahead leads to a broad scree basin.'],[11,'Piz Selva','Follow the cairns across the plateau and take the marked descent to the left.'],[18,'Passo Sella','Return across the meadow and close the loop beside the pass sign.']],
+  map:[[354,359],[483,251],[641,193],[807,266],[426,373]]},
+ {title:['Aiguille du Tour','Crest'],region:'Mont Blanc Massif, France',time:'7 h 20 min',length:16.2,
+  heights:[1870,1940,1900,2030,2140,2310,2370,2280,2320,2410,2590,2680,2720,2850,2970,3110,3290,3340,3240,3070,3020,2880,2770,2700],
+  ticks:[1600,2200,2800,3400],
+  points:[[0,'Charamillon','Start on the track above the lift station and head toward the moraine.'],[6,'Col de Balme','Take the upper fork at the signpost. Leave the grassy slope for the rocky shoulder.'],[13,'Albert Premier','Pause at the refuge terrace and check conditions with the hut team before continuing.'],[17,'Tour Crest','The crest marks the turnaround. Retrace the approach above the snow basin.'],[23,'Refuge Terrace','Finish on the sheltered side of the refuge, beside the trail sign.']],
+  map:[[227,349],[410,311],[568,232],[700,196],[914,285]]},
+ {title:['Bernina','Glacier Spur'],region:'Graubünden, Switzerland',time:'3 h 50 min',length:9.4,
+  heights:[2220,2210,2090,2070,2150,2260,2320,2350,2540,2610,2580,2460,2390,2330,2200,2170,2060,1900,1880],
+  ticks:[1600,2000,2400,2800],
+  points:[[0,'Alp Grüm','Take the southbound path below the terrace, following the curve of the hillside.'],[3,'Lago Palü','Turn uphill at the lake outlet and follow the stone steps beside the larches.'],[9,'Glacier Balcony','Stay behind the marker stones. Turn east at the overlook for the descent.'],[13,'Moraine Fork','Choose the lower track and follow the painted stones through the glacial debris.'],[18,'Cavaglia','Cross the footbridge and follow the level path back to the railway.']],
+  map:[[220,326],[363,367],[616,218],[754,264],[937,286]]}
+];
+let seed=1946;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const field=Float32Array.from({length:65536},()=>random()-.5);
+function noise(x,y){
+ const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,k=(i&255)+((j&255)<<8),l=(k+256)&65535;
+ return (field[k]*(1-a)+field[(k+1)&65535]*a)*(1-b)+(field[l]*(1-a)+field[(l+1)&65535]*a)*b;
+}
+// The print is a warped, thresholded ink plate. Grey identifies the likelihood
+// of ink on each rock plane; the final pigment is mixed only after carving.
+function printPlate(index){
+ seed=91563+index*194;
+ const canvas=$('engraving'),ctx=canvas.getContext('2d',{willReadFrequently:true}),w=canvas.width,h=canvas.height;
+ ctx.setTransform(2,0,0,2,0,0);
+ ctx.fillStyle='black';ctx.fillRect(0,0,1000,440);
+ const offset=[0,-42,43,19][index];
+ ctx.save();ctx.translate(offset,0);
+ function face(value,shape){
+  ctx.fillStyle=`rgb(${value},${value},${value})`;ctx.fill(new Path2D(shape))
+ }
+ // Distant cirques, main massif and foreground buttresses.
+ face(34,'M-100 430 168 263 210 229 238 238 287 184 314 174 351 207 367 201 429 242 680 209 760 162 802 165 866 121 889 135 925 97 950 116 973 130 1070 64V460H-100Z');
+ face(68,'M312 178 348 209 381 243 380 257 409 289 336 259Z M922 100 949 124 1007 201 917 180 879 187Z M861 123 811 182 791 210 843 169Z');
+ face(115,'M-100 440 209 350 263 319 326 274 358 266 398 215 434 204 484 156 503 160 538 127 557 84 589 61 622 94 636 123 660 127 694 170 719 166 751 184 772 210 810 204 837 221 882 224 945 263 1110 349V466H-100Z');
+ face(218,'M585 63 621 92 636 120 660 126 694 169 715 167 767 231 806 250 847 311 749 279 714 253 678 243 653 206 627 190 603 153 581 138 574 96Z');
+ face(249,'M584 68 597 103 610 118 622 149 663 194 681 228 653 206 608 167 571 122Z M633 126 652 136 718 229 670 192Z M711 167 751 188 762 215Z');
+ face(87,'M592 81 622 123 627 142 657 177 644 171 633 156 607 124Z M663 151 714 196 698 194 734 235 701 212Z M570 100 595 157 612 164 629 194 578 164Z');
+ face(202,'M545 114 533 153 515 181 526 190 509 225 515 234 488 263 465 312 461 354 419 407 368 438 390 369 415 336 434 281 464 259 466 232 480 221 475 212 501 188 512 149Z');
+ face(247,'M551 106 533 172 505 216 497 259 458 297 443 347 415 370 437 310 452 258 481 232 497 189Z M378 247 434 208 414 240 380 274 349 287 325 330 293 360 314 306Z');
+ face(208,'M486 162 475 193 436 236 431 259 402 289 381 336 334 396 327 362 352 321 367 318 382 271 414 240Z');
+ face(94,'M561 95 558 148 530 190 545 221 575 242 577 310 529 378 471 439 461 345 502 299 499 282 538 234 514 208Z');
+ face(234,'M556 155 593 198 645 226 676 282 722 312 772 398 702 345 657 328 625 288 603 286 578 247 534 213Z');
+ face(207,'M562 241 638 310 688 380 758 443 635 453 596 374 552 339 521 361Z');
+ face(104,'M554 199 620 250 643 283 615 261 592 230Z M582 256 655 332 682 372 645 345Z M528 266 545 229 525 323 459 416Z M688 243 748 292 755 315Z');
+ face(214,'M892 247 956 224 1034 151 1090 133V460H622L720 382 766 334 800 302Z');
+ face(126,'M1045 155 997 224 976 248 931 275 889 322 868 321 786 409 748 424 796 356 858 299 905 281 984 211Z');
+ face(255,'M-100 450 263 391 303 377 336 379 385 394 454 389 602 454ZM482 459 538 419 629 410 677 390 711 387 813 337 839 339 881 324 947 298 1090 281V462Z');
+ ctx.restore();
+ const source=ctx.getImageData(0,0,w,h),mask=source.data.slice(),pixels=source.data;
+ for(let row=0;row<h;row++){
+  const y=row*.5;
+  for(let col=0;col<w;col++){
+   const x=col*.5,k=4*(row*w+col);
+   const n=noise(x*.032,y*.034),m=noise(x*.111,y*.089),z=noise(x*.41,y*.28);
+   const dx=19*n+8*m+4*z,dy=17*noise(y*.035,x*.039)+7*noise(y*.13,x*.16)+3*z;
+   const ix=Math.max(0,Math.min(w-1,Math.round(col+dx*2)));
+   const iy=Math.max(0,Math.min(h-1,Math.round(row+dy*2)));
+   const plane=mask[4*(iy*w+ix)];
+   let r,g,b;
+   if(!plane){
+    // Nested isohypses of a smoothly warped analytic terrain.
+    const u=x+dx*.54+17*Math.sin(.024*y)+9*Math.sin(.031*x+.012*y)+7*Math.cos(.041*y+.032*x);
+    const v=y+dy*.48+14*Math.cos(.027*x)+13*Math.sin(.011*x-.035*y)+6*Math.sin(.052*x-.036*y);
+    const a=u*.016+index,beta=v*.019;
+    const level=8*Math.sin(a+.44*Math.cos(beta))+6*Math.sin(beta-a*.46)+3.4*Math.cos(a*1.55+beta*1.4)+.029*u;
+    const ink=Math.abs(level-Math.round(level))<.121+.025*z;
+    const disk=(x-493-offset)**2+(y-158)**2<110**2;
+    const weight=ink?(Math.round(level)%5===0?1:.78):0;
+    r=240-95*weight;g=185-124*weight;b=112-82*weight;
+    if(disk){r=205-23*weight;g=84-26*weight;b=39-12*weight}
+   }else{
+    // Chisel marks follow the strata rather than the screen grid.
+    const slope=x<550+offset||x>850+offset?.63:-.76;
+    const t=x+dx*.58+slope*(y+dy*.43);
+    const chisel=noise(t*.41,y*.055)*.89+noise(t*.92,y*.14)*.6+noise(t*.147,y*.039)*.82;
+    const far=plane<80;
+    const density=(plane-(far?102:169))/160+chisel+.48*m+.31*n+.13*(random()-.5);
+    const pigment=Math.max(0,Math.min(1,.52+density*5.3));
+    r=248-pigment*(far?127:227);g=235-pigment*(far?99:177);b=205-pigment*(far?76:140);
+    if(far){r-=15;g-=17;b-=11}
+   }
+   const grain=(random()+random()+random()-1.5)*34+n*9+z*14;
+   pixels[k]=r+grain;pixels[k+1]=g+grain;pixels[k+2]=b+grain;pixels[k+3]=255;
+  }
+ }
+ ctx.putImageData(source,0,0);
+}
+function paper(){
+ const tile=document.createElement('canvas');tile.width=tile.height=240;
+ const c=tile.getContext('2d'),image=c.createImageData(240,240);
+ for(let i=0;i<image.data.length;i+=4){
+  const tone=255-32*random()**3;
+  image.data.set([tone,tone,tone,255],i);
+ }
+ c.putImageData(image,0,0);document.documentElement.style.setProperty('--grain',`url(${tile.toDataURL()})`);
+}
+const pad=n=>String(n).padStart(2,'0');
+const clamp=(t,a=0,b=1)=>Math.max(a,Math.min(b,t));
+let route,routeIndex,imperial=false,active,at,series,geometry,segments;
+const distance=(km,places=1)=>(km/(imperial?1.609344:1)).toFixed(places)+(imperial?' mi':' km');
+const altitude=m=>Math.round(m/(imperial?.3048:1)).toLocaleString('en-US')+(imperial?' ft':' m');
+const fraction=i=>route.points[i][0]/(route.heights.length-1);
+function buildProfile(){
+ const h=route.heights;
+ series=[h[0]];
+ for(let i=1;i<h.length;i++){
+  for(let j=1;j<=16;j++){
+   const t=j/16,rough=Math.sin(Math.PI*t)*(Math.sin(i*11+j*2.6)*4+Math.sin(i*7+j*.9)*7);
+   series.push(h[i-1]+(h[i]-h[i-1])*t+rough);
+  }
+ }
+}
+function heightAt(f){
+ const sample=clamp(f)*(series.length-1),i=Math.floor(sample);
+ return series[i]+((series[i+1]??series[i])-series[i])*(sample-i);
+}
+function renderStats(){
+ $('length').textContent=distance(route.length);
+ $('ascent').textContent=altitude(series.reduce((gain,h,i)=>gain+(i?Math.max(0,h-series[i-1]):0),0));
+ $('peak').textContent=altitude(Math.max(...series));
+ $('duration').textContent=route.time;
+ $('metric').setAttribute('aria-pressed',!imperial);
+ $('imperial').setAttribute('aria-pressed',imperial);
+ $('index').innerHTML=routes.map((r,i)=>`<button data-index="${i}" aria-current="${routeIndex===i}"><span class="label">${pad(i+1)}</span><b>${r.title.join(' ')}</b><small>${r.region.split(', ')[1]} · ${distance(r.length)} · ${r.time}</small></button>`).join('');
+}
+function drawMap(){
+ const anchors=route.map;
+ let d=`M${anchors[0].join(' ')}`;
+ segments=[0];
+ for(let i=1;i<anchors.length;i++){
+  const [a,b]=anchors[i-1],[x,y]=anchors[i],s=Math.sign(x-a);
+  for(const [f,u,v] of [[.15,0,-6],[.28,3,1],[.41,-11,-9],[.52,4,-14],[.61,-2,-22],[.72,1,-8],[.86,0,-5],[1,0,0]]){
+   d+=` L${a+(x-a)*f+s*u} ${b+(y-b)*f+(v*(i%2?1:-.85))}`;
+  }
+  $('trail').setAttribute('d',d);
+  segments.push($('trail').getTotalLength());
+ }
+ for(const id of ['trailBorder','routeHit'])$(id).setAttribute('d',d);
+ $('pins').innerHTML=anchors.map(([x,y],i)=>`<g tabindex="0" role="button" aria-label="${route.points[i][1]}" data-point="${i}" transform="translate(${x} ${y})"><circle fill="transparent" r="23"/><circle fill="#fff6da" stroke="#193e40" stroke-width="4" r="10"/></g>`).join('');
+}
+function drawChart(){
+ const w=$('chart').clientWidth,h=$('chart').clientHeight,small=w<500;
+ const left=small?51:64,right=w-(small?19:24),floor=h-27,top=11;
+ const ticks=route.ticks;
+ const x=f=>left+(right-left)*f,y=m=>floor-(m-ticks[0])/(ticks.at(-1)-ticks[0])*(floor-top);
+ geometry={left,right,x,y,floor,top};
+ const rows=ticks.map(m=>`<path d="M${left} ${y(m)}H${right}" stroke="#23494a" opacity=".28" ${m===ticks[0]?'':'stroke-dasharray="3 4"'}/><text x="${left-10}" y="${y(m)+4}" text-anchor="end">${altitude(m)}</text>`);
+ const count=small?4:5;
+ for(let i=0;i<=count;i++){
+  const f=i/count;
+  rows.push(`<text x="${x(f)}" y="${h-4}" text-anchor="middle">${distance(route.length*f,i?1:0)}</text>`);
+ }
+ $('axes').innerHTML=rows.join('');
+ const d=series.map((m,i)=>(i?'L':'M')+x(i/(series.length-1)).toFixed(2)+' '+y(m).toFixed(2)).join(' ');
+ $('profileLine').setAttribute('d',d);
+ for(const id of ['area','shading'])$(id).setAttribute('d',d+`L${right} ${floor}H${left}Z`);
+ $('points').innerHTML=route.points.map((p,i)=>`<circle data-mark="${i}" cx="${x(fraction(i))}" cy="${y(route.heights[p[0]])}" r="4.6" fill="#fff7e4" stroke="#163f42" stroke-width="2.1"/>`).join('');
+ inspect(at);
+}
+function inspect(f){
+ at=clamp(f);
+ active=route.points.reduce((best,p,i)=>Math.abs(at-fraction(i))<Math.abs(at-fraction(best))?i:best,0);
+ const h=heightAt(at),d=route.length*at,span=.1/route.length;
+ const a=clamp(at-span),b=clamp(at+span);
+ const grade=(heightAt(b)-heightAt(a))/((b-a)*route.length*10);
+ const [_,name,note]=route.points[active];
+ $('position').textContent=`Waypoint ${pad(active+1)} / ${pad(route.points.length)}`;
+ if($('waypoint').textContent!==name)$('waypoint').textContent=name;
+ if($('direction').textContent!==note)$('direction').textContent=note;
+ $('progress').textContent=distance(d,2);$('altitude').textContent=altitude(h);
+ $('grade').textContent=(grade>0?'+':'')+grade.toFixed(1)+'%';
+ const {x,y,floor,top}=geometry;
+ $('cursor').setAttribute('transform',`translate(${x(at)},${y(h)})`);
+ $('guide').setAttribute('y1',top-y(h));$('guide').setAttribute('y2',floor-y(h));
+ $('chart').setAttribute('aria-valuemax',route.length/(imperial?1.609344:1));
+ $('chart').setAttribute('aria-valuenow',d/(imperial?1.609344:1));
+ $('chart').setAttribute('aria-valuetext',`${name}, ${distance(d,2)}, ${altitude(h)}, ${$('grade').textContent}`);
+ let i=1;
+ while(i<segments.length-1&&fraction(i)<at)i++;
+ const q=(at-fraction(i-1))/(fraction(i)-fraction(i-1));
+ const p=$('trail').getPointAtLength(segments[i-1]+q*(segments[i]-segments[i-1]));
+ $('locator').setAttribute('transform',`translate(${p.x},${p.y})`);
+}
+function changeRoute(i){
+ routeIndex=(i+routes.length)%routes.length;route=routes[routeIndex];
+ $('title').innerHTML=route.title[0]+' <i>'+route.title[1]+'</i>';
+ $('number').textContent=pad(routeIndex+1);$('region').textContent=route.region;
+ at=fraction(2);buildProfile();renderStats();drawMap();drawChart();printPlate(routeIndex);
+}
+function units(flag){imperial=flag;renderStats();drawChart()}
+function move(dir){inspect(fraction((active+dir+route.points.length)%route.points.length))}
+function toggle(open){$('index').hidden=!open;$('indexButton').setAttribute('aria-expanded',open)}
+$('indexButton').onclick=()=>toggle($('index').hidden);
+$('index').onclick=e=>{
+ const item=e.target.closest('button');if(!item)return;
+ toggle(false);changeRoute(+item.dataset.index);$('indexButton').focus();
+};
+document.addEventListener('click',e=>{if(!e.target.closest('#indexButton,#index'))toggle(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('index').hidden){toggle(false);$('indexButton').focus()}});
+$('back').onclick=()=>changeRoute(routeIndex-1);$('forward').onclick=()=>changeRoute(routeIndex+1);
+$('metric').onclick=()=>units(false);$('imperial').onclick=()=>units(true);
+$('prevPoint').onclick=()=>move(-1);$('nextPoint').onclick=()=>move(1);
+function scrub(e){
+ const {left,right}=geometry;
+ let f=(e.clientX-$('chart').getBoundingClientRect().left-left)/(right-left);
+ route.points.forEach((p,i)=>{if(Math.abs(f-fraction(i))*(right-left)<8)f=fraction(i)});
+ inspect(f);
+}
+$('chart').onpointermove=scrub;$('chart').onpointerdown=scrub;$('chart').onclick=scrub;
+$('chart').onkeydown=e=>{
+ if(['ArrowRight','ArrowUp','ArrowLeft','ArrowDown','Home','End'].includes(e.key)){
+  e.preventDefault();
+  if(e.key==='Home')inspect(0);else if(e.key==='End')inspect(1);else move(['ArrowRight','ArrowUp'].includes(e.key)?1:-1);
+ }
+};
+function choosePin(e){
+ const pin=e.target.closest('[data-point]');if(pin)inspect(fraction(+pin.dataset.point));
+}
+$('pins').onclick=choosePin;
+$('pins').onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();choosePin(e)}};
+$('routeHit').onclick=e=>{
+ const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform($('trail').getScreenCTM().inverse());
+ let best=Infinity,f=0;
+ for(let i=0;i<=300;i++){
+  const l=segments.at(-1)*i/300,p=$('trail').getPointAtLength(l),d=Math.hypot(p.x-pt.x,p.y-pt.y);
+  if(d<best){
+   best=d;let j=1;while(j<segments.length-1&&l>segments[j])j++;
+   f=fraction(j-1)+(fraction(j)-fraction(j-1))*(l-segments[j-1])/(segments[j]-segments[j-1]);
+  }
+ }
+ inspect(f);
+};
+paper();changeRoute(0);
+new ResizeObserver(drawChart).observe($('chart'));
+</script>
+</body>
+</html>

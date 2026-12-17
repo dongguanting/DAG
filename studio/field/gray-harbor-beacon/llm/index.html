@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Gray Harbor • Beacon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1d30;color:#fff;font:700 13px Arial,sans-serif;letter-spacing:1.6px;overflow:hidden}#scene,canvas,#hud{position:absolute;inset:0;width:100%;height:100%}#hud{pointer-events:none;text-shadow:0 2px 5px #081a2a}header,footer,#status,#info,#prompt,#result{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+header{top:20px;display:flex;background:#081829df;align-items:center;clip-path:polygon(0 0,100% 0,96% 100%,4% 100%)}header div{padding:9px 22px;display:flex;gap:13px;align-items:center}b{font:bold 24px monospace}#cyan,#hp{color:#63ffff}#red{color:#ff826d}#clock{background:#182f42;padding:10px 16px}#status{top:80px;font-size:12px}#info{top:24px;left:24px;transform:none;font-size:15px}small{display:block;margin-top:6px;color:#b6d5df;font:11px monospace;letter-spacing:2px}#prompt{bottom:82px;background:#091e32cc;padding:10px 16px;border-bottom:2px solid cyan}#prompt:empty,#result:empty{display:none}#result{top:34%;background:#061527dc;padding:22px 60px;font-size:26px;text-align:center;border-top:2px solid #92ffff}footer{bottom:23px;font:12px monospace;letter-spacing:1px}#hp{position:absolute;left:26px;bottom:23px;font-size:20px}button{position:absolute;right:24px;top:24px;background:#092038cd;border:1px solid #a3e0f288;padding:9px;color:white;cursor:pointer;font:12px monospace}#ret{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:5px;height:5px;border-radius:50%;background:white;box-shadow:0 0 5px black,10px 0 white,-10px 0 white,0 10px white,0 -10px white}.clean .extra{display:none}
+</style>
+<div id="scene"></div>
+<div id="hud"><div id="info">GRAY HARBOR<small id="zone"></small></div>
+<header><div id="cyan"></div><b id="clock"></b><div id="red"></div></header>
+<div id="status"></div><div id="ret"></div><div id="result"></div><div id="prompt"></div><div id="hp"></div>
+<footer class="extra">WASD MOVE　 /　 CLICK TO AIM & TAG　 /　 HOLD E BEACON　 /　 ESC RELEASE　 /　 R RESET</footer></div>
+<button class="extra" onclick="lab.reset()">↻ RESET MATCH</button>
+<script src="../../vendor/three.min.js"></script><script src="game.js"></script>

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Column Wheel</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<main>
+<header><small>Calibre &nbsp; / &nbsp; 03</small><h1>Column Wheel</h1></header>
+<section id="operation">
+<small>Chronograph</small>
+<output id="readout">00:00.00</output>
+<div class="row"><button class="key" id="play">Start</button><button id="zero">Zero</button></div>
+<div class="row"><button id="back">Caseback</button><button id="slow">Slow ×0.1</button></div>
+<div id="status" role="status"></div>
+</section>
+<section id="inspection">
+<div class="row"><select aria-label="Inspect component" id="parts"><option value="">All assemblies</option></select><button id="isolate">Isolate</button></div>
+<p id="selected"></p>
+<div class="row"><button id="toggle">Explode</button><input id="explode" type="range" value="0" aria-label="Explode assemblies"></div>
+</section>
+<nav><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="reset">Reset</button><button id="export">↓ OBJ</button></nav>
+</main>
+<script src="../../vendor/three.min.js"></script><script src="studio.js"></script><script src="model.js"></script></body></html>

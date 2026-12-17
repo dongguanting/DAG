@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:">
+<title>Night Bloom — Print studio</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:14px/1.4 system-ui,sans-serif;color:#eee9dd;background:#161615;--line:#3d3c39;--ink:#e4bf8f}
+body{margin:0;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) clamp(265px,28vw,355px)}
+main{display:grid;place-items:center;padding:clamp(12px,3.5vh,52px);background:radial-gradient(ellipse at 50% 34%,#2e2d2a,#191918 76%)}
+canvas{display:block;width:min(100%,calc(93svh * 7 / 9));height:auto;box-shadow:0 14px 46px #0008,0 0 0 1px #ffffff16}
+aside{background:#1e1e1d;border-left:1px solid var(--line);display:flex;justify-content:center;flex-direction:column;padding:clamp(19px,2.4vw,38px);gap:clamp(15px,3.3vh,40px)}
+h1{font:normal 29px/1.1 Georgia,serif;letter-spacing:-.7px;margin:8px 0 0}
+small,legend,label{font-size:10px;font-weight:550;text-transform:uppercase;letter-spacing:.15em;color:#b5b2aa}
+small{color:var(--ink)}
+fieldset{border:none;margin:0;padding:0;min-width:0;display:grid;gap:7px}
+legend{padding:0;margin-bottom:11px}
+button,input{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:5px;width:100%;padding:11px 12px;text-align:left}
+button{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px}
+button:hover{background:#33322f}
+button[aria-pressed=true]{border-color:#ab9e87;background:#ffffff09}
+button[aria-pressed=true]:after{content:'✓';margin-left:auto}
+i{display:block;border-radius:50%;background:var(--swatch);width:19px;height:19px;box-shadow:inset 0 0 0 1px #ffffff24}
+section{display:grid;gap:7px}
+input{background:#151514;font-size:13px;letter-spacing:.05em;text-transform:uppercase}
+input+label{margin-top:7px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+footer{text-align:center;font-size:11px;letter-spacing:.04em;color:#aaa8a2}
+#export{background:#e9e2d5;color:#211e1a;justify-content:center;font-weight:600;margin-bottom:8px}
+#export:hover{background:white}
+@media(max-height:610px) and (min-width:651px){
+aside{gap:12px;padding-block:12px}button,input{padding-block:7px}h1{font-size:23px;margin-top:3px}
+legend{margin-bottom:6px}section,fieldset{gap:5px}
+}
+@media(max-width:650px) and (max-aspect-ratio:3/2){
+body{display:block}main{padding:18px}canvas{width:min(100%,48svh)}
+aside{border:0;border-top:1px solid var(--line);padding:20px;gap:20px}
+header{display:flex;align-items:baseline;justify-content:space-between}h1{margin:0;font-size:23px}
+fieldset{grid-template-columns:repeat(3,1fr)}fieldset button{flex-direction:column;padding:8px 3px;font-size:12px;gap:5px}
+button[aria-pressed=true]:after{display:none}button[aria-pressed=true]{border-color:#efe2c4}
+section{grid-template-columns:1.5fr 1fr}input{grid-row:2;font-size:16px;min-width:0}input+label{margin:0}
+}
+@media(max-height:475px) and (min-aspect-ratio:3/2){
+body{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,34vw,250px)}
+main{padding:2vh}aside{gap:10px;padding:10px 14px}header{display:none}
+button,input{padding:6px 9px;font-size:12px}section,fieldset{gap:4px}
+legend{margin-bottom:5px}input+label{margin-top:3px}#export{margin-bottom:4px}
+}
+</style>
+<main><canvas id="print" width="1792" height="2304" role="img" aria-label="Night Bloom, an engraved botanical exhibition poster"></canvas></main>
+<aside>
+  <header><small>Botanical studies &nbsp; / &nbsp; 01</small><h1>Print studio</h1></header>
+  <fieldset><legend>Flower ink</legend>
+    <button data-ink="ochre" aria-pressed="true"><i style="--swatch:#d8ae7b"></i>Warm Ochre</button>
+    <button data-ink="teal" aria-pressed="false" aria-label="Luminous Teal / Violet"><i style="--swatch:linear-gradient(135deg,#80f2df 30%,#b28aff 75%)"></i>Teal / Violet</button>
+    <button data-ink="rose" aria-pressed="false"><i style="--swatch:linear-gradient(135deg,#ffd0a8,#f17882)"></i>Coral Rose</button>
+  </fieldset>
+  <section>
+    <label for="title">Title</label><input id="title" value="NIGHT BLOOM" maxlength="36" autocomplete="off" spellcheck="false">
+    <label for="date">Date</label><input id="date" value="21 JUN" maxlength="22" autocomplete="off" spellcheck="false">
+  </section>
+  <footer><button id="export"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 1v11m-5-5 5 5 5-5M2 12v4h14v-4"/></svg>Export PNG</button>1,792 × 2,304 px &nbsp; · &nbsp; 7 : 9</footer>
+</aside>
+<script>
+'use strict';
+// The plate is drawn in a 510-unit proof space. Coordinates are independent
+// of the viewport; the visible canvas is also the full-resolution press sheet.
+const W=1792,H=2304,N=W*H,S=W/510, $=s=>document.querySelector(s);
+const printCanvas=$('#print'), press=printCanvas.getContext('2d',{alpha:false});
+const stock=document.createElement('canvas'); stock.width=W;stock.height=H;
+const g=stock.getContext('2d',{willReadFrequently:true}); g.scale(S,S);
+let seed=67123;
+function rnd(){seed=Math.imul(seed,1664525)+1013904223>>>0;return seed/4294967296}
+const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)), mix=(a,b,t)=>a+(b-a)*t;
+function interpolate(values,t){
+  const z=clamp(t)*(values.length-1),i=Math.min(values.length-2,Math.floor(z));
+  return mix(values[i],values[i+1],z-i);
+}
+function alpha(){
+  const raw=g.getImageData(0,0,W,H).data, mask=new Uint8Array(N);
+  for(let i=0;i<N;i++)mask[i]=raw[4*i+3];
+  return mask;
+}
+function clear(){g.clearRect(0,0,510,657)}
+function carve(d){g.globalCompositeOperation='destination-out';g.fill(new Path2D(d));g.globalCompositeOperation='source-over'}
+function stroke(d,w=1){g.lineWidth=w;g.stroke(new Path2D(d))}
+function solid(d){g.fill(new Path2D(d))}
+// A strip consists of curved guides [foot, control 1, control 2, lip,
+// width envelope]. Interpolating between guides makes the cuts turn with
+// the paper folds. Width is measured normal to the local strand.
+function point(curve,t){
+  const u=1-t,a=u*u*u,b=3*t*u*u,c=3*t*t*u,d=t*t*t;
+  return [a*curve[0]+b*curve[2]+c*curve[4]+d*curve[6],
+          a*curve[1]+b*curve[3]+c*curve[5]+d*curve[7]];
+}
+function cut(points,widths){
+  g.beginPath();
+  const back=[];
+  for(let k=0;k<points.length;k++){
+    const p=points[k],a=points[Math.max(k-1,0)],b=points[Math.min(k+1,points.length-1)];
+    const dx=b[0]-a[0],dy=b[1]-a[1],r=.5*widths[k]/(Math.hypot(dx,dy)||1);
+    g.lineTo(p[0]-dy*r,p[1]+dx*r);back.push([p[0]+dy*r,p[1]-dx*r]);
+  }
+  for(let k=back.length-1;k>=0;k--)g.lineTo(...back[k]);
+  g.closePath();g.fill();
+}
+function strip(guides,counts,rough=.19){
+  for(let j=0;j<counts.length;j++){
+    const a=guides[j],b=guides[j+1],n=counts[j];
+    for(let k=0;k<n;k++){
+      const u=(k+.5+.24*(rnd()-.5))/n, curve=a.slice(0,8).map((v,i)=>mix(v,b[i],u));
+      const phase=6.28*rnd(),weight=.76+.47*rnd(),speed=9+rnd()*11;
+      const steps=Math.ceil((Math.hypot(curve[6]-curve[0],curve[7]-curve[1])+35)/1.25);
+      const points=[],widths=[];
+      for(let l=0;l<=steps;l++){
+        const t=l/steps,p=point(curve,t),q=point(curve,t+.001),dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy)||1;
+        const L=point(a,t),R=point(b,t),space=Math.abs((R[0]-L[0])*dy-(R[1]-L[1])*dx)/(len*n);
+        const noise=rough*(Math.sin(phase+t*speed)+.55*Math.sin(t*43+phase)+rnd()-.5);
+        points.push([p[0]-noise*dy/len,p[1]+noise*dx/len]);
+        const f=mix(interpolate(a[8],t),interpolate(b[8],t),u);
+        const w=Math.max(space,1.23)*f*weight*(.95+.17*Math.sin(phase+15*t)+.25*(rnd()-.5));
+        widths.push(Math.max(0,w+rough*(rnd()-.5)*1.3));
+      }
+      cut(points,widths);
+    }
+  }
+}
+// Uneven border gouges, hairlines and torn tips.
+function vein(x,y,a,b,c,d,X,Y,...width){
+  const points=[],widths=[],curve=[x,y,a,b,c,d,X,Y],n=Math.ceil(Math.hypot(X-x,Y-y)+4);
+  for(let i=0;i<=n;i++){
+    const p=point(curve,i/n);
+    points.push([p[0]+.47*(rnd()-.5),p[1]+.47*(rnd()-.5)]);
+    widths.push(Math.max(0,interpolate(width,i/n)+.39*(rnd()-.5)));
+  }
+  cut(points,widths);
+}
+function scores(){
+  // The faint diagonal pressure lines belong to the stock, not the ink.
+  vein(246,30,328,102,433,195,510,263,0,.6,1,.35);
+  vein(509,263,497,276,489,284,477,303,.8,.6,0);
+  vein(-2,346,14,358,28,369,54,393,.5,.7,0);
+}
+function flower(){
+  // Folded tip on the far side.
+  strip([
+    [411,162,408,159,405,155,402,154,[.2,.6,.7]],
+    [427,175,423,166,426,159,423,149,[.25,.65,1.1]],
+    [447,192,445,173,448,148,434,144,[.35,.7,1.25]],
+    [458,201,452,187,457,178,447,173,[.35,.45,1]],
+    [480,223,477,212,469,205,459,200,[.2,.6,.85]]
+  ],[5,5,3,4]);
+  stroke('M402 153Q419 158 425 147Q435 139 442 150L448 172Q455 175 456 191Q457 200 465 203L479 218',2.2);
+  // Rear leaf of the corolla. A light pleated left face and a recessed cap.
+  strip([
+    [245,301,222,232,165,163,111,113,[0,.09,.3,.38,.9]],
+    [262,333,231,241,164,127,129,91,[.03,.29,.42,.45,.68]],
+    [275,346,233,226,203,174,149,85,[.12,.47,.54,.54,.53]],
+    [288,304,251,202,210,137,178,88,[.1,.25,.52,.45,.67]],
+    [306,258,244,188,222,104,197,92,[0,.14,.38,.61,1]],
+    [293,219,247,164,230,116,211,103,[0,.02,.13,.48,.76]],
+    [298,198,261,161,261,128,243,119,[0,.04,.07,.09,.28]],
+    [310,183,279,187,290,143,271,137,[0,.2,.27,.08,.08]],
+    [316,178,296,166,294,155,282,146,[0,.07,0,0,.1]]
+  ],[6,6,8,5,4,7,6,3]);
+  vein(109,113,124,104,124,80,150,86,5,4,4,5);
+  vein(148,85,175,91,190,80,203,96,5,4,4,3);
+  vein(202,96,217,106,232,111,248,122,3,2,4,5);
+  vein(248,122,259,145,275,128,284,149,4,1.7,2.5,4);
+  vein(283,147,291,165,300,172,316,179,4,1.5,1.6,0);
+  // Upper-left scroll: quiet outer shadow, broad illuminated fold, dark return.
+  strip([
+    [183,380,72,330,-15,233,35,171,[.05,.55,.48,.44,.15]],
+    [208,390,80,340,-5,223,34,171,[.26,.31,.26,.27,.55]],
+    [211,391,58,330,43,179,26,121,[.5,.3,.15,.24,.76]],
+    [213,394,58,353,53,163,20,103,[.37,.43,.41,.52,1.15]],
+    [213,392,50,330,61,176,29,79,[.16,.45,.61,.86,1.45]],
+    [216,391,59,342,65,173,41,76,[.22,.63,.7,.46,.94]],
+    [212,385,84,340,59,202,60,64,[.51,.79,.89,.52,.92]],
+    [214,387,70,303,81,194,68,68,[.25,.57,.64,.45,.59]],
+    [217,388,62,315,110,145,81,85,[.68,.64,.85,.88,1.13]],
+    [218,389,67,317,106,161,94,106,[1,.75,.73,.65,.9]],
+    [220,389,84,313,104,205,107,113,[.76,.88,.87,.74,1.25]],
+    [222,390,111,301,104,221,119,131,[.35,.51,.72,.57,.89]],
+    [220,388,115,290,114,232,139,149,[.13,.32,.52,.64,1.12]],
+    [222,390,125,287,137,238,153,158,[.14,.12,.29,.57,.9]],
+    [221,388,152,316,144,245,167,190,[.09,.25,.33,.41,.93]],
+    [227,393,177,332,172,248,184,201,[.08,.2,.34,.67,1.2]],
+    [232,397,194,357,180,293,197,223,[.3,.42,.28,.47,.86]]
+  ],[3,4,3,3,3,5,3,3,4,3,3,5,4,5,5,4],.24);
+  solid('M20 106Q17 96 26 79L41 73Q60 58 66 63L79 79L98 107L113 114L117 129L125 131L139 147L154 157L168 189L184 199L198 222L181 207L162 194L150 162L135 153L116 135L108 120L95 114L75 83L63 68L51 76L30 89Z');
+  vein(36,166,-8,239,49,297,114,342,.1,1.4,1.3,.5);
+  vein(34,157,46,238,63,332,184,378,.6,1.4,.5,.25);
+  vein(55,70,78,42,94,142,109,126,1.6,2.5,1,0);
+  vein(197,220,187,289,197,371,246,403,2,1.2,1.6,.25);
+  vein(196,221,212,238,214,261,211,288,2.7,1.2,.85,.1);
+  // Curled triangular underside in the cleft.
+  strip([
+    [269,391,259,346,224,261,203,239,[0,.28,.19,.45]],
+    [265,389,240,342,216,310,214,270,[.18,.38,.27,.21]],
+    [263,389,239,362,215,365,213,332,[0,.43,.51,.46]],
+    [264,392,234,366,221,390,217,361,[0,.37,.34,.68]],
+    [263,404,236,391,223,396,222,377,[.02,.08,.03,.3]]
+  ],[6,10,6,4]);
+  vein(214,267,217,289,197,370,244,400,0,1.8,1.95,.4);
+  // Main fan; the slim guide spacing at the throat opens to a broad cut lip.
+  carve('M229 235L245 215L267 199L312 177L383 147L492 260L450 335L300 404L271 398Z');
+  strip([
+    [271,394,256,344,248,261,222,229,[0,.56,.68,.65,.12]],
+    [274,397,259,335,251,264,239,222,[.03,.69,.83,.68,.48]],
+    [276,398,263,332,266,274,247,213,[.04,.79,.91,.8,1]],
+    [277,400,264,318,279,257,261,202,[.07,.63,.7,.57,.72]],
+    [278,401,274,341,293,284,272,197,[.1,.71,.58,.41,.5]],
+    [279,399,281,338,300,283,289,191,[.08,.78,.49,.38,.33]],
+    [279,401,293,329,318,265,306,180,[.12,.69,.46,.34,.4]],
+    [280,401,304,333,334,261,324,170,[.14,.75,.61,.31,.4]],
+    [282,401,310,343,347,241,341,160,[.08,.56,.48,.32,.37]],
+    [282,400,318,335,362,269,361,152,[.12,.63,.34,.29,.35]],
+    [283,399,334,333,379,265,377,146,[.11,.47,.21,.33,.42]],
+    [285,401,328,349,388,280,387,156,[.31,.62,.66,.4,.24]],
+    [286,402,357,331,383,302,402,172,[.21,.78,.66,.52,.32]],
+    [287,402,367,345,414,263,419,187,[.13,.66,.58,.46,.35]],
+    [287,401,364,345,423,282,439,205,[.1,.47,.4,.31,.52]],
+    [290,400,391,343,409,291,454,219,[.07,.21,.27,.54,.89]],
+    [294,397,394,348,421,268,472,231,[0,.05,.3,.53,.52]],
+    [301,396,398,367,416,294,487,245,[.03,.1,.36,.39,.52]],
+    [304,395,393,375,425,310,491,267,[.08,.17,.31,.39,.42]],
+    [310,395,421,371,424,310,481,282,[.25,.83,1.16,1.23,1.22]],
+    [318,395,427,373,451,308,471,302,[.59,1.18,1.22,1.15,1]],
+    [316,396,402,392,445,334,466,313,[.18,.23,.48,.68,.15]]
+  ],[4,3,4,3,4,5,5,5,5,4,3,4,5,5,4,5,5,5,4,4,3]);
+  vein(237,224,254,198,271,200,292,188,.4,2.3,1.4,2);
+  vein(289,190,298,179,315,180,327,167,1.9,2,1.6,2);
+  stroke('M324 170Q327 163 338 162Q351 151 361 153L377 146L383 152',2);
+  vein(485,244,487,262,500,271,478,283,.4,1.3,2.5,3);
+  vein(313,395,384,389,446,345,476,295,.1,1.4,2.1,3.2);
+  // Low right fold projects past the trim.
+  strip([
+    [294,403,410,389,434,378,507,282,[.06,.23,.29,.18,.15]],
+    [295,404,411,393,442,376,527,288,[.08,.24,.32,.3,.32]],
+    [294,405,407,398,450,361,532,308,[.17,.28,.31,.32,.48]],
+    [296,405,397,411,454,383,545,311,[.19,.18,.33,.42,.38]],
+    [295,405,400,421,457,398,538,340,[.18,.31,.4,.47,.55]],
+    [294,406,401,437,467,420,532,362,[.31,.43,.54,.67,.69]],
+    [294,406,391,455,471,436,536,377,[.42,.75,.88,.8,.69]],
+    [295,407,387,459,465,452,536,401,[.28,.63,.47,.67,.54]],
+    [297,409,388,474,464,452,534,419,[.14,.26,.22,.34,.38]],
+    [304,415,380,488,471,455,537,446,[.05,.27,.38,.44,.56]]
+  ],[5,5,5,6,5,5,4,5,4]);
+  vein(299,410,357,458,419,489,527,426,.15,1.8,2.2,.8);
+  vein(313,424,384,491,475,453,531,459,.7,1.5,1.5,2.5);
+  strip([
+    [382,464,455,486,511,453,539,462,[.12,.28,.46,.1]],
+    [386,465,464,481,511,474,542,492,[.15,.36,.42,.25]],
+    [391,467,475,495,499,487,538,526,[.15,.25,.43,.5]],
+    [390,467,461,491,477,516,522,551,[.33,.54,.48,.89]],
+    [383,466,451,504,464,546,505,551,[.04,.31,.61,.98]],
+    [386,468,433,502,468,538,484,539,[0,.12,.04,.15]]
+  ],[5,6,7,6,3]);
+  vein(405,481,470,532,474,546,519,553,0,2,4,1);
+  // Left-facing reflexed lip: a long rippled fan with a hook at its tip.
+  strip([
+    [236,396,208,428,192,398,172,399,[0,.18,.05,.19]],
+    [236,405,206,427,180,398,155,400,[.12,.47,.31,.14]],
+    [238,411,176,434,161,388,118,392,[.4,.61,.51,.39]],
+    [234,413,161,445,141,370,79,375,[.64,.49,.47,.31]],
+    [228,418,127,452,147,354,48,389,[.27,.41,.44,.28]],
+    [225,425,129,478,138,361,46,397,[.07,.31,.4,.23]],
+    [226,430,135,494,125,385,62,404,[.13,.36,.51,.14]],
+    [235,425,171,498,123,428,78,408,[.24,.56,.37,.1]],
+    [237,427,204,470,144,463,113,445,[.24,.41,.12,.08]]
+  ],[3,6,5,5,4,5,4,3]);
+  vein(45,389,90,355,111,395,151,400,.5,1.9,2.5,3.2);
+  vein(148,400,199,394,192,430,233,398,3,1.7,1.9,.8);
+  solid('M33 397L43 394L50 390L66 405L55 402L48 403L36 400Z');
+  vein(52,398,95,405,95,430,130,449,2.6,1.5,1.2,.2);
+  vein(121,449,174,475,227,448,240,418,1.8,2,1,.25);
+  // Calyx and the hanging stem.
+  strip([
+    [258,443,237,524,189,630,181,662,[.1,.24,.39,.45]],
+    [264,452,241,541,202,601,193,669,[.1,.3,.39,.16]],
+    [278,462,243,562,219,607,201,666,[.04,.21,.22,.04]]
+  ],[8,5]);
+  vein(268,484,250,538,223,581,211,643,0,1.1,1,.1);
+  vein(183,654,189,625,219,542,225,526,1.4,1.7,.5,.05);
+  strip([
+    [264,571,222,589,201,649,194,666,[.3,.3,.22,.1]],
+    [264,571,226,607,225,620,198,660,[.2,.47,.4,.27]],
+    [262,571,235,613,223,634,196,663,[.4,.36,.3,.32]]
+  ],[7,5]);
+  vein(265,571,237,584,210,625,204,643,.7,1.2,.3,0);
+  strip([
+    [270,575,314,588,360,635,417,662,[.2,.54,.34,.2]],
+    [271,576,302,583,360,648,403,663,[.07,.08,.44,.41]],
+    [273,577,292,583,355,651,378,668,[.05,.16,.25,.1]]
+  ],[3,4]);
+  strip([
+    [240,435,237,450,225,479,209,482,[.11,.19,.13,.05]],
+    [262,444,254,464,228,492,186,508,[.56,.29,.14,.025]],
+    [266,445,242,475,229,501,188,521,[.15,.16,.05,.04]]
+  ],[5,4]);
+  for(let i=0;i<14;i++){
+    const y=444+i*2.8,x=236-i*1.5;
+    vein(x,y,x+4,y+6,x+22-i*.5,y+4,x+29-i*.6,y-2,.18,1.16,.77,0);
+  }
+  vein(230,455,213,465,180,493,153,500,0,1.4,2.6,1);
+  vein(235,484,222,505,196,520,185,521,1.4,1.6,1.2,.3);
+  vein(235,484,207,494,197,520,187,507,1.5,.4,2,1);
+  strip([
+    [278,434,271,486,300,470,271,570,[.22,.25,.47,.24]],
+    [287,421,271,481,304,491,275,566,[.14,.44,.19,.36]],
+    [294,414,284,472,310,492,278,551,[.29,.18,.16,.06]]
+  ],[4,3]);
+  vein(278,433,289,505,275,534,270,545,.8,2.7,1.5,0);
+  vein(289,487,294,520,282,570,268,574,.4,1,2.5,.9);
+  strip([
+    [292,411,307,563,372,482,373,622,[.13,.34,.26,.35]],
+    [307,427,304,559,392,472,375,620,[.03,.4,.47,.48]],
+    [315,447,314,548,404,471,380,611,[.04,.26,.33,.11]]
+  ],[4,4]);
+  vein(297,419,305,530,363,535,372,621,1,.4,.25,.45);
+  vein(316,501,324,573,373,563,371,623,.4,1.7,1.2,.8);
+  vein(359,527,380,540,392,611,371,625,.2,1.4,1.4,1.8);
+  vein(240,401,254,412,271,410,275,400,.3,2,2,.25);
+  vein(243,405,230,443,263,462,284,415,0,2.5,4.8,.2);
+  vein(251,407,234,432,263,445,275,405,2.2,3.1,1.3,.35);
+  for(let i=0;i<5;i++)vein(245,415+2*i,245,435+2*i,273,413+3*i,274,406+i,.1,.9,.75,.2);
+  for(let i=0;i<7;i++)vein(232+i,380+2*i,240+i,385+i*2,251+i,384+i*3,266+i,393+i,.02,.77,.34,0);
+  vein(268,398,260,405,247,402,239,395,0,.8,1,.25);
+  vein(284,405,288,412,295,417,296,428,.18,1.4,.85,0);
+}
+scores();
+const score=alpha();
+clear();
+flower();
+const bloom=alpha();
+// Hand-cut capitals. Each entry carries its own advance, skeleton and
+// optional flared terminals. No installed typeface affects the print.
+const O='M50 5C-9 5 -9 95 50 95C109 95 109 5 50 5Z';
+const glyphs={
+ A:[92,'M6 99L45 5H48L86 99M20 67H72'],
+ B:[76,'M7 100V6H40C74 6 77 49 43 49H7M40 49C81 49 81 94 44 94H7'],
+ C:[88,'M84 19C54 -8 6 6 6 50S54 108 84 80'],
+ D:[93,'M7 100V6H38C101 6 101 94 38 94H7'],
+ E:[70,'M69 6H7V94H69M7 49H61'],
+ F:[69,'M7 100V6H68M7 49H58'],
+ G:[94,'M86 19C53 -9 6 7 6 50S57 108 87 82V49H49'],
+ H:[82,'M7 0V100M75 0V100M7 48H75',[7,75]],
+ I:[15,'M7.5 0V100',[7.5]],J:[33,'M26 0V72Q26 94 1 95',[26]],
+ K:[83,'M7 0V100M78 4L8 62M35 41L80 97',[7]],
+ L:[68,'M7 0V94H68',[7]],
+ M:[107,'M7 100V6H10L53 75L97 6H100V100',[7,100]],
+ N:[87,'M7 100V6H9L79 93H80V0',[7,80]],O:[100,O],
+ P:[77,'M7 100V6H40C81 6 81 56 40 56H7'],
+ Q:[100,O+'M58 68L96 101'],
+ R:[81,'M7 100V6H40C81 6 81 55 40 55H7M41 55L78 97'],
+ S:[78,'M71 18C59 1 9 -2 9 25C9 54 71 42 71 72C71 98 26 105 5 80'],
+ T:[87,'M0 6H87M43 6V100',[43]],U:[82,'M7 0V62C7 106 75 106 75 62V0',[7,75]],
+ V:[92,'M6 1L45 95H47L86 1'],W:[130,'M6 1L34 94H36L64 10H66L94 94H96L124 1'],
+ X:[88,'M6 3L82 97M82 3L6 97'],Y:[88,'M5 3L44 53L83 3M44 53V100'],
+ Z:[81,'M2 6H74V9L7 91V94H80'],
+ 0:[78,'M39 5C-5 5 -5 95 39 95S83 5 39 5Z'],
+ 1:[42,'M3 22L34 9V100'],
+ 2:[74,'M7 22C23 -4 63 1 63 33C63 54 46 67 7 93V94H73'],
+ 3:[74,'M7 17C27 -3 65 2 65 25Q65 48 31 48C84 46 80 95 35 95Q15 95 4 81'],
+ 4:[82,'M60 100V6H57L7 65V68H81'],
+ 5:[74,'M68 6H16L12 48C28 37 68 36 68 67S22 104 5 82'],
+ 6:[76,'M65 14C42 -7 7 10 7 57C7 108 69 105 69 67C69 33 20 36 8 61'],
+ 7:[75,'M1 6H68V10L24 98'],8:[77,'M38 5C1 5 -3 42 38 49C81 55 82 95 38 95C-5 95 -5 56 38 49C77 41 75 5 38 5Z'],
+ 9:[76,'M10 85C33 106 69 91 69 43C69 -8 7 -5 7 33C7 67 56 64 68 39'],
+ '-':[47,'M0 54H47'],'/':[48,'M4 100L44 0'],'.':[15,'M7 86V100'],
+ '&':[94,'M90 98L29 37C-9 -4 75 -5 55 29C45 46 7 45 7 74C7 101 63 111 83 45'],
+ ' ':[36,'']
+};
+function line(text,right,y,maxWidth,height,alignRight){
+  const letters=Array.from(text,c=>glyphs[c]||[67,'M6 25C6 -3 60 -3 60 24C60 47 32 47 32 71M32 86V100']);
+  const width=letters.reduce((n,[w])=>n+w+10,-10);
+  if(width<=0)return;
+  const sx=Math.min(maxWidth/width,height*.0109),sy=Math.min(height/100,sx*1.3);
+  g.save();g.translate(alignRight?right-width*sx:right,y+(height-100*sy)/2);g.scale(sx,sy);
+  for(const [w,d,stems] of letters){
+    stroke(d,12.35);
+    if(d===glyphs[1][1])solid('M26 100H42L40 0L28 5Z');
+    for(const x of stems||[]){
+      solid(`M${x-7.8} 0h15.6l-2.2 24h-11.2Z`);
+      if(d.includes(`M${x} 0V100`)||d.includes(`M${x} 100`)||d.endsWith('V100'))
+        solid(`M${x-7.8} 100h15.6l-2.2 -23h-11.2Z`);
+    }
+    g.translate(w+10,0);
+  }
+  g.restore();
+}
+function words(selector){
+  const str=$(selector).value.toUpperCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const [first,...rest]=str.split(/\s+/);
+  return [first,rest.join(' ')];
+}
+function typeset(){
+  clear();
+  const [a,b]=words('#title'),[c,d]=words('#date');
+  line(a,493,18,170,41,true);line(b,491,64,200,41.7,true);
+  line(c,20,516,107,60,false);line(d,19,579,137,57,false);
+  printCanvas.setAttribute('aria-label',`${a} ${b} · ${c} ${d} — engraved flower`);
+  return alpha();
+}
+// A seeded, multiscale paper field, a second layer of dry ink, and a
+// separate, curved split-fountain coordinate. All stay fixed between pulls.
+const paper=new Uint8ClampedArray(N),grain=new Int8Array(N),split=new Uint8Array(N);
+function noiseField(step){
+  const cols=Math.ceil(W/step)+1,rows=Math.ceil(H/step)+1;
+  const a=Float32Array.from({length:rows*cols},()=>rnd()+rnd()+rnd()-1.5);
+  return (x,y)=>{
+    const X=x/step,Y=y/step,i=(X|0)+(Y|0)*cols;
+    return mix(mix(a[i],a[i+1],X%1),mix(a[i+cols],a[i+cols+1],X%1),Y%1);
+  };
+}
+function prepare(){
+  const tooth=noiseField(3),fleck=noiseField(6),pulp=noiseField(17),cloud=noiseField(85);
+  for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){
+    const n=rnd()+rnd()-1,t=tooth(x,y),f=fleck(x,y);
+    paper[i]=48+14*n+10*t+5*f+3*pulp(x,y)+2*cloud(x,y)+(rnd()<.005?rnd()*37:0)
+        +score[i]*(.17+.065*Math.cos(x/46));
+    grain[i]=Math.round(15*n+9*t+5*f);
+    const dry=1-clamp((-n-.44)*1.7-t*.41-f*.23-.29);
+    bloom[i]=Math.round(bloom[i]*dry);
+    if(bloom[i]<7)bloom[i]=0;
+    if(bloom[i])split[i]=255*clamp(.48+.36*Math.sin(x/326+y/495-2)+.21*Math.cos(x/217-y/510)+.18*(y/H-.45));
+  }
+}
+prepare();
+const inks={
+  ochre:[[214,172,124],[214,172,124],[214,172,124]],
+  teal:[[116,245,216],[93,204,224],[188,142,255]],
+  rose:[[255,211,155],[249,156,127],[230,103,127]]
+};
+const sheet=press.createImageData(W,H),rgba=sheet.data;
+const buttons=[...document.querySelectorAll('[data-ink]')];
+let ink='ochre',letter=typeset();
+function pull(){
+  const stops=inks[ink];
+  const lut=Array.from({length:256},(_,i)=>stops[0].map((_,k)=>interpolate(stops.map(c=>c[k]),i/255)));
+  for(let i=0,p=0;i<N;i++,p+=4){
+    const r=paper[i],green=r-7,blue=r-13;
+    if(letter[i]||bloom[i]){
+      const a=(letter[i]||bloom[i])/255,c=letter[i]?inks.ochre[0]:lut[split[i]],n=grain[i];
+      rgba[p]=mix(r,c[0]+n,a);rgba[p+1]=mix(green,c[1]+n,a);rgba[p+2]=mix(blue,c[2]+n,a);
+    }else{rgba[p]=r;rgba[p+1]=green;rgba[p+2]=blue}
+    rgba[p+3]=255;
+  }
+  press.putImageData(sheet,0,0);
+}
+pull();
+buttons.forEach(button=>button.onclick=()=>{
+  ink=button.dataset.ink;
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  pull();
+});
+document.querySelectorAll('input').forEach(input=>input.oninput=()=>{letter=typeset();pull()});
+$('#export').onclick=()=>{
+  const name=`night-bloom-${ink}.png`;
+  printCanvas.toBlob(blob=>{
+    const anchor=document.createElement('a');
+    anchor.href=URL.createObjectURL(blob);anchor.download=name;anchor.click();
+    setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
+  },'image/png');
+};
+// Read-only stencil proofs let the acceptance suite audit the actual painted
+// contours (including antialiasing), independently of any palette difference.
+window.plateProof=()=>{
+  const proof=g.createImageData(W,H);
+  for(let i=0;i<N;i++){
+    proof.data[i*4]=bloom[i];proof.data[i*4+1]=letter[i];proof.data[i*4+2]=paper[i];proof.data[i*4+3]=255;
+  }
+  g.putImageData(proof,0,0);
+  const png=stock.toDataURL('image/png');clear();return png;
+};
+</script>
+</html>

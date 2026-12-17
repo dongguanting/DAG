@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Out of Phase</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#05060a;color:#f2f3ff}
+body{display:grid;place-items:center;font:13px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{position:relative;width:min(100%,177.77778vh);aspect-ratio:16/9}
+canvas{width:100%;display:block}
+section{position:absolute;bottom:0;left:0;width:100%;display:flex;align-items:center;gap:16px;
+ padding:36px 3.2% 2.2%;background:linear-gradient(transparent,rgba(3,5,11,.84))}
+button{color:inherit;font:inherit;cursor:pointer;background:transparent;border:0;min-height:34px;
+ padding:0 12px;border-radius:24px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid #dbe9ff;outline-offset:3px}
+button:hover{background:#ffffff1c}
+#play{width:38px;height:38px;display:grid;place-items:center;background:#f5f7ff;color:#14172a;flex-shrink:0}
+#play:hover{background:#cfdbff}
+output{white-space:nowrap}
+small{font-size:inherit;color:#b3bbcd}
+input{flex:1;width:0;min-width:45px;cursor:pointer;accent-color:#e8eeff;height:24px}
+div{display:flex;align-items:center;gap:2px;background:#0d1221a6;border:1px solid #ffffff3d;border-radius:26px;padding:2px}
+button[aria-pressed=true]{background:#d5e0ff33;color:white}
+button[aria-pressed=false]{color:#b7bfd1}
+@media(max-width:760px){section{font-size:11px;gap:9px;padding:16px 2% 1%}button{padding:0 8px}#play{height:34px;width:34px}}
+@media(max-width:550px){small,span{display:none}section{gap:6px}button{padding:0 6px}div{padding:1px}}
+@media(max-aspect-ratio:3/2){section{top:100%;bottom:auto;padding:12px 3%;background:#0b0d14;flex-wrap:wrap}
+ div{margin:auto}span,small{display:inline}input{min-width:36%}main{margin-bottom:90px}}
+</style>
+</head>
+<body>
+<main>
+<canvas width="1280" height="720" aria-label="Twelve silver pendulums swinging in a wave across a blue studio."></canvas>
+<section aria-label="Film controls">
+  <button id="play" aria-label="Play"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path/></svg></button>
+  <output for="time"><b>3.55</b><small> / 5.00</small> s</output>
+  <input id="time" type="range" min="0" max="5" step=".001" value="3.55" aria-label="Time in seconds">
+  <div role="group" aria-label="Gravity">
+    <button data-g="9.81" aria-pressed="true" title="9.81 m/s²">Earth<span> · 9.81 m/s²</span></button>
+    <button data-g="3.71" aria-pressed="false" title="3.71 m/s²">Mars<span> · 3.71 m/s²</span></button>
+  </div>
+</section>
+</main>
+<script>
+'use strict';
+(() => {
+const W=1280,H=720,R=28.7,N=12,EARTH=9.81,END=5,AMPLITUDE=.222;
+const canvas=document.querySelector('canvas');
+const ctx=canvas.getContext('2d',{alpha:false});
+const {sin,cos,sqrt,exp,PI,max,min}=Math;
+const clamp=(v,lo=0,hi=1)=>max(lo,min(hi,v));
+function smooth(lo,hi,x){const v=clamp((x-lo)/(hi-lo));return v*v*(3-2*v)}
+function surface(w,h){
+  const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d');
+}
+
+// Metres, seconds. The rig is stepped vertically so the rest positions share a
+// datum. Parallel sightlines in the swing plane keep all twelve threads vertical.
+const scale=7660,elev=18*PI/180,eyeY=cos(elev),eyeZ=sin(elev);
+const rig=Array.from({length:N},(_,k)=>{
+  // Equal increments of frequency, not of length, give a uniform phase gradient.
+  const frequency=(6.57-2.02*k/(N-1))/3.55;
+  const L=EARTH/(2*PI*frequency)**2;
+  const x=(k-5.5)*83/scale;
+  return {k,L,pivot:{x,y:-L,z:0}};
+});
+function position({k,L,pivot},t,g){
+  const omega=sqrt(g/L),theta=AMPLITUDE*cos(omega*t);
+  const bob={x:pivot.x,y:pivot.y+L*cos(theta),z:L*sin(theta)};
+  const x=W/2+scale*bob.x, rest=499-6*k/11;
+  const y=rest+scale*(eyeY*bob.y-eyeZ*bob.z);
+  const mirror=rest+scale*(eyeY*(.0106-bob.y)-eyeZ*bob.z);
+  return {k,L,theta,omega,pivot:{...pivot},bob,screen:{x,y,pivotY:rest-L*scale*eyeY,mirror}};
+}
+function stateAt(t,g){return {t,g,duration:END,pendulums:rig.map(p=>position(p,t,g))}}
+
+// Broad soft illumination on a seamless wall and low, satin sweep.
+// Each row specifies an independent horizontal lighting gradient, in sRGB.
+function studio(){
+  const bands=[
+    [0,'767785 727e96 5e6c89 43516b 1b2437 090c14 040508 020205 010103'],
+    [.15,'a59fa6 9a9eb5 7a87a4 50617e 1a243a 060911 030406 020204 010102'],
+    [.30,'a49798 8989a1 687695 435575 19253b 080b13 040508 020203 010102'],
+    [.45,'8b7b7a 727188 505a75 384866 263551 182237 090c14 050609 020306'],
+    [.60,'988789 828099 606884 485875 3a4967 2b3b5a 1c2941 111a2b 080d16'],
+    [.66,'786969 686379 4a5169 35405b 2c3853 202c44 141f33 0a101e 060910'],
+    [.70,'605356 535268 363e56 28324a 1b263c 121b2c 0c1220 080c15 030507'],
+    [1,'696069 56566a 3c435a 29334a 1b253a 111929 090e19 060910 030406']
+  ].map(([p,s])=>[p,s.split(' ').map(hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)))]);
+  function spline(samples,u,c){
+    const i=Math.floor(u),t=u-i;
+    const a=samples[max(0,i-1)][c],b=samples[i][c],d=samples[min(8,i+1)][c],e=samples[min(8,i+2)][c];
+    return b+.5*t*(d-a+t*(2*a-5*b+4*d-e+t*(3*(b-d)+e-a)));
+  }
+  const c=surface(W,H),pixels=c.createImageData(W,H),data=pixels.data;
+  let seed=4403;
+  function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+  const rows=bands.map(([,samples])=>Float32Array.from({length:W*3},(_,i)=>spline(samples,8*Math.floor(i/3)/W,i%3)));
+  for(let y=0,i=0;y<H;y++){
+    const j=bands.findIndex(([f])=>f>y/H);
+    const f=smooth(bands[j-1][0],bands[j][0],y/H);
+    for(let x=0;x<W;x++){
+      const grain=(rand()+rand()-1)*3.4;
+      for(let k=0;k<3;k++){
+        const a=rows[j-1][x*3+k],b=rows[j][x*3+k];
+        data[i++]=a+(b-a)*f+grain;
+      }
+      data[i++]=255;
+    }
+  }
+  c.putImageData(pixels,0,0);return c.canvas;
+}
+const backdrop=studio();
+
+// Reflect the viewing ray about a sphere normal, then evaluate an analytic
+// studio: skylight, black flags, warm strip, horizon and narrow side cards.
+function silver(k){
+  const D=176,c=surface(D,D),im=c.createImageData(D,D),out=im.data;
+  const yaw=(k-5.5)*.046;
+  for(let j=0,i=0;j<D;j++)for(let h=0;h<D;h++,i+=4){
+    const u=(2*h+1)/D-1,v=1-(2*j+1)/D,r2=u*u+v*v;
+    if(r2>=1)continue;
+    const n=sqrt(1-r2);
+    const X=2*u*n,Y=2*v*n,Z=2*n*n-1;
+    const x=X*cos(yaw)-Z*sin(yaw),y=Y+.035*Z,z=Z*cos(yaw)+X*sin(yaw);
+    const soft=(d,w)=>smooth(-w,w,d);
+    const above=soft(y,.045);
+    const key=soft(.56*y-.17*z-x-.04,.36)*soft(z+.80,.11);
+    const flag=soft(Math.hypot(x-.47*z,y-.07)-.69,.15);
+    const sky=(.20+.82*key)*(.13+.87*flag)*above;
+    const slate=soft(.18-x,.87)*(.39-.24*y)*(1-.73*above);
+    const left=exp(5.6*(-.82*x+.54*y+.19*z-1));
+    const amber=soft(-.63-x,.12)*exp(-4.8*Math.abs(y+.07));
+    const hard=soft(-.72-x,.025)*soft(y-.03,.024)*soft(.23-y,.018)*soft(.61-z,.015);
+    const glint=exp(58*(.77*x+.56*y+.30*z-1));
+    const strip=soft(.076-Math.abs(y-.54*x+.11),.044)*soft(-z-.46,.060)*soft(x-.19,.05);
+    const edge=soft(.06-Math.abs(y-.47*x+.65),.033)*soft(-z-.18,.045)*soft(x-.33,.035);
+    const bounce=exp(19*(-.58*x-.34*y-.74*z-1));
+    const crown=soft(-.72-z,.08)*soft(y-.1,.04);
+    const rim=exp(-13*n);
+    const horizon=exp(-Math.abs(y)*53)*(.17+.83*key);
+    const dark=soft(.13-Math.abs(x+.82),.032)*soft(.15-Math.abs(y+.32),.06)*soft(z-.14,.18);
+    const cutter=soft(.15-Math.abs(z-.61+.19*sin(k*.98)),.048)*soft(.13-Math.abs(y-.50),.055)*soft(-x-.64,.03);
+    const card=soft(.028-Math.abs(z-.12),.014)*soft(.21-Math.abs(y-.33),.025)*soft(x-.5,.05);
+    const dots=soft(.046-Math.abs(y+.14),.016)*soft(.22-Math.abs(z-.47),.08)*soft(-x-.46,.01);
+    const light=hard*125+strip*168+edge*155+bounce*86+rim*146+horizon*62+card*56+dots*110;
+    const cut=(1-.73*dark)*(.62+.38*soft(z+.96,.04))*(1-.82*cutter);
+    out[i]=cut*(5+156*sky+57*slate+172*left+169*amber+67*glint+65*crown+light);
+    out[i+1]=cut*(6+178*sky+65*slate+150*left+113*amber+89*glint+81*crown+light);
+    out[i+2]=cut*(12+218*sky+94*slate+106*left+73*amber+139*glint+115*crown+light);
+    out[i+3]=255*clamp((1-r2)*D/4);
+  }
+  c.putImageData(im,0,0);
+  return c.canvas;
+}
+// Satin scatters light much farther along the viewing direction. Cache the
+// anisotropic lobe for each sphere; modulate it by actual height each frame.
+function scatter(sphere){
+  const c=surface(148,360),stretched=surface(148,360);
+  // Preserve the dark leading edge and spread just the reflected softbox
+  // into a long streak, rather than stacking two ghost images.
+  for(let j=0;j<255;j++){
+    const v=j<29 ? j/29 : 1+(j-29)/226;
+    const halfWidth=R*(1+.17*v);
+    stretched.drawImage(sphere,0,(2-v)*(sphere.height-2)/2,sphere.width,2,
+      74-halfWidth,j+48,halfWidth*2,1);
+  }
+  c.filter='blur(5.5px)';c.drawImage(stretched.canvas,0,0);c.filter='none';
+  c.globalCompositeOperation='destination-in';
+  const l=c.createLinearGradient(0,30,0,300);
+  l.addColorStop(0,'#fff0');l.addColorStop(.12,'#ffff');l.addColorStop(.22,'#ffffffd0');
+  l.addColorStop(.42,'#ffffff55');l.addColorStop(1,'#fff0');
+  c.fillStyle=l;c.fillRect(0,0,148,360);return c.canvas;
+}
+const steel=rig.map(({k})=>silver(k)),reflections=steel.map(scatter);
+function drawBob({k,screen:{x,y,pivotY}}){
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle='#070b1c55';ctx.fillRect(-1.05,pivotY-y,2,y-pivotY-R);
+  ctx.fillStyle=`rgba(238,226,223,${.74-k*.027})`;
+  ctx.fillRect(-.45,pivotY-y,.95,y-pivotY-R);
+  const ferrule=ctx.createLinearGradient(-3.5,0,3.5,0);
+  for(const [p,c] of [[0,'#665b56'],[.18,'#fff9ea'],[.36,'#ada9b2'],[.6,'#141726'],[1,'#04050a']])ferrule.addColorStop(p,c);
+  ctx.fillStyle=ferrule;ctx.beginPath();ctx.roundRect(-3.4,-R-8,6.8,11,1.9);ctx.fill();
+  ctx.fillStyle='#fbf2ebcc';ctx.fillRect(-2.4,-R-8,4.4,.78);
+  ctx.imageSmoothingQuality='high';ctx.drawImage(steel[k],-R,-R,2*R,2*R);
+  const flare=ctx.createRadialGradient(-.69*R,-.49*R,0,-.69*R,-.49*R,16);
+  flare.addColorStop(0,'#fff8ed22');flare.addColorStop(1,'#fee8e100');
+  ctx.fillStyle=flare;ctx.fillRect(-2*R,-2*R,4*R,4*R);ctx.restore();
+}
+function draw({pendulums}){
+  ctx.drawImage(backdrop,0,0);
+  for(const {k,bob,screen:{x,y,mirror}} of pendulums){
+    const lift=-bob.y*scale;
+    ctx.globalAlpha=(.33+.49*smooth(393,526,y))*exp(-lift/21);
+    ctx.drawImage(reflections[k],x-74,mirror-94+lift*.85);
+  }
+  ctx.globalAlpha=1;
+  for(const p of pendulums)drawBob(p);
+}
+const play=document.querySelector('#play'),timeline=document.querySelector('input');
+const timeLabel=document.querySelector('output b'),buttons=[...document.querySelectorAll('[data-g]')];
+let time=3.55,gravity=EARTH,playing=false,frameId,origin,poster=true;
+function render(){
+  draw(stateAt(time,gravity));
+  timeline.value=time;timeLabel.textContent=time.toFixed(2);
+}
+function pause(){
+  playing=false;cancelAnimationFrame(frameId);
+  play.setAttribute('aria-label','Play');play.querySelector('path').setAttribute('d','M3 1 L15 8 L3 15 Z');
+}
+function tick(now){
+  time=clamp((now-origin)/1000,0,END);render();
+  if(time>=END)pause();else frameId=requestAnimationFrame(tick);
+}
+function start(){
+  if(playing)return;
+  if(poster||time>=END)time=0;
+  poster=false;
+  playing=true;origin=performance.now()-time*1000;
+  play.setAttribute('aria-label','Pause');play.querySelector('path').setAttribute('d','M2 1H6V15H2Z M10 1H14V15H10Z');
+  frameId=requestAnimationFrame(tick);
+}
+function seek(t){
+  if(!Number.isFinite(t))throw new TypeError('Expected seconds');
+  poster=false;pause();time=clamp(t,0,END);render();
+}
+function setGravity(g){
+  if(!Number.isFinite(g)||g<=0)throw new RangeError('Gravity must be positive');
+  gravity=g;buttons.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.g===g)));render();
+}
+play.onclick=()=>playing?pause():start();
+timeline.oninput=()=>seek(+timeline.value);
+buttons.forEach(b=>b.onclick=()=>setGravity(+b.dataset.g));
+window.phaseApp=Object.freeze({seek,setGravity,play:start,pause,
+  getState:()=>({...stateAt(time,gravity),playing}),stateAt:(t,g=gravity)=>stateAt(t,g)});
+pause();render();
+})();
+</script>
+</body>
+</html>

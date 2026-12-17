@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+<rect width="1280" height="720" fill="#F3EFE8"/>
+<text x="60" y="65.36" font-family="Arial" font-size="16" font-weight="700" fill="#352E2C">A ROOM IN LIGHT</text>
+<text x="59" y="185.2" font-family="Times New Roman" font-size="70" font-weight="400" fill="#352E2C">The roof light</text>
+<text x="60" y="641.12" font-family="Arial" font-size="22" font-weight="400" fill="#352E2C">An opening above brings daylight into the center.</text>
+<text x="1166" y="641.12" font-family="Georgia" font-size="22" font-weight="400" fill="#352E2C">02</text>
+<rect x="60" y="235" width="1160" height="334" fill="#52443F"/>
+<polygon points="60,235 600,235 472,444 60,569" fill="#BC8B66"/>
+<polygon points="472,444 998,444 1220,569 60,569" fill="#907359"/>
+<polygon points="998,444 998,235 1220,235 1220,569" fill="#CFAC87"/>
+<rect x="690" y="235" width="214" height="37" fill="#FFF6D3"/>
+<polygon points="690,272 904,272 758,444 544,444" fill="#D9AF7D"/>
+<polygon points="544,444 758,444 794,502 486,502" fill="#F4D2A1"/>
+</svg>

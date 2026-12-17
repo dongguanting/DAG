@@ -1,0 +1,31 @@
+{
+  "title": "Countercurrent",
+  "received_instructions": {
+    "brief": "A vertical exhibition print titled COUNTERCURRENT. Two koi, vermilion and ivory, turn in opposing arcs inside a powerful whirlpool. Intricate individual scales, streaming fins, curling foam and a bold use of negative space. Only the title and 08 AUG.",
+    "target": "Code-drawn poster. Independently change the vermilion fish color and title. Download a clean 1792 x 2304 PNG.",
+    "realizer_brief": "Use the selected image as inspiration, not a reconstruction target. Borrow its strongest visual idea and invent a better design in code for the brief. Change composition, lighting, forms and details freely. No tracing, embedded imagery, pixel sampling or screenshot backdrops. Explain what you borrowed and what you redesigned. Deliver, test, inspect and refine under the same contract as the text-only arm.",
+    "delivery": "Standalone English offline HTML, 1000 × 600 iframe and mobile, art-only 896 × 1152 PNG and quality-89 WebP, Playwright checks and notes in dag/koi. No network, selection, sheet or baseline inputs."
+  },
+  "borrowed_idea": "The selected study (h3/koi/02.png) makes broken relief-print marks do double duty as white water and a circular path for the eye. I used this principle, not its contours, pixels or lettering.",
+  "redesign": "A nearly black pool separates inward-facing heads. The bodies occupy opposite banks, with split tail fans carrying the eye back around. A tancho spot on the ivory fish echoes the separator in the date. Petrol, jade, shell, lacquer red and brass replace the two-color field. A single hand-built condensed title anchors the top. The water is built from offset spiral ribbons and branching crests; the fish use arc-length spines, individually shaded and incised scales, curving fin rays and gill plates. Deterministic multiscale grain and slightly ragged ink edges connect these surfaces.",
+  "iterations": [
+    "Inspected the rendered default print. The water crossed the lettering, the tail joints were square and the foam mostly disappeared into the current. Cleared space around the type and date, broadened the tails, added a band of reflected light and built separate rolling crests.",
+    "The next render showed dark isolated rings around the crests. Replaced them with open shear curls and trailing strokes, varied the opposing breaks, and feathered the last scales into the tail rays.",
+    "Inspected the revised print, separated the red tail from the ivory fin and added spray around the breaking lips. Inspected the final art-only PNG."
+  ],
+  "tests": {
+    "command": "python3 -B checks.py",
+    "environment": "Local file in offline Chromium via Python Playwright; Pillow for decoded image comparisons.",
+    "checks": [
+      "All controls and canvas fit inside the 1000 × 600 iframe. At 375 × 812 there is no horizontal overflow and the art keeps its 7:9 ratio.",
+      "A title edit to Sea glass changed only the top strip (x 85–1706, y 76–309 in export pixels). Changing the fish to #85AC36 preserved that title and the ivory head (changed bounds x 275–1645, y 376–1796).",
+      "The edited PNG download was 1792 × 2304 and pixel-identical to the clean canvas. Reset restored the original pixels on desktop and mobile. No page errors or network requests.",
+      "Only an explicit --publish writes the 896 × 1152 Lanczos preview and its quality-89 WebP. Normal test runs verify both without writing them."
+    ]
+  },
+  "limitations": [
+    "The default title uses original outlines. Titles outside that lettering set use the browser's system sans, are uppercased and fit to one line up to 36 characters. Typography can vary by platform.",
+    "The ivory fish's crown and date accent deliberately retain their red ink. Changing the editable fish's base ink retains warm reflections and dark engraved lines.",
+    "Mobile layout was tested at a narrow Chromium viewport, not on physical devices. PNG export is RGB, not a press-specific CMYK separation."
+  ]
+}

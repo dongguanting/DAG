@@ -1,0 +1,53 @@
+{
+  "project": "Loop Sound Festival",
+  "reference": "h3/loop/02.png",
+  "entry": "index.html",
+  "visual_decomposition": {
+    "composition": "The still contrasts a narrow horizontal navigation strip with a close, diagonally cropped grid of printed posters. The interactive version keeps the strip and paper gutters, but straightens the grid so visitors can scan times across a row. Poster columns step from four to three to two to one on phones.",
+    "palette": "Warm cream stock (#f5f0e2), near-black type (#191914), crimson (#cb3528), deep teal (#00565a), mustard (#f6bd31), ivory (#efe7d1) and occasional orange (#ed742e). Color identifies posters, not stages; stage labels stay explicit.",
+    "materials": "texture() generates a deterministic noise tile in memory. Layered ink silhouettes, offset edges and SVG halftone dots in emblem() evoke screen-printed registration. No photograph, reference image, font download or remote resource is used by the page.",
+    "hierarchy": "Heavy grotesque navigation and schedule lettering lead into condensed artist names and smaller monospaced timing and genre labels. Each poster has one dominant emblem between the set information and the artist name. A dashed ticket rule separates the action row.",
+    "geometry": "Eight procedural SVG designs use repeated ellipses, rays, rotated paths and star-shaped negative space. The slanted Loop wordmark symbol and the schedule asterisk echo the movement of the angled source."
+  },
+  "not_specified_by_a_still": [
+    "Names, genres, location, festival dates, set durations, stage assignments and visitor information are fictional content for this demo.",
+    "The still does not define responsive breakpoints, button behavior, accessible names, focus handling or navigation. Artists opens a searchable directory that jumps to a set. Festival Info opens visitor information.",
+    "The day and stage filters intersect. A stage selection survives a day change. Saved sets from both days share a chronological drawer, independent of the active filter.",
+    "Overlaps are reported in the drawer without blocking saves. Only same-day intervals with positive overlap count. A set ending at another's start is not a conflict.",
+    "Picks use localStorage under loop-festival-2026-v1. Clear all is reversible until the next change or reload."
+  ],
+  "revision_history": [
+    {
+      "revision": 1,
+      "inspection": "The first 1280 by 720 cover showed strong paper flecks behind the controls, tight heading spacing and closely joined artist names. The first Friday stage check found a 5/3/4 distribution."
+    },
+    {
+      "revision": 2,
+      "changes": "Reduced sheet texture opacity from 0.38 to 0.20, left poster grain in place, relaxed heading tracking from -0.075em to -0.06em and added 0.045em word spacing to artist names. Reassigned Soft Focus from Main Bowl to Warehouse at 16:00. Renamed the illustration helper to avoid shadowing window.print.",
+      "inspection": "Rechecked cover.webp. The navigation and date are clearer while the four different ink treatments remain visible. Scoped the removal test to the dialog because the underlying card also has a remove action. Added a check for same-stage double bookings."
+    }
+  ],
+  "checks": {
+    "command": "python3 -B checks.py",
+    "environment": "Playwright Chromium, offline file URL, Pillow export",
+    "viewports": [
+      {"size": "1280x720", "input": "mouse", "result": "pass"},
+      {"size": "390x844", "input": "touch", "result": "pass"}
+    ],
+    "passed_at_both_sizes": [
+      "24 distinct acts across two days, time-sorted, four per stage per day, no same-stage overlaps",
+      "All stage filters and All Stages restore the expected visible cards on both days",
+      "Counter and chronological running order update for cross-day saves",
+      "Honey Static and Phase Shift show a Friday 12:30–12:45 conflict and two flagged entries; a simultaneous Saturday set is excluded",
+      "Picks and conflicts survive reload; removal from card and drawer, clear, undo clear and persistence of the cleared state work",
+      "Artist search and jump, festival information and Escape dismissal work",
+      "Zero page or console errors, zero HTTP(S) requests, zero horizontal overflow"
+    ],
+    "exports": ["preview.png (1280x720)", "cover.webp (1280x720)"]
+  },
+  "limitations": [
+    "Storage is browser-local, with an in-memory fallback if disabled. File URL storage rules vary by browser. There is no account or device synchronization.",
+    "No travel buffers or live timetable updates are modeled.",
+    "Typography depends on installed system fonts. Only Chromium was tested; mobile coverage uses touch emulation, not a physical device."
+  ]
+}

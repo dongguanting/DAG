@@ -1,0 +1,24 @@
+{
+  "title": "Paper Post",
+  "received_instructions": {
+    "brief": "A paper-plane flight game through a miniature folded-paper coastal city at golden hour. A crisp white paper glider banks through suspended postage-stamp gates above tiled rooftops and winding canals. Layered paper shadows, clear flight path and a compact score display.",
+    "target": "Keyboard and touch flight with inertia and visible banking, gate scoring, obstacle collisions, loss, a reachable finish, pause and restart.",
+    "constraints": "Original English game from text alone. No external assets, network or services. Standalone full-bleed offline HTML for 1000x600 embeds and mobile; no blocking intro. Inspect and refine, save 1280x736 gameplay preview and quality-89 WebP, preserve preview on test reruns. Provide local Playwright checks and notes."
+  },
+  "play": "Arrows or WASD steer; drag in any direction for relative touch steering. Aim the plane's center through the openings. Deliver at least five stamps out of eight, avoiding the striped frames, lighthouses and low flight over rooftops. Space/P pauses and R resets.",
+  "tests": [
+    "python3 -B checks.py from this folder uses local Chromium, a controlled animation clock and actual keyboard and touch input.",
+    "Verified roll under right steering, coasting on release, paused distance and position, resume, stamp frame impact, lighthouse collision, rooftop crash and restart.",
+    "1000x600 iframe: timed keyboard steering passed all eight openings, reached Delivered and reset the counter.",
+    "390x844 touch emulation: a two-axis drag scored the first stamp. Release ended drag; touch pause and restart worked."
+  ],
+  "iterations": [
+    "Inspected desktop and portrait renders, moved the foreground beacon fully into view and lowered the plane to separate its nose from the nearest stamp.",
+    "Limited visible stamps to the next two, added a contrast outline to the dotted route and softened procedural paper grain.",
+    "Added cast shadows along the quays and cached distant house models, keeping close architectural details vector-rendered. Inspected the near-gate view and the final banked flight preview."
+  ],
+  "limitations": [
+    "One fixed route using perspective-scaled paper layers. Collision is based on the plane center and simplified obstacle volumes, not individual wing tips or decorative chimney geometry.",
+    "Touch tested in desktop Chromium emulation, not on physical mobile hardware."
+  ]
+}
